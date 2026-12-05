@@ -39,7 +39,9 @@ ctest --test-dir build --output-on-failure   # compila los mapas .ewmap y corre 
 
 ## Correr el prototipo
 
-**QA:** cómo instalar los paquetes, qué probar sala por sala y cómo reportar bugs: [docs/qa-checklist.md](docs/qa-checklist.md) (versión actual **v0.1.0**, `echo_engine --version`).
+**QA:** cómo instalar los paquetes, qué probar sala por sala y cómo reportar bugs: [docs/qa-checklist.md](docs/qa-checklist.md) (versión actual **v0.2.0**, `echo_engine --version`).
+
+**Cambios por versión:** [CHANGELOG.md](CHANGELOG.md).
 
 ```sh
 ./build/echo_engine                            # ventana 1280×720 (320×180 ×4), mapa world (EL CALABOZO DEL WYRM, 8×5)

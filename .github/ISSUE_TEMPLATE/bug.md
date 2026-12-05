@@ -5,7 +5,7 @@ title: "[bug] "
 labels: bug
 ---
 
-**Versión:** <!-- salida de `echo_engine --version`, p. ej. v0.1.0 -->
+**Versión:** <!-- salida de `echo_engine --version`, p. ej. v0.2.0 -->
 **Sistema:** <!-- Windows 11 / Ubuntu 24.04 …, GPU, teclado o gamepad (modelo) -->
 **Paquete:** <!-- echo-well-linux-x86_64 / echo-well-windows-x86_64 y URL del run de CI -->
 

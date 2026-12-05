@@ -1,8 +1,8 @@
-# Checklist de QA — Echo Well v0.1.0
+# Checklist de QA — Echo Well v0.2.0
 
 Versión de prueba para QA del mundo Metroidvania unificado (**`world.ewmap`**, grilla `8×5`: **El Pozo → Las Catacumbas → La Guarida del Wyrm → Archivo Sumergido → Torre de los Ecos** con atajos de un solo sentido y ascensores; el ejecutable arranca ahí por defecto, mientras los capítulos sueltos `slice`, `level2` y `level3` siguen probándose con `--map`), habilidades desbloqueables (**Doble Salto**, **Dash** y **Trepar / Salto en Pared**), diálogos de huevos de dragón, mini-mapa exploratorio y pelea final contra el Wyrm. No es un release público. Los paquetes salen como *artifacts* del CI de GitHub Actions en `main`.
 
-Antes de empezar, anotá la versión: `echo_engine --version` (tiene que decir `v0.1.0`).
+Antes de empezar, anotá la versión: `echo_engine --version` (tiene que decir `v0.2.0`).
 También aparece en el título de la ventana y abajo a la derecha del menú de pausa.
 
 ## 1. Instalar y correr
