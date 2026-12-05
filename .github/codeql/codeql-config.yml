@@ -1,0 +1,11 @@
+name: echo-well-engine CodeQL
+# Suite security-extended (seguridad con más cobertura, sin las reglas de estilo de "quality").
+queries:
+  - uses: security-extended
+# Código de terceros (FetchContent de GLFW/miniaudio en build/, stb) y tests/fuzzers: no son
+# superficie de producción; los tests leen rutas que ellos mismos arman y generaban ~400 alertas
+# de ruido (path-injection, commented-out-code, etc.).
+paths-ignore:
+  - build
+  - third_party
+  - tests
