@@ -186,6 +186,7 @@ inline HudEvents populate_hud_and_overlays(FrameData& v, const Scene& scene, con
   v.map_target_cy = -1;
   if (v.map_open == 2) {
     const auto zones = compute_zone_eggs(scene);
+    const auto echoes = compute_echoes(scene);
     std::array<std::string, 5> zlines{};
     for (std::size_t i = 0; i < zones.size() && i < 5u; ++i) {
       std::string s = "  " + std::string(zones[i].zone);
@@ -195,7 +196,8 @@ inline HudEvents populate_hud_and_overlays(FrameData& v, const Scene& scene, con
     }
     v.ctl_txt = pack_text(journal_text(sim.hero(), zlines, mm.seals_mask, mm.seals_total, sim.abilities(),
                                        sim.dash_upgraded(), mm.explored_pct, sim.deaths(),
-                                       std::max(0, int(sim.elapsed_sec())), sim.hard_mode()));
+                                       std::max(0, int(sim.elapsed_sec())), sim.hard_mode(),
+                                       echoes.found, echoes.total));
   } else if (v.map_open == 1) {
     std::string_view tlabel;
     bool tunlocked = false;

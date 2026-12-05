@@ -133,7 +133,7 @@ add_test(NAME ewmap_load_level3
 set_tests_properties(ewmap_load_level3 PROPERTIES DEPENDS ewmapc_level3)
 add_test(NAME ewmap_load_world
   COMMAND ewmap_smoke ${CMAKE_CURRENT_BINARY_DIR}/world.ewmap
-          --name world --chunks 40 --ents 130 --links 17 --water 9 --ropes 7 --movers 11 --backdrops 40 --dialogs 26 --guides 19
+          --name world --chunks 40 --ents 131 --links 17 --water 9 --ropes 7 --movers 11 --backdrops 40 --dialogs 27 --guides 19
           --has player_spawn --has ability_double_jump --has ability_dash --has ability_wall_climb --has ability_reveal --has break_wall --has reveal_block --has crystal --has timed_switch --has bat --has crustacean --has collectible --has switch --has flood_switch --has door
           --has one_way_door --has mover --has elevator --has gravity_flip --has boss --has boss_dragon --has boss_sentinel --has imp --has checkpoint --has goal --has npc --has lore)
 set_tests_properties(ewmap_load_world PROPERTIES DEPENDS ewmapc_world)
@@ -388,6 +388,12 @@ add_executable(world_test tests/world_test.cpp)
 target_link_libraries(world_test PRIVATE echo_game echo_audio)
 add_dependencies(world_test ew_maps)
 add_test(NAME world_metroidvania COMMAND world_test ${EW_WORLD_MAP})
+add_executable(backtracking_test tests/backtracking_test.cpp)
+target_link_libraries(backtracking_test PRIVATE echo_game echo_audio)
+# El mapa llega como constante de compilación (no por argv): evita un flujo argv -> ruta de archivo en CodeQL.
+target_compile_definitions(backtracking_test PRIVATE EW_BT_WORLD_MAP="${EW_WORLD_MAP}")
+add_dependencies(backtracking_test ew_maps)
+add_test(NAME backtracking_world COMMAND backtracking_test)
 add_executable(rewards_test tests/rewards_test.cpp)
 target_link_libraries(rewards_test PRIVATE echo_game echo_audio)
 add_dependencies(rewards_test ew_maps)

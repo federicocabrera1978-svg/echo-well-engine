@@ -403,6 +403,10 @@ rects:
   - {layer: COL , x: 306, y: 101, w: 9  , h: 1 , tile: 3}
   - {layer: VIS , x: 306, y: 101, w: 9  , h: 1 , tile: 5}
 
+  # --- Backtracking / Doble Salto: repisa alta del cuarto inicial (tx=6..11, ty=13) ---
+  - {layer: COL , x: 6  , y: 13, w: 6  , h: 1 , tile: 3}
+  - {layer: VIS , x: 6  , y: 13, w: 6  , h: 1 , tile: 5}
+
 entities:
 # Zona 1 (El Pozo)
   - {name: spawn, type: player_spawn, x: 32, y: 152}
@@ -541,6 +545,8 @@ entities:
   - {name: bat_torre_2, type: bat, x: 1684, y: 820}
   - {name: crust_torre_2, type: crustacean, x: 2016, y: 840}
   - {name: sw_elev_torre, type: switch, x: 2160, y: 888}
+# Backtracking
+  - {name: eco_primera_nidada, type: lore, x: 72, y: 96}
 
 links:
   - {from: switch_start,    to: door_start}
@@ -650,6 +656,7 @@ dialogs:
   - {entity: egg_torre,        trigger: pickup,   speaker: "NIDADA DEL CAMPANARIO",       text: "DORMIDA POR LA GRAN CAMPANA,/DESPIERTA AL CESAR EL REPIQUE.|TU LLAMA DISIPA EL LETARGO/IMPUESTO POR LA VIEJA ORDEN."}
   - {entity: lore_altar_oeste, trigger: interact, speaker: "ALTAR DE LA VIGIA",           text: "AQUI OCULTO LA ORDEN LA LUZ/QUE DESVELA SU ARQUITECTURA.|TOMA LA RELIQUIA Y MIRA ATRAS:/ESCALONES TE ALZAN AL ARCHIVO!"}
   - {entity: rel_reveal,       trigger: pickup,   speaker: "RELIQUIA: LLAMA REVELADORA",  text: "TU LLAMA AHORA DESVELA/LA PIEDRA ESPECTRAL OCULTA!|ACERCATE A LOS BLOQUES TENUES/PARA HACERLOS ROCA SOLIDA."}
+  - {entity: eco_primera_nidada, trigger: interact, speaker: "ECO DE LA PRIMERA NIDADA", text: "ANTES DE LA ORDEN, ESTE POZO/ERA UN NIDO DE DRAGONES.|LOS HUEVOS NO SON PIEDRAS:/SON CRIAS DORMIDAS BAJO ORO.|TU LLAMA ES LA PRIMERA QUE/LAS ESCUCHA EN SIGLOS."}
 
 guide:
   - {kind: shaft, x: 2504, up_x: 1940, split_y: 184, y_top: 152, y_bot: 320}

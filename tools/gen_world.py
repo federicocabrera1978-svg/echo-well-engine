@@ -18,6 +18,9 @@ Estructura 8x5 chunks (320x115 tiles = 2560x920 px, 40 pantallas):
     con el pozo D1 desde el Santuario (1,2), piletas, checkpoints y lore.
   - Zona 5 (Torre de los Ecos, cy=4, cx=0..7): campanario profundo bajo el Archivo,
     con el pozo D2 desde (7,3), checkpoint y lore.
+  - Pase de backtracking (`add_backtracking`): atajos y secretos que abre cada habilidad.
+    REGLA: sus entidades van SIEMPRE al final de `entities:` (los saves guardan un bit por entidad
+    en orden; ver `kLegacyEntities` en tests/world_test.cpp). Sus lore `eco_*` cuentan en el Diario.
 """
 from __future__ import annotations
 
@@ -33,6 +36,30 @@ def r(layer: str, x: int, y: int, w: int, h: int, tile: int) -> str:
 def ent(name: str, etype: str, x: int, y: int, extra: str = "") -> str:
     tail = f", {extra}" if extra else ""
     return f"  - {{name: {name}, type: {etype}, x: {x}, y: {y}{tail}}}"
+
+
+def dlg(entity: str, trigger: str, speaker: str, text: str) -> str:
+    return f'  - {{entity: {entity}, trigger: {trigger}, speaker: "{speaker}", text: "{text}"}}'
+
+
+def add_backtracking(rects: list[str], entities: list[str], links: list[str], dialogs: list[str]) -> None:
+    """Pase de backtracking: una sección por habilidad (doble salto, dash, trepar, Farol)."""
+    # --- Doble Salto: Eco de la Primera Nidada, repisa alta del cuarto inicial (0,0) ---
+    # La repisa queda a 56 px del piso (tile y=13): un salto simple sube ~39 px, con Doble Salto sobra.
+    rects += [
+        "",
+        "  # --- Backtracking / Doble Salto: repisa alta del cuarto inicial (tx=6..11, ty=13) ---",
+        r("COL", 6, 13, 6, 1, 3),
+        r("VIS", 6, 13, 6, 1, 5),
+    ]
+    entities += [
+        "# Backtracking",
+        ent("eco_primera_nidada", "lore", 72, 96),
+    ]
+    dialogs += [
+        dlg("eco_primera_nidada", "interact", "ECO DE LA PRIMERA NIDADA",
+            "ANTES DE LA ORDEN, ESTE POZO/ERA UN NIDO DE DRAGONES.|LOS HUEVOS NO SON PIEDRAS:/SON CRIAS DORMIDAS BAJO ORO.|TU LLAMA ES LA PRIMERA QUE/LAS ESCUCHA EN SIGLOS."),
+    ]
 
 
 def build_world_yaml() -> str:
@@ -776,6 +803,8 @@ def build_world_yaml() -> str:
         '  - {entity: rel_reveal,       trigger: pickup,   speaker: "RELIQUIA: LLAMA REVELADORA",  text: "TU LLAMA AHORA DESVELA/LA PIEDRA ESPECTRAL OCULTA!|ACERCATE A LOS BLOQUES TENUES/PARA HACERLOS ROCA SOLIDA."}',
     ]
     dialogs = [d.rstrip() for d in dialogs]
+
+    add_backtracking(rects, entities, links, dialogs)
 
     guides += [
         "  - {kind: shaft, x: 2504, up_x: 1940, split_y: 184, y_top: 152, y_bot: 320}",
