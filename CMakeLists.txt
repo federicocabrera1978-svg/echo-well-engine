@@ -535,6 +535,9 @@ if(NOT EW_LIBFUZZER)
   add_test(NAME fuzz_yaml_lite_smoke  COMMAND fuzz_yaml_lite  -runs=20000 ${EW_FUZZ_CORPUS}/yaml)
   add_test(NAME fuzz_atlas_smoke      COMMAND fuzz_atlas      -runs=20000 ${EW_FUZZ_CORPUS}/png)
   add_test(NAME fuzz_save_smoke       COMMAND fuzz_save       -runs=20000 ${EW_FUZZ_CORPUS}/save)
+  add_executable(save_corpus_test tests/save_corpus_test.cpp)
+  target_link_libraries(save_corpus_test PRIVATE echo_game)
+  add_test(NAME save_corpus COMMAND save_corpus_test ${EW_FUZZ_CORPUS}/save)
 endif()
 
 # --- echo_engine: ventana + loop + stub Deferred (GLFW 3.4 vía FetchContent) --
