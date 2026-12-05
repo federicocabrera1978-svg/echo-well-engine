@@ -351,10 +351,22 @@ pase de backtracking: cada habilidad abre algo que el jugador vio antes y no pud
 - **Nada se queda sin salida.** Todo atajo llega a una alcoba cerrada por una `one_way_door` que se abre desde adentro
   (como `owd_wyrm_pozo`), así no se puede entrar a una zona tardía antes de tiempo ni quedar encerrado. Un ascensor
   nuevo nunca deja el hueco del piso abierto en la sala principal.
+- **Secretos sin atajo (repisas):** no todo es un atajo entre zonas. Las repisas altas del Doble Salto, de Trepar y del
+  Farol son terrazas abiertas sin trampa: lo que da la altura es la habilidad (cuidá que ningún techo o azotea cercana
+  deje llegar sin ella: el test lo prueba desde esas superficies) y el que cae vuelve al piso.
 - **Cada habilidad tiene su test de alcanzabilidad:** sin ella el jugador no llega (la prueba lo intenta de verdad con la
   simulación) y con ella sí. Ver la lista en `docs/qa-checklist.md`, sección 3b.
 - **Ecos de la Vigía:** los secretos terminan en una `lore` cuyo nombre empieza con `eco_`; el Diario (J) cuenta cuántos
   encontraste. No son huevos (los 8 huevos y el final verdadero no cambian).
+
+Pase actual (cada fila: habilidad, qué abre, dónde, eco):
+
+| Habilidad | Qué abre | Dónde | Eco |
+| --- | --- | --- | --- |
+| Doble Salto | repisa a 56 px | cuarto inicial `(0,0)`, tx=6..11 | `eco_primera_nidada` |
+| Dash | Atajo de las Brasas: muro agrietado + ascensor + alcoba cerrada | Archivo `(7,3)` ↔ Catacumbas `(7,2)`, tx=312..318 | `eco_brasa` |
+| Trepar | Torre de las Garras: chimenea nueva + repisa a 128 px | cuarto inicial `(0,0)`, tx=20..29 | `eco_garras` |
+| Farol | Escalera Espectral (3 `reveal_block`) + repisa a 120 px | Esclusa Olvidada `(0,3)`, tx=30..38 | `eco_farol` |
 
 ## Compilar y probar
 

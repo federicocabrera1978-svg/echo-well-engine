@@ -215,6 +215,11 @@ partida; no es un huevo (los 8 huevos y el final verdadero no cambian). Test aut
   128 px del piso. Ni Doble Salto ni Dash llegan. Con `rel_wall_climb` (en `(0,2)`) se sube alternando las dos paredes
   (empujá hacia el muro y saltá al tocarlo) y arriba se sale hacia la derecha sobre la repisa. Leé el eco: «las crías
   trepaban estos muros». Guardar/cargar conserva el eco; R largo lo borra.
+- [ ] **Farol Revelador → `eco_farol` (Esclusa Olvidada `(0,3)`).** Al subir por el Eje Espectral desde `(0,4)` (con la
+  `rel_reveal` ya en mano) se ve, al este de la sala, una repisa pegada al techo a 120 px del piso. Sin el Farol los tres
+  bloques espectrales (`rb_farol_a/b/c`) son fantasmas y ni el Doble Salto (78 px) llega. Con el Farol, al acercarte se
+  revelan de forma permanente y forman una escalera en zigzag (saltá en el lugar y recién después avanzá). Arriba, el eco:
+  la Orden escondía sus nidos donde ningún ojo llegara. Guardar/cargar conserva bloques y eco; R largo los oculta.
 
 ## 4. Guardar partida
 
