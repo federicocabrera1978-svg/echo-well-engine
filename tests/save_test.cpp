@@ -147,8 +147,7 @@ int main(int argc, char** argv) {
 
   // --- append-only: un save de una versión anterior del mapa (menos entidades) se aplica ---
   {
-    game::Scene s5;
-    CHECK(s5.load(argv[1], err));
+    game::Scene& s5 = scene;  // misma escena: apply_save la reinicia
     Sim m5(s5);
     SaveData old = r;
     old.active.pop_back();  // como si el mapa hubiera ganado una entidad al final después de guardar

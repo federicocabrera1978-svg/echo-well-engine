@@ -105,15 +105,21 @@ int main(int argc, char** argv) {
   CHECK(scene.entities().size() >= kLegacyEntities);
   CHECK(entity_prefix_hash(scene, kLegacyEntities) == kLegacyEntityHash);
   {
-    // Un save v5 "viejo" (solo las entidades legacy) se aplica sobre el mapa actual y las nuevas quedan inactivas.
-    Sim old_sim(scene);
-    game::SaveData old = game::capture_save(old_sim);
-    old.active.resize(kLegacyEntities);
-    Scene s_old;
-    CHECK(s_old.load(argv[1], err));
-    Sim sim_old(s_old);
+    // Un save v5 "viejo" (solo las entidades legacy, todas descubiertas) se aplica sobre el mapa actual: lo legacy
+    // queda activo y las entidades nuevas arrancan sin descubrir.
+    Sim sim_old(scene);
+    game::SaveData old = game::capture_save(sim_old);
+    old.active.assign(kLegacyEntities, uint8_t(1));
     CHECK(game::apply_save(sim_old, old) == game::SaveError::None);
-    for (std::size_t i = kLegacyEntities; i < s_old.entities().size(); ++i) CHECK(!s_old.entities()[i].active);
+    for (std::size_t i = 0; i < scene.entities().size(); ++i) {
+      if (i < kLegacyEntities) {
+        const auto& t = scene.entities()[i].type;
+        if (t == "collectible" || t == "lore") CHECK(scene.entities()[i].active);
+      } else if (scene.entities()[i].type != "elevator") {  // los ascensores sin palanca nacen desbloqueados
+        CHECK(!scene.entities()[i].active);
+      }
+    }
+    sim_old.reset();
   }
 
   // --- 1) Invariantes estructurales 8x5 (40 chunks), 8 huevos, 3 bosses, contención de agua ---
