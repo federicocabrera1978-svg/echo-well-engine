@@ -230,7 +230,7 @@ Linux `~/.local/share/echo-well/` (o `$XDG_DATA_HOME/echo-well/`), Windows
 
 - [ ] Primera vez (sin archivo): el juego abre primero **`ELIGE TU HEROE`** (3 personajes), luego arranca jugando y CONTINUAR aparece apagado en el menú.
 - [ ] Tomá un checkpoint de una sala avanzada, elegí a `La Zarigüeya` o `El Castor`, salí con SALIR y volvé a abrir: el menú abre
-  en **CONTINUAR**; al elegirlo aparecés en ese checkpoint con el mismo personaje guardado en `save.ewsv` v4 (saves v1–v3 siguen cargando).
+  en **CONTINUAR**; al elegirlo aparecés en ese checkpoint con el mismo personaje guardado en `save.ewsv` v5 (saves v1–v4 siguen cargando).
 - [ ] Se restauran: huevo (HUD), puertas abiertas, agua inundada (sin animación), boss
   vencido, gravedad del checkpoint, volumen/mute y controles.
 - [ ] Elegí **SEGUIR** con un save existente: arrancás de cero; el save viejo se reemplaza
