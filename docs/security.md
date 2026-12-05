@@ -2,11 +2,13 @@
 
 ## Fuzzing + sanitizers (CI)
 
-Superficie de entrada no confiable: archivos `.ewmap` (`MapLoader`) y fuentes YAML de mapa (`yaml_lite` en `ewmapc`).
+Superficie de entrada no confiable: archivos `.ewmap` (`MapLoader`), fuentes YAML de mapa (`yaml_lite` en `ewmapc`), atlas PNG y partidas guardadas (`save.ewsv`, `decode_save`).
 
 - `tests/fuzz/fuzz_map_loader.cpp` — carga bytes arbitrarios y, si validan, recorre secciones, entidades/strings, links, agua, cuerdas, plataformas móviles y capas de chunks.
 - `tests/fuzz/fuzz_yaml_lite.cpp` — parsea texto arbitrario.
-- Corpus semilla: `tests/fuzz/corpus/{ewmap,yaml}` (incluye `hello` con y sin CRC).
+- `tests/fuzz/fuzz_atlas.cpp` — decodifica PNG arbitrarios del atlas.
+- `tests/fuzz/fuzz_save.cpp` — `decode_save` con bytes arbitrarios. Si acepta el input: un save de la versión vigente tiene que re-codificar a los mismos bytes (formato canónico) y cualquier versión v1..v5 tiene que re-codificar como vigente, volver a decodificar y ser punto fijo.
+- Corpus semilla: `tests/fuzz/corpus/{ewmap,yaml,png,save}` (incluye `hello` con y sin CRC). El corpus de saves cubre v1..v5 (`gen_v*.ewsv`, generado con `python3 tools/gen_save_corpus.py`); el test `save_corpus` falla si algún seed deja de ser válido o si falta una versión (por ejemplo al subir `kSaveVersion`: regenerar el corpus).
 
 Jobs de CI (`.github/workflows/ci.yml`):
 
