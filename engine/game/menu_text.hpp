@@ -129,14 +129,19 @@ inline std::array<std::string, kTxtRows> world_map_text(std::string_view zone_na
   return t;
 }
 
-// Diario de la Vigía (tecla J): héroe, huevos por zona, Tres Sellos, reliquias, mapa y tiempo.
+// Diario de la Vigía (tecla J): héroe, huevos por zona, ecos hallados, Tres Sellos, reliquias, mapa y tiempo.
 inline std::array<std::string, kTxtRows> journal_text(
     HeroKind hero, const std::array<std::string, 5>& zone_lines, uint32_t seals_mask, int seals_total,
-    uint32_t abilities, bool dash_up, int explored_pct, int deaths, int elapsed_secs, bool hard_mode = false) {
+    uint32_t abilities, bool dash_up, int explored_pct, int deaths, int elapsed_secs, bool hard_mode = false,
+    int echoes_found = 0, int echoes_total = 0) {
   std::array<std::string, kTxtRows> t{};
   t[0] = "DIARIO DE LA VIGIA";
   t[1] = "HEROE: " + std::string(hero_label(hero)) + (hard_mode ? " - DESAFIO" : "");
   t[2] = "HUEVOS POR ZONA:";
+  if (echoes_total > 0) {  // ecos de la Vigía hallados, alineados con la columna de conteos
+    t[2].resize(22u, ' ');
+    t[2] += "ECOS " + std::to_string(std::clamp(echoes_found, 0, echoes_total)) + "/" + std::to_string(echoes_total);
+  }
   for (int i = 0; i < 5; ++i) t[std::size_t(3 + i)] = zone_lines[std::size_t(i)];
   if (seals_total > 0) {
     const bool s0 = (seals_mask & 1u) != 0u;
