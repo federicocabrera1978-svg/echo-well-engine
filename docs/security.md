@@ -40,7 +40,7 @@ Para reproducir un crash: `./build-fuzz/fuzz_map_loader crash-<hash>`.
 | Dependabot version updates (GitHub Actions) | activo | `.github/dependabot.yml`: semanal (lunes 09:00 ART), un PR agrupado. Las actions están fijadas por SHA con comentario de versión (`# v4`); Dependabot propone el SHA nuevo |
 | Secret scanning | activo | `security_and_analysis.secret_scanning` (repo público) |
 | Push protection | activo | `security_and_analysis.secret_scanning_push_protection`: bloquea el push si detecta un secreto conocido |
-| CodeQL (C/C++) | activo | `.github/workflows/codeql.yml`: build manual con cmake (motor + tests + fuzzers standalone), suite `security-extended` (config en `.github/codeql/codeql-config.yml`, ignora `build/`, `third_party/` y `tests/`), en push a `main`, en PRs y semanal. Permisos mínimos y actions fijadas por SHA. Resultados en **Security → Code scanning** |
+| CodeQL (C/C++) | activo | `.github/workflows/codeql.yml`: build manual con cmake (motor + tests + fuzzers standalone), suite `security-extended` (config en `.github/codeql/codeql-config.yml`), en push a `main`, en PRs y semanal; el SARIF se filtra con `.github/scripts/filter_sarif.py` para descartar terceros (`build/`, `third_party/`) y `tests/`, porque `paths-ignore` no se aplica a C/C++ con build manual. Permisos mínimos y actions fijadas por SHA. Resultados en **Security → Code scanning** |
 | Fuzzing | activo | ver arriba (`fuzz` en CI: `.ewmap`, YAML, PNG y `save.ewsv`) |
 
 Verificar el estado:
