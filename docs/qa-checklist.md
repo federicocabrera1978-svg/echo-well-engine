@@ -202,6 +202,14 @@ partida; no es un huevo (los 8 huevos y el final verdadero no cambian). Test aut
   `(7,2)`, volvé con Viaje Rápido a `EL POZO`) se sube saltando junto a la repisa, saltando otra vez en el aire y
   avanzando encima. Arriba, la estela revela que los huevos son crías de dragón. Probá guardar y cargar: el eco sigue
   leído y el Diario muestra `ECOS 1/N`; con R largo vuelve a `0/N`.
+- [ ] **Dash → Atajo de las Brasas (Archivo `(7,3)` ↔ Catacumbas `(7,2)`).** En el Archivo, en el borde izquierdo del
+  nicho al pie del eje, hay un muro agrietado. Sin Dash (`rel_dash`, en `(4,2)`, Santuario Profundo) no se rompe ni
+  embistiendo. Con Dash: embestí contra el muro (`brk_brasa`), entrá al nicho, llamá al ascensor (**E**, a la izquierda
+  del eje) y subí saltando encima (soltá la dirección en el aire). Arriba hay una alcoba cerrada: leé el eco
+  (`eco_brasa`, el ascensor de la Orden bajaba las nidadas al archivo) y empujá hacia la izquierda para abrir
+  `owd_brasa` y salir a la sala de las Catacumbas. Sin trampas: se puede volver a bajar en el ascensor (desde el borde
+  este del eje arriba) y salir del nicho por el muro roto; caer por el hueco es seguro. Con el save: muro, puerta y eco
+  siguen abiertos; con R largo vuelven a cerrarse.
 
 ## 4. Guardar partida
 

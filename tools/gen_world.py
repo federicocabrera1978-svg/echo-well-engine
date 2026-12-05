@@ -61,6 +61,38 @@ def add_backtracking(rects: list[str], entities: list[str], links: list[str], di
             "ANTES DE LA ORDEN, ESTE POZO/ERA UN NIDO DE DRAGONES.|LOS HUEVOS NO SON PIEDRAS:/SON CRIAS DORMIDAS BAJO ORO.|TU LLAMA ES LA PRIMERA QUE/LAS ESCUCHA EN SIGLOS."),
     ]
 
+    # --- Dash: Atajo de las Brasas, Archivo Sumergido (7,3) -> Catacumbas (7,2) ---
+    # Un ascensor (hueco en el piso de (7,2), tiles x=315..317, y=66..68) comunica la Boveda Este del Archivo con una
+    # alcoba cerrada al este del Doble Salto. Abajo queda tras un muro agrietado (solo el Dash lo rompe); arriba la
+    # alcoba se abre solo desde adentro (owd_brasa), asi no hay forma de entrar al Archivo antes de tiempo ni de
+    # quedar encerrado. El hueco del piso nunca da a la sala principal.
+    rects += [
+        "",
+        "  # --- Backtracking / Dash: Atajo de las Brasas (alcoba tx=312..318 en (7,2); nicho tx=312..318 en (7,3)) ---",
+        # Hueco del ascensor en el piso de (7,2) / techo de (7,3)
+        r("COL", 315, 66, 3, 3, 0),
+        r("VIS", 315, 66, 3, 3, 0),
+        # Alcoba de (7,2): muro cerrado sobre owd_brasa (rows 49..62) hasta el techo
+        r("COL", 312, 49, 1, 14, 1),
+        r("VIS", 312, 49, 1, 14, 17),
+        # Nicho de (7,3): se libera la punta de la repisa (313..314, ty=78) y se cierra con un muro hasta el techo;
+        # abajo (ty=86..88) lo tapa brk_brasa (muro agrietado)
+        r("COL", 313, 78, 2, 1, 0),
+        r("VIS", 313, 78, 2, 1, 0),
+        r("COL", 312, 69, 1, 17, 1),
+        r("VIS", 312, 69, 1, 17, 17),
+    ]
+    entities += [
+        ent("owd_brasa", "one_way_door", 2496, 504),
+        ent("brk_brasa", "break_wall", 2496, 688),
+        ent("elev_brasa", "elevator", 2520, 528, "w: 3, h: 1, to_x: 2520, to_y: 704, speed: 56, pause: 0.5, tile: 6"),
+        ent("eco_brasa", "lore", 2514, 520),
+    ]
+    dialogs += [
+        dlg("eco_brasa", "interact", "ECO DEL ATAJO DE BRASAS",
+            "POR ESTE ASCENSOR LA ORDEN/BAJABA LAS NIDADAS AL ARCHIVO.|TRAS UN MURO AGRIETADO LAS/OCULTO: SOLO LA BRASA LO ROMPE|AHORA EL CAMINO TE LLEVA/DE VUELTA A LAS CATACUMBAS."),
+    ]
+
 
 def build_world_yaml() -> str:
     rects: list[str] = []

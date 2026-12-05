@@ -158,6 +158,133 @@ int main() {
     CHECK(!find_name(scene, "eco_primera_nidada")->active && game::compute_echoes(scene).found == 0);
   }
 
+  // --- 2) Dash: Atajo de las Brasas, Archivo (7,3) -> alcoba cerrada en Catacumbas (7,2) ---
+  {
+    Scene& sc = scene;  // misma escena para todo el test; cada Sim la reinicia con reset()
+    auto* brk = find_name(sc, "brk_brasa");
+    auto* elev = find_name(sc, "elev_brasa");
+    auto* owd = find_name(sc, "owd_brasa");
+    auto* eco = find_name(sc, "eco_brasa");
+    CHECK(brk && elev && owd && eco);
+    CHECK(brk->type == "break_wall" && elev->type == "elevator" && owd->type == "one_way_door" && eco->type == "lore");
+    // Todo lo nuevo va al final del mapa (índices estables para los saves viejos).
+    for (const char* n : {"brk_brasa", "elev_brasa", "owd_brasa", "eco_brasa"}) CHECK(find_idx(sc, n) >= 130);
+
+    // La columna tx=312 está sellada de punta a punta: nicho de (7,3) (muro + brk_brasa) y alcoba de (7,2)
+    // (muro + owd_brasa). Sin romper el muro ni abrir la puerta no hay forma de pasar, ni trepando.
+    for (int ty = 49; ty <= 88; ++ty) CHECK(sc.solid_tile(312, ty));
+    CHECK(sc.solid_tile(313, 66) == true && sc.solid_tile(314, 68) && !sc.solid_tile(316, 67));  // hueco solo en 315..317
+
+    // 2a) Sin Dash (con todas las demás habilidades) no se rompe el muro ni se entra al nicho: ni embistiendo.
+    {
+      const Attempt att{2440.f, 708.f, 1.f, 1.f, 4, 20, 6, 40, 4, 4, 140, true};
+      const auto in_nook = [](const Sim& s) { return s.player().pos.x > 2504.f; };
+      CHECK(!search_reach(sc, game::kAbilityAll & ~game::kAbilityDash, att, in_nook));
+      CHECK(!brk->active);
+      // Con Dash (y solo con Dash) la misma secuencia sí rompe el muro y entra.
+      CHECK(search_reach(sc, game::kAbilityDash, att, in_nook));
+    }
+
+    // 2b) Con Dash: romper el muro, llamar al ascensor, subir y abrir la alcoba desde adentro.
+    Sim sim(sc);
+    sim.reset();
+    sim.grant_ability(game::kAbilityDash);
+    place(sim, 2450.f, 708.f);
+    for (int i = 0; i < 20; ++i) sim.step({});
+    CHECK(sim.player().grounded);
+    for (int i = 0; i < 40 && !brk->active; ++i) {
+      Input in;
+      in.move_x = 1.f;
+      in.dash = (i == 3);
+      sim.step(in);
+    }
+    CHECK(brk->active && !sc.solid_tile(312, 87));
+    for (int i = 0; i < 80 && sim.player().pos.x < 2510.f; ++i) sim.step({1.f});
+    CHECK(sim.player().pos.x >= 2509.f && sim.deaths() == 0);
+    // Llamar al ascensor (que espera arriba, tapando el hueco de la alcoba) desde el costado del eje.
+    place(sim, 2514.f, 708.f);
+    for (int i = 0; i < 10; ++i) sim.step({});
+    { Input act; act.interact = true; sim.step(act); }
+    int emi = -1;
+    for (int i = 0; i < sim.mover_count(); ++i)
+      if (sim.mover(i).ent == std::size_t(find_idx(sc, "elev_brasa"))) emi = i;
+    CHECK(emi >= 0);
+    bool down = false;
+    for (int i = 0; i < 400 && !down; ++i) {
+      sim.step({});
+      down = std::fabs(sim.mover(emi).y - 704.f) < 0.05f;
+    }
+    CHECK(down && sim.deaths() == 0);
+    // Subirse y llegar a la alcoba.
+    for (int i = 0; i < 60 && sim.ridden() != emi; ++i) {
+      Input in;
+      in.move_x = (i < 8) ? 1.f : 0.f;  // se suelta la dirección en el aire para caer sobre la plataforma
+      in.jump = (i == 0);  // el ascensor abajo queda a un escalón (8 px) sobre el piso
+      sim.step(in);
+    }
+    CHECK(sim.ridden() == emi);
+    bool up = false;
+    for (int i = 0; i < 500 && !up; ++i) {
+      sim.step({});
+      up = std::fabs(sim.mover(emi).y - 528.f) < 0.05f;
+    }
+    CHECK(up && sim.deaths() == 0);
+    CHECK(sc.chunk_x() == 7 && sc.chunk_y() == 2);
+    // Alcoba: leer el eco y abrir owd_brasa empujando hacia la izquierda; la sala principal queda conectada.
+    place(sim, 2514.f, 524.f);
+    for (int i = 0; i < 10; ++i) sim.step({});
+    { Input act; act.interact = true; sim.step(act); }
+    CHECK(eco->active && sim.take_dialog() >= 0);
+    CHECK(!owd->active);
+    for (int i = 0; i < 80 && sim.player().pos.x > 2488.f; ++i) sim.step({-1.f});
+    CHECK(owd->active && sim.player().pos.x < 2490.f && sim.deaths() == 0);
+    CHECK(game::compute_echoes(sc).found == 1);  // solo este eco (la escena es nueva)
+
+    // Sin trampas: con la alcoba abierta se puede llamar al ascensor desde el borde este del eje (si quedó abajo),
+    // subirse, bajar otra vez y salir del nicho por el muro roto.
+    place(sim, 2547.f, 524.f);
+    for (int i = 0; i < 10; ++i) sim.step({});
+    { Input act; act.interact = true; sim.step(act); }
+    bool at_top = false;
+    for (int i = 0; i < 500 && !at_top; ++i) {
+      sim.step({});
+      at_top = std::fabs(sim.mover(emi).y - 528.f) < 0.05f;
+    }
+    CHECK(at_top && sim.deaths() == 0);
+    for (int i = 0; i < 40 && sim.ridden() != emi; ++i) sim.step({-1.f});
+    CHECK(sim.ridden() == emi);
+    bool down2 = false;
+    for (int i = 0; i < 500 && !down2; ++i) {
+      sim.step({});
+      down2 = std::fabs(sim.mover(emi).y - 704.f) < 0.05f;
+    }
+    CHECK(down2 && sim.deaths() == 0);
+    // Con el ascensor abajo el hueco queda abierto dentro de la alcoba: caer es seguro (aterriza sobre la plataforma).
+    place(sim, 2532.f, 520.f);
+    float max_y = 0.f;
+    for (int i = 0; i < 120; ++i) {
+      sim.step({});
+      max_y = std::fmax(max_y, sim.player().pos.y);
+    }
+    CHECK(sim.deaths() == 0 && max_y > 690.f);  // llegó abajo sin morir (y el ascensor lo vuelve a subir)
+    // Y se sale del nicho por el muro roto hacia el Archivo.
+    place(sim, 2514.f, 708.f);
+    for (int i = 0; i < 10; ++i) sim.step({});
+    for (int i = 0; i < 160 && sim.player().pos.x > 2480.f; ++i) sim.step({-1.f});
+    CHECK(sim.player().pos.x < 2480.f && sim.deaths() == 0);
+
+    // Persistencia: el muro roto, la puerta y el eco vuelven con el save; R largo los limpia.
+    const auto bytes = game::encode_save(game::capture_save(sim));
+    game::SaveData d;
+    CHECK(game::decode_save(bytes.data(), bytes.size(), d) == game::SaveError::None);
+    sim.reset();
+    CHECK(!brk->active && !owd->active && !eco->active && sc.solid_tile(312, 87));
+    CHECK(game::apply_save(sim, d) == game::SaveError::None);
+    CHECK(brk->active && owd->active && eco->active && !sc.solid_tile(312, 87));
+    sim.reset();
+    CHECK(!brk->active && !owd->active && sc.solid_tile(312, 87));
+  }
+
   std::puts("backtracking_test OK");
   return 0;
 }
