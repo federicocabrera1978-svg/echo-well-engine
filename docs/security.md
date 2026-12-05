@@ -51,13 +51,16 @@ gh api repos/OWNER/REPO/automated-security-fixes               # {"enabled":true
 
 Los `.env*` están en `.gitignore` y los workflows usan `permissions: contents: read` por defecto.
 
-## Branch protection (manual, pendiente)
+## Branch protection (manual, pendiente: la hace el dueño del repo)
 
-No está activada: requiere permisos de admin del repo (el token de los bots no los tiene). Recomendado en **Settings → Branches → Add rule** para `main`:
+No está activada; la decide y la aplica Federico desde GitHub. Pasos (Settings → Rules → Rulesets, o el clásico Settings → Branches):
 
-- Require a pull request before merging.
-- Require status checks to pass: `build`, `sanitizers`, `fuzz`, `engine`.
-- Require branches to be up to date before merging.
-- Block force pushes y deletions.
+1. Repo → **Settings** → **Branches** → **Add branch ruleset** (o *Add classic branch protection rule*) con branch name pattern `main`.
+2. Activar **Require a pull request before merging** (aprobaciones requeridas: 0, porque el repo tiene un solo dueño; se puede subir a 1 si se suma otra persona).
+3. Activar **Require status checks to pass before merging** y **Require branches to be up to date before merging**. Agregar estos checks (se buscan por nombre exacto, aparecen tras correr una vez en un PR):
+   `build`, `sanitizers`, `fuzz`, `engine`, `package-linux`, `package-windows`, `Analyze (c-cpp)`.
+4. Dejar activos **Block force pushes** y **Restrict deletions** (en el clásico: *Do not allow force pushes* y *Do not allow deletions*).
+5. Opcional: **Require conversation resolution**, y *Do not allow bypassing the above settings* (si no, el admin puede mergear salteando los checks, que es lo que pasó con los PR #63 y #66).
+6. **Create / Save changes**.
 
 Equivalente por API (con token admin): `PUT /repos/{owner}/{repo}/branches/main/protection`.
