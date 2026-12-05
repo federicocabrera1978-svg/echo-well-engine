@@ -285,6 +285,83 @@ int main() {
     CHECK(!brk->active && !owd->active && sc.solid_tile(312, 87));
   }
 
+  // --- 3) Trepar: Torre de las Garras, repisa (tx=24..29, ty=4) en el cuarto inicial (0,0) ---
+  {
+    auto* eco = find_name(scene, "eco_garras");
+    CHECK(eco && eco->type == "lore" && find_idx(scene, "eco_garras") >= 130);
+    // Estructura: chimenea libre en tx=20..22 entre el muro viejo (tx=19, hasta ty=15) y el pilar nuevo (tx=23, ty=4..16);
+    // 3 tiles libres abajo para entrar; repisa a 128 px del piso (superficie y=32).
+    for (int ty = 1; ty <= 19; ++ty) {
+      CHECK(!scene.solid_tile(20, ty) && !scene.solid_tile(21, ty) && !scene.solid_tile(22, ty));
+    }
+    for (int ty = 1; ty <= 15; ++ty) CHECK(scene.solid_tile(19, ty));
+    for (int ty = 4; ty <= 16; ++ty) CHECK(scene.solid_tile(23, ty));
+    CHECK(!scene.solid_tile(23, 17) && !scene.solid_tile(23, 19));
+    for (int tx = 24; tx <= 29; ++tx) CHECK(scene.solid_tile(tx, 4) && !scene.solid_tile(tx, 3));
+    CHECK(eco->x >= 192.f && eco->x < 240.f && eco->y < 32.f);
+
+    const auto on_loft = [](const Sim& s) {
+      return s.player().grounded && s.player().pos.y < 32.f && s.player().pos.x > 192.f && s.player().pos.x < 240.f;
+    };
+    // Subida "de verdad": desde el piso, alterna las paredes saltando cada `period` frames al tocar el muro.
+    const auto climb = [&](uint32_t abilities, int period) {
+      Sim sim(scene);
+      sim.reset();
+      if (abilities) sim.grant_ability(abilities);
+      place(sim, 172.f, 156.f);
+      for (int i = 0; i < 15; ++i) sim.step({});
+      { Input j; j.jump = true; j.move_x = 1.f; sim.step(j); }
+      int push_dir = 1;
+      for (int i = 0; i < 420; ++i) {
+        Input in;
+        if (sim.player().pos.y < 40.f) {
+          in.move_x = 1.f;  // arriba: hacia la repisa
+        } else {
+          in.move_x = float(push_dir);
+          const bool touch_r = push_dir > 0 && sim.player().pos.x >= 179.f;
+          const bool touch_l = push_dir < 0 && sim.player().pos.x <= 165.f;
+          if ((touch_r || touch_l) && (i % period == 0)) {
+            in.jump = true;
+            push_dir = -push_dir;
+          }
+        }
+        sim.step(in);
+        if (on_loft(sim)) return true;
+      }
+      return false;
+    };
+    bool ok = false;
+    for (int period : {7, 8, 9, 10, 11, 12, 13}) ok = ok || climb(game::kAbilityWallClimb, period);
+    CHECK(ok);
+    // Sin Trepar (con todas las demas habilidades) ninguna variante llega, ni con doble salto + dash desde la azotea
+    // de la sala del Pozo (la unica superficie cercana a una altura parecida).
+    const uint32_t no_wc = game::kAbilityAll & ~game::kAbilityWallClimb;
+    for (int period : {7, 8, 9, 10, 11, 12, 13}) CHECK(!climb(no_wc, period));
+    for (bool dash : {false, true}) {
+      Attempt att{408.f, 56.f, -1.f, -1.f, 2, 24, 8, 48, 4, 4, 120, dash};
+      CHECK(!search_reach(scene, no_wc, att, on_loft));
+    }
+
+    // Arriba se lee el eco; persiste en el save y se limpia con R largo (y queda un solo eco leido).
+    Sim sim(scene);
+    sim.reset();
+    sim.grant_ability(game::kAbilityWallClimb);
+    place(sim, eco->x, eco->y);
+    for (int i = 0; i < 20; ++i) sim.step({});
+    CHECK(sim.player().grounded && sim.player().pos.y < 32.f);
+    { Input act; act.interact = true; sim.step(act); }
+    CHECK(eco->active && sim.take_dialog() >= 0 && game::compute_echoes(scene).found == 1);
+    const auto bytes = game::encode_save(game::capture_save(sim));
+    game::SaveData d;
+    CHECK(game::decode_save(bytes.data(), bytes.size(), d) == game::SaveError::None);
+    sim.reset();
+    CHECK(!eco->active);
+    CHECK(game::apply_save(sim, d) == game::SaveError::None);
+    CHECK(eco->active && game::compute_echoes(scene).found == 1);
+    sim.reset();
+    CHECK(!eco->active && game::compute_echoes(scene).found == 0);
+  }
+
   std::puts("backtracking_test OK");
   return 0;
 }
