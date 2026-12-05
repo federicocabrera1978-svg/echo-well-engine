@@ -210,6 +210,11 @@ partida; no es un huevo (los 8 huevos y el final verdadero no cambian). Test aut
   `owd_brasa` y salir a la sala de las Catacumbas. Sin trampas: se puede volver a bajar en el ascensor (desde el borde
   este del eje arriba) y salir del nicho por el muro roto; caer por el hueco es seguro. Con el save: muro, puerta y eco
   siguen abiertos; con R largo vuelven a cerrarse.
+- [ ] **Trepar → `eco_garras` (Torre de las Garras, cuarto inicial `(0,0)`).** Pegada al muro de la cámara del huevo
+  (la chimenea vieja) hay una segunda chimenea de 3 tiles de ancho con un pilar nuevo a la derecha; arriba, una repisa a
+  128 px del piso. Ni Doble Salto ni Dash llegan. Con `rel_wall_climb` (en `(0,2)`) se sube alternando las dos paredes
+  (empujá hacia el muro y saltá al tocarlo) y arriba se sale hacia la derecha sobre la repisa. Leé el eco: «las crías
+  trepaban estos muros». Guardar/cargar conserva el eco; R largo lo borra.
 
 ## 4. Guardar partida
 

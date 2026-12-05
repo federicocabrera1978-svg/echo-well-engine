@@ -93,6 +93,26 @@ def add_backtracking(rects: list[str], entities: list[str], links: list[str], di
             "POR ESTE ASCENSOR LA ORDEN/BAJABA LAS NIDADAS AL ARCHIVO.|TRAS UN MURO AGRIETADO LAS/OCULTO: SOLO LA BRASA LO ROMPE|AHORA EL CAMINO TE LLEVA/DE VUELTA A LAS CATACUMBAS."),
     ]
 
+    # --- Trepar: Torre de las Garras, cuarto inicial (0,0), junto al muro de la camara secreta ---
+    # Una chimenea nueva (tx=20..22) comparte el muro izquierdo existente (tx=19, ty=1..15) con la de la camara del
+    # huevo; el pilar derecho (tx=23, ty=4..16) deja 3 tiles libres abajo (ty=17..19) para entrar. Arriba, una repisa
+    # (tx=23..29, ty=4) a 128 px del piso: ni el Doble Salto ni el Dash llegan, solo se sube alternando paredes.
+    rects += [
+        "",
+        "  # --- Backtracking / Trepar: Torre de las Garras (pilar tx=23, repisa tx=23..29 en ty=4) ---",
+        r("COL", 23, 4, 1, 13, 1),
+        r("VIS", 23, 4, 1, 13, 15),
+        r("COL", 24, 4, 6, 1, 3),
+        r("VIS", 24, 4, 6, 1, 5),
+    ]
+    entities += [
+        ent("eco_garras", "lore", 208, 24),
+    ]
+    dialogs += [
+        dlg("eco_garras", "interact", "ECO DE LAS GARRAS",
+            "LAS CRIAS TREPABAN ESTOS MUROS/ANTES DE DORMIR BAJO ORO.|CADA HUEVO GUARDA UNA LLAMA:/LA TUYA LAS DESPIERTA.|ARRIBA SOLO ESTAN VOS/Y EL VIENTO DEL POZO."),
+    ]
+
 
 def build_world_yaml() -> str:
     rects: list[str] = []
