@@ -362,6 +362,82 @@ int main() {
     CHECK(!eco->active && game::compute_echoes(scene).found == 0);
   }
 
+  // --- 4) Farol Revelador: Escalera Espectral -> repisa de la Esclusa Olvidada (0,3), superficie y=592 ---
+  {
+    auto* eco = find_name(scene, "eco_farol");
+    CHECK(eco && eco->type == "lore" && find_idx(scene, "eco_farol") >= 130);
+    const char* steps[3] = {"rb_farol_a", "rb_farol_b", "rb_farol_c"};
+    for (const char* n : steps) {
+      const int i = find_idx(scene, n);
+      CHECK(i >= 130 && scene.entities()[std::size_t(i)].type == "reveal_block");
+    }
+    // La repisa esta a la vista (solida), a 120 px del piso (y=712) y con aire encima.
+    for (int tx = 36; tx <= 38; ++tx) CHECK(scene.solid_tile(tx, 74) && !scene.solid_tile(tx, 73) && !scene.solid_tile(tx, 70));
+    CHECK(scene.solid_tile(30, 89) && !scene.solid_tile(32, 85) && !scene.solid_tile(36, 81));  // los pasos no son terreno fijo
+    CHECK(eco->x >= 288.f && eco->x < 312.f && eco->y < 592.f);
+
+    const auto on_ledge = [](const Sim& s) {
+      return s.player().grounded && s.player().pos.y < 592.f && s.player().pos.x > 288.f && s.player().pos.x < 312.f;
+    };
+    // a) Sin el Farol (con todas las demas habilidades) ningun salto/dash llega a la repisa desde el piso.
+    const uint32_t no_reveal = game::kAbilityAll & ~game::kAbilityReveal;
+    for (bool dash : {false, true}) {
+      Attempt att{246.f, 704.f, 1.f, 1.f, 2, 24, 6, 48, 4, 4, 140, dash};
+      CHECK(!search_reach(scene, no_reveal, att, on_ledge));
+      Attempt att2{300.f, 704.f, -1.f, -1.f, 2, 24, 6, 48, 4, 4, 140, dash};
+      CHECK(!search_reach(scene, no_reveal, att2, on_ledge));
+      Attempt att3{296.f, 704.f, 0.f, -1.f, 2, 18, 6, 48, 8, 26, 140, dash};  // saltar quieto y recien despues avanzar
+      CHECK(!search_reach(scene, no_reveal, att3, on_ledge));
+    }
+    {  // y los bloques son fantasmas: sin el Farol no sostienen al jugador aunque se pare "sobre" ellos.
+      Sim sim(scene);
+      sim.reset();
+      sim.grant_ability(no_reveal);
+      place(sim, 268.f, 672.f);  // sobre rb_farol_a (top y=680)
+      for (int i = 0; i < 30; ++i) sim.step({});
+      CHECK(sim.player().pos.y > 690.f);
+    }
+    // b) Con el Farol (solo el Farol) cada salto de la escalera es de uno simple: piso -> A -> B -> C -> repisa.
+    struct Hop { float x0, y0; float dir; float gx0, gx1, gy; };
+    const Hop hops[4] = {
+        {296.f, 704.f, -1.f, 256.f, 280.f, 680.f},  // piso -> A (tx=32..34, top y=680), desde el este
+        {276.f, 672.f, 1.f, 288.f, 312.f, 648.f},   // A -> B (tx=36..38, top y=648)
+        {292.f, 640.f, -1.f, 256.f, 280.f, 616.f},  // B -> C (tx=32..34, top y=616)
+        {272.f, 608.f, 1.f, 288.f, 312.f, 592.f},   // C -> repisa (tx=36..38, top y=592)
+    };
+    for (const auto& h : hops) {
+      // Saltar en el lugar (subir al nivel del bloque) y recien despues avanzar hacia el: se parte de pie, quieto.
+      const Attempt att{h.x0, h.y0, 0.f, h.dir, 2, 18, 999, 999, 8, 26, 90, false};
+      const auto goal = [&](const Sim& s) {
+        return s.player().grounded && s.player().pos.y < h.gy && s.player().pos.x > h.gx0 && s.player().pos.x < h.gx1;
+      };
+      const bool hop_ok = search_reach(scene, game::kAbilityReveal, att, goal);
+      if (!hop_ok) std::fprintf(stderr, "salto fallido desde (%.0f,%.0f)\n", h.x0, h.y0);
+      CHECK(hop_ok);
+    }
+    // c) Recorrido seguido: los bloques se revelan por cercania, el eco se lee arriba, y se guarda / limpia.
+    Sim sim(scene);
+    sim.reset();
+    sim.grant_ability(game::kAbilityReveal);
+    place(sim, 292.f, 700.f);
+    for (int i = 0; i < 30; ++i) sim.step({});
+    for (const char* n : steps) CHECK(find_name(scene, n)->active);
+    place(sim, eco->x, eco->y);
+    for (int i = 0; i < 20; ++i) sim.step({});
+    CHECK(sim.player().grounded && sim.player().pos.y < 592.f);
+    { Input act; act.interact = true; sim.step(act); }
+    CHECK(eco->active && sim.take_dialog() >= 0 && game::compute_echoes(scene).found == 1);
+    const auto bytes = game::encode_save(game::capture_save(sim));
+    game::SaveData d;
+    CHECK(game::decode_save(bytes.data(), bytes.size(), d) == game::SaveError::None);
+    sim.reset();
+    CHECK(!eco->active && !find_name(scene, "rb_farol_a")->active);
+    CHECK(game::apply_save(sim, d) == game::SaveError::None);
+    CHECK(eco->active && find_name(scene, "rb_farol_a")->active && find_name(scene, "rb_farol_c")->active);
+    sim.reset();
+    CHECK(!eco->active && !find_name(scene, "rb_farol_a")->active && game::compute_echoes(scene).found == 0);
+  }
+
   std::puts("backtracking_test OK");
   return 0;
 }

@@ -113,6 +113,26 @@ def add_backtracking(rects: list[str], entities: list[str], links: list[str], di
             "LAS CRIAS TREPABAN ESTOS MUROS/ANTES DE DORMIR BAJO ORO.|CADA HUEVO GUARDA UNA LLAMA:/LA TUYA LAS DESPIERTA.|ARRIBA SOLO ESTAN VOS/Y EL VIENTO DEL POZO."),
     ]
 
+    # --- Farol Revelador: Escalera Espectral de la Esclusa Olvidada (0,3), a la vista de quien sube por el Eje Espectral ---
+    # Tres bloques espectrales (3x1) zigzaguean hasta una repisa a 120 px del piso (superficie y=592, tx=36..38, ty=74).
+    # La repisa se ve desde el piso pero los bloques son fantasmas sin el Farol: con Doble Salto (78 px) no alcanza.
+    rects += [
+        "",
+        "  # --- Backtracking / Farol: repisa alta de la Esclusa Olvidada (tx=36..38, ty=74) ---",
+        r("COL", 36, 74, 3, 1, 3),
+        r("VIS", 36, 74, 3, 1, 5),
+    ]
+    entities += [
+        ent("rb_farol_a", "reveal_block", 256, 680),
+        ent("rb_farol_b", "reveal_block", 288, 648),
+        ent("rb_farol_c", "reveal_block", 256, 616),
+        ent("eco_farol", "lore", 296, 584),
+    ]
+    dialogs += [
+        dlg("eco_farol", "interact", "ECO DEL FAROL",
+            "LA LLAMA NO SOLO ALUMBRA:/DESPIERTA LA PIEDRA ESPECTRAL.|LA ORDEN ESCONDIO SUS NIDOS/DONDE NINGUN OJO LLEGARA.|EL ORO SOLO RESPONDE/A QUIEN LLEVA LA LLAMA."),
+    ]
+
 
 def build_world_yaml() -> str:
     rects: list[str] = []
