@@ -15,6 +15,10 @@
 // Payload v5 = v4 + progreso de exploración y reloj: u64 visited_chunks + f32 elapsed_sec (≥ 0, finito).
 //   v1..v4 se siguen leyendo (v1: controles por defecto, abilities = 0; v2: abilities = 0;
 //   v3: hero = HeroKind::Lantern; v4: visited_chunks = 0, elapsed_sec = 0); siempre se escribe v5.
+// Política append-only de entidades: el save guarda un bit por entidad en el orden del mapa. Si el mapa
+// gana entidades DESPUÉS de guardar (p. ej. el pase de backtracking de world.yaml), el save viejo, con menos
+// entidades, se sigue aplicando y las nuevas arrancan inactivas. Por eso gen_world.py solo agrega entidades
+// al final y `world_test` vigila el prefijo con un hash. Un save con más entidades que el mapa se rechaza.
 #include "game/bindings.hpp"
 #include "game/hero.hpp"
 
@@ -56,7 +60,7 @@ SaveError decode_save(const uint8_t* data, std::size_t size, SaveData& out);
 
 // Estado de la partida → SaveData (volumen/mute los completa quien llama).
 SaveData capture_save(const Sim& sim);
-// Aplica un SaveData a la sim: valida contra el mapa cargado (nombre, cantidad de entidades,
+// Aplica un SaveData a la sim: valida contra el mapa cargado (nombre, 1..N entidades con N = las del mapa,
 // checkpoint de tipo "checkpoint"), restaura entidades activas (puertas, switches, huevos,
 // boss vencido), checkpoint + gravedad, y reaparece ahí. Si no valida, no toca nada.
 SaveError apply_save(Sim& sim, const SaveData& d);
