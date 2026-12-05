@@ -19,3 +19,7 @@ assets/maps/bin/*.ewmap
 
 # secrets
 .env*
+
+# Python
+__pycache__/
+*.pyc

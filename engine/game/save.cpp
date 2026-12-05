@@ -202,7 +202,10 @@ SaveError apply_save(Sim& sim, const SaveData& d) {
   if (d.abilities & ~kAbilityAll) return SaveError::BadField;
   if (uint8_t(d.hero) >= uint8_t(kHeroCount)) return SaveError::BadField;
   if (!std::isfinite(d.elapsed_sec) || std::signbit(d.elapsed_sec)) return SaveError::BadField;
-  if (d.map != sc.map().string_at(1) || d.active.size() != ents.size()) return SaveError::Mismatch;
+  // Política append-only: un save con MENOS entidades que el mapa actual (mapa ampliado después de guardar)
+  // sigue valiendo, porque los mapas generados solo agregan entidades al final (ver tools/gen_world.py);
+  // las nuevas arrancan inactivas. Con más entidades que el mapa, o vacío, es de otra versión: Mismatch.
+  if (d.map != sc.map().string_at(1) || d.active.empty() || d.active.size() > ents.size()) return SaveError::Mismatch;
   if (d.checkpoint >= 0 && ents[std::size_t(d.checkpoint)].type != "checkpoint") return SaveError::Mismatch;
   sim.load_state(d.checkpoint, d.flipped, d.active, d.abilities);
   sim.set_hero(d.hero);

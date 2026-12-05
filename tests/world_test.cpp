@@ -15,6 +15,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
 #include <cstdio>
 #include <string>
 
@@ -67,6 +68,24 @@ static void defeat_boss_at(Sim& sim, int boss_idx, float safe_x, float safe_y) {
   }
 }
 
+// Hash FNV-1a de (nombre, tipo) de las primeras `n` entidades: guarda la política append-only de los saves.
+static uint64_t entity_prefix_hash(const Scene& s, std::size_t n) {
+  uint64_t h = 1469598103934665603ull;
+  const auto mix = [&h](const std::string& str) {
+    for (unsigned char c : str) h = (h ^ c) * 1099511628211ull;
+    h = (h ^ 0xFFu) * 1099511628211ull;
+  };
+  for (std::size_t i = 0; i < n && i < s.entities().size(); ++i) {
+    mix(s.entities()[i].name);
+    mix(s.entities()[i].type);
+  }
+  return h;
+}
+// Entidades de world.yaml anteriores al pase de backtracking. Los saves v5 viejos guardan un bit por entidad
+// en este orden, así que las nuevas SOLO se agregan al final (tools/gen_world.py) y este prefijo no cambia.
+static constexpr std::size_t kLegacyEntities = 130;
+static constexpr uint64_t kLegacyEntityHash = 5542478819208588487ull;
+
 int main(int argc, char** argv) {
   if (argc < 2) {
     std::fprintf(stderr, "uso: world_test <world.ewmap>\n");
@@ -78,6 +97,29 @@ int main(int argc, char** argv) {
   if (!scene.load(argv[1], err)) {
     std::fprintf(stderr, "load error: %s\n", err.c_str());
     return 1;
+  }
+
+  // --- 0) Prefijo de entidades estable (compatibilidad con saves v5 anteriores al backtracking) ---
+  std::printf("world: %zu entidades, hash prefijo=%llu\n", scene.entities().size(),
+              (unsigned long long)entity_prefix_hash(scene, scene.entities().size()));
+  CHECK(scene.entities().size() >= kLegacyEntities);
+  CHECK(entity_prefix_hash(scene, kLegacyEntities) == kLegacyEntityHash);
+  {
+    // Un save v5 "viejo" (solo las entidades legacy, todas descubiertas) se aplica sobre el mapa actual: lo legacy
+    // queda activo y las entidades nuevas arrancan sin descubrir.
+    Sim sim_old(scene);
+    game::SaveData old = game::capture_save(sim_old);
+    old.active.assign(kLegacyEntities, uint8_t(1));
+    CHECK(game::apply_save(sim_old, old) == game::SaveError::None);
+    for (std::size_t i = 0; i < scene.entities().size(); ++i) {
+      if (i < kLegacyEntities) {
+        const auto& t = scene.entities()[i].type;
+        if (t == "collectible" || t == "lore") CHECK(scene.entities()[i].active);
+      } else if (scene.entities()[i].type != "elevator") {  // los ascensores sin palanca nacen desbloqueados
+        CHECK(!scene.entities()[i].active);
+      }
+    }
+    sim_old.reset();
   }
 
   // --- 1) Invariantes estructurales 8x5 (40 chunks), 8 huevos, 3 bosses, contención de agua ---

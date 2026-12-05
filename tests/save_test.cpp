@@ -131,7 +131,10 @@ int main(int argc, char** argv) {
     bad.map = "otro";
     CHECK(game::apply_save(m, bad) == SaveError::Mismatch);
     bad = r;
-    bad.active.pop_back();
+    bad.active.push_back(0);  // más entidades que el mapa: es de otra versión
+    CHECK(game::apply_save(m, bad) == SaveError::Mismatch);
+    bad = r;
+    bad.active.clear();
     CHECK(game::apply_save(m, bad) == SaveError::Mismatch);
     bad = r;
     bad.checkpoint = egg;  // no es un checkpoint
@@ -140,6 +143,18 @@ int main(int argc, char** argv) {
     bad.abilities = 1u << 30;  // bit reservado / desconocido
     CHECK(game::apply_save(m, bad) == SaveError::BadField);
     CHECK(m.checkpoint_index() == -1 && m.collected() == 0);
+  }
+
+  // --- append-only: un save de una versión anterior del mapa (menos entidades) se aplica ---
+  {
+    game::Scene& s5 = scene;  // misma escena: apply_save la reinicia
+    Sim m5(s5);
+    SaveData old = r;
+    old.active.pop_back();  // como si el mapa hubiera ganado una entidad al final después de guardar
+    CHECK(game::apply_save(m5, old) == SaveError::None);
+    CHECK(m5.checkpoint_index() == ck_mover && m5.collected() == 1);
+    CHECK(s5.entities()[std::size_t(door_hi)].active);
+    CHECK(!s5.entities().back().active);  // la entidad nueva arranca inactiva
   }
 
   // --- decoder: magic, versión, tamaños, CRC, campos ---

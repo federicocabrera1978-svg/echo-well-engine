@@ -339,6 +339,23 @@ guide:
 
 Probado sin GL en `tests/guide_test.cpp` (`guide_arrows`).
 
+## Backtracking: atajos y secretos por habilidad (`world.yaml`)
+
+El mundo único (`assets/maps/src/world.yaml`, generado por `tools/gen_world.py`, **no se edita a mano**) tiene un
+pase de backtracking: cada habilidad abre algo que el jugador vio antes y no pudo pasar. Reglas para sumar más:
+
+- **Entidades nuevas, siempre al final** del bloque `entities:` de `gen_world.py` (sección `# Backtracking`). Los saves
+  guardan un bit por entidad en el orden del mapa; `apply_save` acepta saves con menos entidades (las nuevas arrancan
+  sin descubrir), y `world_test` vigila con un hash que el prefijo anterior no cambie. Los `rects`, `links` y
+  `dialogs` no tienen esa restricción.
+- **Nada se queda sin salida.** Todo atajo llega a una alcoba cerrada por una `one_way_door` que se abre desde adentro
+  (como `owd_wyrm_pozo`), así no se puede entrar a una zona tardía antes de tiempo ni quedar encerrado. Un ascensor
+  nuevo nunca deja el hueco del piso abierto en la sala principal.
+- **Cada habilidad tiene su test de alcanzabilidad:** sin ella el jugador no llega (la prueba lo intenta de verdad con la
+  simulación) y con ella sí. Ver la lista en `docs/qa-checklist.md`, sección 3b.
+- **Ecos de la Vigía:** los secretos terminan en una `lore` cuyo nombre empieza con `eco_`; el Diario (J) cuenta cuántos
+  encontraste. No son huevos (los 8 huevos y el final verdadero no cambian).
+
 ## Compilar y probar
 
 ```sh
