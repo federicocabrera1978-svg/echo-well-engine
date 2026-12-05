@@ -172,7 +172,7 @@ jobs:
           test -f /tmp/ew-pack/echo-well/docs/qa-checklist.md
           test -f /tmp/ew-pack/echo-well/DIST.txt
           test -f /tmp/ew-pack/echo-well/assets/shaders/light.frag
-          /tmp/ew-pack/echo-well/echo_engine --version | grep -F "v0.1.0"
+          /tmp/ew-pack/echo-well/echo_engine --version | grep -F "v0.2.0"
           LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -s "-screen 0 1600x900x24" \
             /tmp/ew-pack/echo-well/echo_engine --frames 30 --demo --dump /tmp/ew-pack/frame.ppm --nosound --nogamepad \
             > /tmp/ew-pack/run.log 2>&1

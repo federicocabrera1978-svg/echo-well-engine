@@ -31,7 +31,7 @@
 #define EW_DEFAULT_SPRITES "assets/atlas/sprites.png"
 #endif
 #ifndef EW_VERSION
-#define EW_VERSION "0.1.0"
+#define EW_VERSION "0.2.0"
 #endif
 
 namespace {
