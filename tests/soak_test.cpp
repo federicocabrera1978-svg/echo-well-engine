@@ -2,7 +2,7 @@
 // N pasos de Sim con teclas al azar (caminar, saltar, interactuar, cuerda, dash, R corto y largo)
 // y verifica invariantes: posición finita, dentro del mapa (con margen) y sin crashear.
 // Con -DEW_SANITIZE=ON (job `sanitizers`) detecta además UB / accesos fuera de rango.
-//   soak_test MAP [MAP...]
+//   soak_test MAP [MAP...]   (20 s por mapa en CI; subí kSteps para un soak largo en local)
 #include "game/scene.hpp"
 #include "game/sim.hpp"
 
@@ -43,7 +43,7 @@ int main(int argc, char** argv) {
     Input in;
     float dir = 0;
     int dir_left = 0;
-    const int kSteps = 60 * 120;  // 2 minutos simulados por mapa
+    const int kSteps = 60 * 20;  // 20 s simulados por mapa (barato bajo ASan en CI)
     const float margin = 64.f;
     for (int i = 0; i < kSteps; ++i) {
       if (dir_left-- <= 0) {
