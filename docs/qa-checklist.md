@@ -191,6 +191,18 @@ pasan a verde al accionarlas; ambos quedan **despejados de pasto** alrededor (`n
   - Verificá que cada uno de los **8 huevos coleccionables** (`egg_well`, `egg_pozo_secreto`, `egg_cat_1`, `egg_cat_2`, `egg_wyrm_1`, `egg_wyrm_2`, `egg_archivo`, `egg_torre`) dispara su eco narrativo propio al recogerlo, y las estelas `lore_sello_agua` y `lore_altar_oeste` guían la progresión en `cy=3..4`.
   - Verificá el fondo `aqueduct` (bloques húmedos, caños, burbujas) y `tower` (vitrales, campanas, polvo), la oscuridad propia de cada bioma y el cambio de música (acuática en el Archivo, campanario en la Torre).
 
+### 3b. Backtracking: atajos y secretos por habilidad (`world`)
+
+Cada habilidad abre algo que se ve antes y no se puede pasar. Los secretos terminan en un **eco de la Vigía**
+(`lore` `eco_*`): al leerlo (**E**/**X**/**↓**) cuenta en el Diario (**J**, fila `ECOS n/N`) y se guarda con la
+partida; no es un huevo (los 8 huevos y el final verdadero no cambian). Test automático: `backtracking_world`.
+
+- [ ] **Doble Salto → `eco_primera_nidada` (cuarto inicial `(0,0)`).** Desde el inicio se ve una repisa alta sobre el
+  NPC y el switch (a 56 px del piso). Sin Doble Salto ningún salto llega; con la reliquia `rel_double_jump` (en
+  `(7,2)`, volvé con Viaje Rápido a `EL POZO`) se sube saltando junto a la repisa, saltando otra vez en el aire y
+  avanzando encima. Arriba, la estela revela que los huevos son crías de dragón. Probá guardar y cargar: el eco sigue
+  leído y el Diario muestra `ECOS 1/N`; con R largo vuelve a `0/N`.
+
 ## 4. Guardar partida
 
 El guardado es automático. Se guarda al tomar un checkpoint, agarrar el huevo, vencer al

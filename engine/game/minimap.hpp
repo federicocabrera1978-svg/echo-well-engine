@@ -217,4 +217,21 @@ inline std::vector<ZoneEggs> compute_zone_eggs(const Scene& scene) {
   return out;
 }
 
+// Ecos de la Vigía (Diario, tecla J): secretos del backtracking. Son entidades `lore` cuyo nombre empieza con
+// `eco_` (tools/gen_world.py); `active` = ya leídos. No son huevos: no cambian vida, dash ni el final.
+struct EchoCount {
+  int found = 0;
+  int total = 0;
+};
+
+inline EchoCount compute_echoes(const Scene& scene) {
+  EchoCount c;
+  for (const auto& e : scene.entities()) {
+    if (e.type != "lore" || e.name.rfind("eco_", 0) != 0) continue;
+    ++c.total;
+    if (e.active) ++c.found;
+  }
+  return c;
+}
+
 }  // namespace ew::game
