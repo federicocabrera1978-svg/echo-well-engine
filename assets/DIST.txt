@@ -1,20 +1,21 @@
-Echo Well v0.1.0 — paquete de CI para QA (no es un release público ni una build de itch.io).
+Echo Well v0.2.0 — metroidvania 2D de huevos de dragón (motor propio). Changelog: CHANGELOG.md en el repo.
+El .exe de Windows no está firmado: si SmartScreen avisa, "Más información → Ejecutar de todos modos".
 
 Contenido:
-  echo_engine[.exe]   prototipo jugable (campaña completa: slice -> level2 -> level3)
+  echo_engine[.exe]   el juego (arranca en el mundo único world.ewmap, 40 salas)
   ewmapc[.exe]        compilador YAML → .ewmap
   ewmap_smoke[.exe]   verificación estructural de un .ewmap
   assets/shaders/     GLSL 330
   assets/atlas/tiles.png
   assets/atlas/sprites.png
-  assets/maps/bin/{slice,level2,level3,hello,room,mover,gravity,boss,ability,dash}.ewmap
+  assets/maps/bin/{world,slice,level2,level3,hello,room,mover,gravity,boss,ability,dash,wallclimb}.ewmap
   README.md
   docs/qa-checklist.md  qué probar y cómo reportar bugs (empezá por acá)
 
 Linux (x86_64, glibc reciente, libGL + X11):
   ./echo_engine
   ./echo_engine --version
-  ./echo_engine --map assets/maps/bin/hello.ewmap --nosound
+  ./echo_engine --map assets/maps/bin/slice.ewmap --nosound   (capítulo suelto)
 
 Windows:
   echo_engine.exe
@@ -26,4 +27,5 @@ rutas con las que se compiló (útil en desarrollo). --shaders, --map,
 
 Partida guardada: ~/.local/share/echo-well/ (Linux), %APPDATA%\EchoWell\ (Windows).
 
-Origen: artifact del workflow de GitHub Actions (push a main).
+Origen: build de GitHub Actions del commit etiquetado v0.2.0.
+Proyecto: https://github.com/federicocabrera1978-svg/echo-well-engine
