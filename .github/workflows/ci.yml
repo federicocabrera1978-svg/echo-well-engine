@@ -218,7 +218,7 @@ jobs:
           if (-not (Test-Path dist/echo-well/docs/qa-checklist.md)) { throw "falta docs/qa-checklist.md" }
           if (-not (Test-Path dist/echo-well/DIST.txt)) { throw "falta DIST.txt" }
           $v = & dist/echo-well/echo_engine.exe --version | Out-String
-          if ($v -notmatch 'v0\.1\.0') { throw "versión inesperada: $v" }
+          if ($v -notmatch 'v0\.2\.0') { throw "versión inesperada: $v" }
           if (-not (Test-Path dist/echo-well/assets/shaders/light.frag)) { throw "falta shaders" }
       - name: Zip
         shell: pwsh
