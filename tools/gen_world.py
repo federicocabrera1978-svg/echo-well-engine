@@ -852,7 +852,7 @@ def build_world_yaml() -> str:
         (4, 4, "tower", 404),
         (5, 4, "tower", 405),
         (6, 4, "tower", 406),
-        (7, 4, "tower", 407),
+        (7, 4, "tower", 747),
     ]
     for cx, cy, theme, seed in bd_grid:
         backdrops.append(f"  - {{cx: {cx}, cy: {cy}, theme: {theme}, seed: {seed}}}")
