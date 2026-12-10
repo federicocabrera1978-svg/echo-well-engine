@@ -128,6 +128,17 @@ def add_backtracking(rects: list[str], entities: list[str], links: list[str], di
         ent("rb_farol_c", "reveal_block", 256, 616),
         ent("eco_farol", "lore", 296, 584),
         ent("boss_pepe", "boss_pepe", 2400, 880),
+        ent("sw_arcos", "switch", 1016, 640),
+        ent("door_arcos", "door", 1248, 688),
+        ent("sw_presa_timed", "timed_switch", 1432, 640),
+        ent("door_presa", "door", 1504, 688),
+        ent("sw_sombras", "switch", 1832, 848),
+        ent("door_sombras", "door", 1752, 872),
+    ]
+    links += [
+        "  - {from: sw_arcos,       to: door_arcos}",
+        "  - {from: sw_presa_timed, to: door_presa}",
+        "  - {from: sw_sombras,     to: door_sombras}",
     ]
     dialogs += [
         dlg("eco_farol", "interact", "ECO DEL FAROL",
@@ -494,7 +505,7 @@ def build_world_yaml() -> str:
         r("COL", 105, 81, 10, 1, 3),
         r("VIS", 105, 81, 10, 1, 5),
         r("VIS", 109, 82, 2, 7, 9),
-        # Chunk (3,3): Los Arcos Sumergidos (foso central + arcos elevados)
+        # Chunk (3,3): Los Arcos Sumergidos (foso central + arcos elevados + puzzle sw_arcos/door_arcos)
         r("COL", 130, 89, 18, 1, 0),
         r("VIS", 130, 89, 18, 1, 0),
         r("META", 130, 89, 18, 2, 4),
@@ -505,6 +516,8 @@ def build_world_yaml() -> str:
         r("COL", 147, 81, 8, 1, 3),
         r("VIS", 147, 81, 8, 1, 5),
         r("VIS", 151, 82, 2, 7, 9),
+        r("COL", 156, 72, 1, 14, 1),
+        r("VIS", 156, 72, 1, 14, 15),
         # Chunk (4,3): La Gran Presa (aliviadero con pinchos + estribos + puente superior)
         r("COL", 174, 89, 12, 1, 0),
         r("VIS", 174, 89, 12, 1, 0),
@@ -512,6 +525,8 @@ def build_world_yaml() -> str:
         r("VIS", 174, 90, 12, 1, 11),
         r("COL", 171, 85, 3, 4, 1),
         r("VIS", 171, 85, 3, 4, 15),
+        r("COL", 188, 72, 1, 14, 1),
+        r("VIS", 188, 72, 1, 14, 15),
         r("COL", 176, 81, 8, 1, 3),
         r("VIS", 176, 81, 8, 1, 5),
         r("COL", 186, 85, 3, 4, 1),
@@ -596,7 +611,8 @@ def build_world_yaml() -> str:
         r("VIS", 208, 107, 5, 1, 5),
         r("COL", 227, 107, 5, 1, 3),
         r("VIS", 227, 107, 5, 1, 5),
-        r("VIS", 219, 99, 2, 13, 9),
+        r("COL", 219, 97, 1, 12, 1),
+        r("VIS", 219, 97, 2, 15, 9),
         # Chunk (6,4): Base del Ascensor Este + galería superior
         r("COL", 245, 105, 13, 1, 1),
         r("VIS", 245, 105, 13, 1, 5),

@@ -895,6 +895,22 @@ int main(int argc, char** argv) {
   CHECK(find_name(s2, "owd_wyrm_cat_l")->active && !s2.door_blocks(160, 63));
   CHECK(find_name(s2, "owd_wyrm_pozo")->active && !s2.door_blocks(51, 17));
 
+  // Puzzles de cuadrícula en Zona 4 y Zona 5: puertas cerradas de inicio, se abren al accionar sus palancas.
+  {
+    Scene spz;
+    CHECK(spz.load(argv[1], err));
+    Sim simpz(spz);
+    CHECK(spz.door_blocks(156, 86) && spz.door_blocks(188, 86) && spz.door_blocks(219, 109));
+    for (const char* sw : {"sw_arcos", "sw_presa_timed", "sw_sombras"}) {
+      const auto* se = find_name(spz, sw);
+      CHECK(se);
+      place(simpz, se->x, se->y);
+      simpz.step({.interact = true});
+    }
+    for (int f = 0; f < 30; ++f) simpz.step({});
+    CHECK(!spz.door_blocks(156, 86) && !spz.door_blocks(188, 86) && !spz.door_blocks(219, 109));
+  }
+
   std::puts("world_test: OK");
   return 0;
 }
