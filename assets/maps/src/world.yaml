@@ -397,11 +397,21 @@ rects:
   - {layer: COL , x: 245, y: 105, w: 13 , h: 1 , tile: 1}
   - {layer: VIS , x: 245, y: 105, w: 13 , h: 1 , tile: 5}
   - {layer: VIS , x: 250, y: 106, w: 2  , h: 6 , tile: 9}
-  - {layer: COL , x: 294, y: 105, w: 10 , h: 1 , tile: 3}
-  - {layer: VIS , x: 294, y: 105, w: 10 , h: 1 , tile: 5}
-  - {layer: VIS , x: 298, y: 106, w: 2  , h: 6 , tile: 9}
-  - {layer: COL , x: 306, y: 101, w: 9  , h: 1 , tile: 3}
-  - {layer: VIS , x: 306, y: 101, w: 9  , h: 1 , tile: 5}
+  - {layer: COL , x: 294, y: 100, w: 10 , h: 1 , tile: 3}
+  - {layer: VIS , x: 294, y: 100, w: 10 , h: 1 , tile: 5}
+  - {layer: VIS , x: 298, y: 101, w: 2  , h: 11, tile: 9}
+  - {layer: COL , x: 306, y: 98, w: 9  , h: 1 , tile: 3}
+  - {layer: VIS , x: 306, y: 98, w: 9  , h: 1 , tile: 5}
+  - {layer: COL , x: 290, y: 107, w: 4  , h: 5 , tile: 3}
+  - {layer: VIS , x: 290, y: 107, w: 4  , h: 5 , tile: 5}
+  - {layer: COL , x: 294, y: 108, w: 4  , h: 4 , tile: 3}
+  - {layer: VIS , x: 294, y: 108, w: 4  , h: 4 , tile: 5}
+  - {layer: COL , x: 298, y: 109, w: 4  , h: 3 , tile: 3}
+  - {layer: VIS , x: 298, y: 109, w: 4  , h: 3 , tile: 5}
+  - {layer: COL , x: 302, y: 110, w: 4  , h: 2 , tile: 3}
+  - {layer: VIS , x: 302, y: 110, w: 4  , h: 2 , tile: 5}
+  - {layer: COL , x: 306, y: 111, w: 4  , h: 1 , tile: 3}
+  - {layer: VIS , x: 306, y: 111, w: 4  , h: 1 , tile: 5}
 
   # --- Backtracking / Doble Salto: repisa alta del cuarto inicial (tx=6..11, ty=13) ---
   - {layer: COL , x: 6  , y: 13, w: 6  , h: 1 , tile: 3}
@@ -576,6 +586,7 @@ entities:
   - {name: rb_farol_b, type: reveal_block, x: 288, y: 648}
   - {name: rb_farol_c, type: reveal_block, x: 256, y: 616}
   - {name: eco_farol, type: lore, x: 296, y: 584}
+  - {name: boss_pepe, type: boss_pepe, x: 2400, y: 880}
 
 links:
   - {from: switch_start,    to: door_start}

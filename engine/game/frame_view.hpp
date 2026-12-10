@@ -87,7 +87,7 @@ struct FrameData {
   float damage_flash = 0.f;                  // 0..1 viñeta carmesí al recibir daño
   float milestone_flash = 0.f;               // 0..1 destello dorado al desbloquear +1HP / Dash II
   int boss_hp = 0, boss_max_hp = 0;          // vida actual / máxima del boss activo en arena (0 = oculto)
-  int boss_kind = 0;                         // 0=Watcher, 1=Guardian2, 2=Wyrm, 3=Sentinel
+  int boss_kind = 0;                         // 0=Watcher, 1=Guardian2, 2=Wyrm, 3=Sentinel, 4=Pepe
   float boss_hurt_flash = 0.f;               // 0..1 destello al golpear al boss
   // Mini-mapa exploratorio (light pass): grilla de chunks, chunk activo, bitmasks de
   // visitados, puertas/muros cerrados, huevos pendientes y porcentaje explorado.
@@ -423,8 +423,14 @@ inline void build_world_frame(FrameData& v, Scene& scene, const Sim& sim, float 
     v.boss_rect[std::size_t(k * 4 + 1)] = std::round(b.y);
     v.boss_rect[std::size_t(k * 4 + 2)] = b.width();
     v.boss_rect[std::size_t(k * 4 + 3)] = b.height();
-    v.boss_state[std::size_t(k * 4 + 0)] = b.dragon ? 2.f : (b.sentinel ? 3.f : (b.guardian2 ? 1.f : 0.f));
-    v.boss_state[std::size_t(k * 4 + 1)] = float(b.dir);
+    v.boss_state[std::size_t(k * 4 + 0)] = b.dragon ? 2.f : (b.sentinel ? 3.f : (b.pepe ? 4.f : (b.guardian2 ? 1.f : 0.f)));
+    if (b.pepe) {
+      constexpr float kTwoPi = 6.2831853f;
+      const float wrapped = std::fmod(std::fabs(b.angle), kTwoPi);
+      v.boss_state[std::size_t(k * 4 + 1)] = (b.dir >= 0 ? 1.f : -1.f) * (1.f + wrapped);
+    } else {
+      v.boss_state[std::size_t(k * 4 + 1)] = float(b.dir);
+    }
     v.boss_state[std::size_t(k * 4 + 2)] = b.defeated ? 1.f : float(b.phase);
     v.boss_state[std::size_t(k * 4 + 3)] = float(b.hits);
   }

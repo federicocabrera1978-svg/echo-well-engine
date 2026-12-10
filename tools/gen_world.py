@@ -127,6 +127,7 @@ def add_backtracking(rects: list[str], entities: list[str], links: list[str], di
         ent("rb_farol_b", "reveal_block", 288, 648),
         ent("rb_farol_c", "reveal_block", 256, 616),
         ent("eco_farol", "lore", 296, 584),
+        ent("boss_pepe", "boss_pepe", 2400, 880),
     ]
     dialogs += [
         dlg("eco_farol", "interact", "ECO DEL FAROL",
@@ -600,12 +601,22 @@ def build_world_yaml() -> str:
         r("COL", 245, 105, 13, 1, 1),
         r("VIS", 245, 105, 13, 1, 5),
         r("VIS", 250, 106, 2, 6, 9),
-        # Chunk (7,4): Cripta del Pozo Este
-        r("COL", 294, 105, 10, 1, 3),
-        r("VIS", 294, 105, 10, 1, 5),
-        r("VIS", 298, 106, 2, 6, 9),
-        r("COL", 306, 101, 9, 1, 3),
-        r("VIS", 306, 101, 9, 1, 5),
+        # Chunk (7,4): Cripta del Pozo Este (rampa inclinada para sub-boss Pepe, libre el eje tx=285)
+        r("COL", 294, 100, 10, 1, 3),
+        r("VIS", 294, 100, 10, 1, 5),
+        r("VIS", 298, 101, 2, 11, 9),
+        r("COL", 306, 98, 9, 1, 3),
+        r("VIS", 306, 98, 9, 1, 5),
+        r("COL", 290, 107, 4, 5, 3),
+        r("VIS", 290, 107, 4, 5, 5),
+        r("COL", 294, 108, 4, 4, 3),
+        r("VIS", 294, 108, 4, 4, 5),
+        r("COL", 298, 109, 4, 3, 3),
+        r("VIS", 298, 109, 4, 3, 5),
+        r("COL", 302, 110, 4, 2, 3),
+        r("VIS", 302, 110, 4, 2, 5),
+        r("COL", 306, 111, 4, 1, 3),
+        r("VIS", 306, 111, 4, 1, 5),
     ]
 
     # --- Entidades ---

@@ -133,9 +133,9 @@ add_test(NAME ewmap_load_level3
 set_tests_properties(ewmap_load_level3 PROPERTIES DEPENDS ewmapc_level3)
 add_test(NAME ewmap_load_world
   COMMAND ewmap_smoke ${CMAKE_CURRENT_BINARY_DIR}/world.ewmap
-          --name world --chunks 40 --ents 140 --links 17 --water 9 --ropes 7 --movers 12 --backdrops 40 --dialogs 30 --guides 19
+          --name world --chunks 40 --ents 141 --links 17 --water 9 --ropes 7 --movers 12 --backdrops 40 --dialogs 30 --guides 19
           --has player_spawn --has ability_double_jump --has ability_dash --has ability_wall_climb --has ability_reveal --has break_wall --has reveal_block --has crystal --has timed_switch --has bat --has crustacean --has collectible --has switch --has flood_switch --has door
-          --has one_way_door --has mover --has elevator --has gravity_flip --has boss --has boss_dragon --has boss_sentinel --has imp --has checkpoint --has goal --has npc --has lore)
+          --has one_way_door --has mover --has elevator --has gravity_flip --has boss --has boss_dragon --has boss_sentinel --has boss_pepe --has imp --has checkpoint --has goal --has npc --has lore)
 set_tests_properties(ewmap_load_world PROPERTIES DEPENDS ewmapc_world)
 add_test(NAME ewmapc_biomes
   COMMAND ewmapc --crc ${CMAKE_CURRENT_SOURCE_DIR}/assets/maps/src/biomes.yaml
@@ -218,6 +218,7 @@ set(EW_REVEAL_MAP ${CMAKE_CURRENT_BINARY_DIR}/maps/reveal.ewmap)
 set(EW_MECHANISMS_MAP ${CMAKE_CURRENT_BINARY_DIR}/maps/mechanisms.ewmap)
 set(EW_ENEMIES_MAP ${CMAKE_CURRENT_BINARY_DIR}/maps/enemies.ewmap)
 set(EW_SENTINEL_MAP ${CMAKE_CURRENT_BINARY_DIR}/maps/sentinel.ewmap)
+set(EW_PEPE_MAP ${CMAKE_CURRENT_BINARY_DIR}/maps/pepe.ewmap)
 add_custom_command(OUTPUT ${EW_HELLO_MAP}
   COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_CURRENT_BINARY_DIR}/maps
   COMMAND ewmapc --crc ${CMAKE_CURRENT_SOURCE_DIR}/assets/maps/src/hello.yaml -o ${EW_HELLO_MAP}
@@ -286,7 +287,11 @@ add_custom_command(OUTPUT ${EW_SENTINEL_MAP}
   COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_CURRENT_BINARY_DIR}/maps
   COMMAND ewmapc --crc ${CMAKE_CURRENT_SOURCE_DIR}/assets/maps/src/sentinel.yaml -o ${EW_SENTINEL_MAP}
   DEPENDS ewmapc ${CMAKE_CURRENT_SOURCE_DIR}/assets/maps/src/sentinel.yaml)
-add_custom_target(ew_maps ALL DEPENDS ${EW_HELLO_MAP} ${EW_SLICE_MAP} ${EW_ROOM_MAP} ${EW_MOVER_MAP} ${EW_GRAVITY_MAP} ${EW_BOSS_MAP} ${EW_ABILITY_MAP} ${EW_DASH_MAP} ${EW_WALLCLIMB_MAP} ${EW_LEVEL2_MAP} ${EW_LEVEL3_MAP} ${EW_WORLD_MAP} ${EW_BIOMES_MAP} ${EW_REVEAL_MAP} ${EW_MECHANISMS_MAP} ${EW_ENEMIES_MAP} ${EW_SENTINEL_MAP})
+add_custom_command(OUTPUT ${EW_PEPE_MAP}
+  COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_CURRENT_BINARY_DIR}/maps
+  COMMAND ewmapc --crc ${CMAKE_CURRENT_SOURCE_DIR}/assets/maps/src/pepe.yaml -o ${EW_PEPE_MAP}
+  DEPENDS ewmapc ${CMAKE_CURRENT_SOURCE_DIR}/assets/maps/src/pepe.yaml)
+add_custom_target(ew_maps ALL DEPENDS ${EW_HELLO_MAP} ${EW_SLICE_MAP} ${EW_ROOM_MAP} ${EW_MOVER_MAP} ${EW_GRAVITY_MAP} ${EW_BOSS_MAP} ${EW_ABILITY_MAP} ${EW_DASH_MAP} ${EW_WALLCLIMB_MAP} ${EW_LEVEL2_MAP} ${EW_LEVEL3_MAP} ${EW_WORLD_MAP} ${EW_BIOMES_MAP} ${EW_REVEAL_MAP} ${EW_MECHANISMS_MAP} ${EW_ENEMIES_MAP} ${EW_SENTINEL_MAP} ${EW_PEPE_MAP})
 
 add_executable(scene_test tests/scene_test.cpp)
 target_link_libraries(scene_test PRIVATE echo_game)
@@ -332,6 +337,10 @@ add_executable(sentinel_boss_test tests/sentinel_boss_test.cpp)
 target_link_libraries(sentinel_boss_test PRIVATE echo_game echo_audio)
 add_dependencies(sentinel_boss_test ew_maps)
 add_test(NAME sentinel_boss COMMAND sentinel_boss_test ${EW_SENTINEL_MAP})
+add_executable(pepe_test tests/pepe_test.cpp)
+target_link_libraries(pepe_test PRIVATE echo_game echo_audio)
+add_dependencies(pepe_test ew_maps)
+add_test(NAME subboss_pepe COMMAND pepe_test ${EW_PEPE_MAP})
 add_executable(game_feel_test tests/game_feel_test.cpp)
 target_link_libraries(game_feel_test PRIVATE echo_game)
 add_dependencies(game_feel_test ew_maps)

@@ -1323,7 +1323,47 @@ void main() {
     float tell = (phase == 1 || phase == 3) ? 1.0 : 0.0;
     float fx = floor(world.x - br.x) * dir;
     float fy = floor(world.y - (br.y - br.w));
-    if (kind != 2) {
+    if (kind == 4) {
+      // Sub-boss Pepe: cuerpo gordo/panzón giratorio sobre plano inclinado.
+      vec2 center = vec2(br.x, br.y - br.w * 0.48);
+      vec2 rel = floor(world - center);
+      if (abs(rel.x) <= 15.0 && abs(rel.y) <= 15.0) {
+        float spin = max(0.0, abs(bs.y) - 1.0) * dir;
+        float cs = cos(spin), sn = sin(spin);
+        vec2 pr = vec2(rel.x * cs + rel.y * sn, -rel.x * sn + rel.y * cs);
+        float rx = pr.x * dir;
+        float ry = pr.y;
+        float body_d = (rx * rx) / 121.0 + (ry * ry) / 90.25;
+        float belly_d = ((rx - 3.6) * (rx - 3.6)) / 56.25 + ((ry - 2.0) * (ry - 2.0)) / 42.25;
+        bool crown = (ry <= -8.0 && ry >= -11.5 && abs(rx) <= 3.5);
+        if (body_d <= 1.0 || belly_d <= 1.0 || crown) {
+          bool edge = (body_d > 0.78 && belly_d > 0.85) || (belly_d > 0.82 && body_d > 0.85);
+          bool eye = (abs(rx - 3.2) <= 1.1 && abs(ry + 3.2) <= 1.1);
+          bool navel = (abs(rx - 5.2) <= 0.8 && abs(ry - 2.5) <= 0.8);
+          vec3 col = vec3(0.46, 0.24, 0.42);
+          float e = 0.0;
+          if (crown) {
+            col = vec3(0.98, 0.82, 0.24);
+            e = 0.65;
+          } else if (eye) {
+            col = tell > 0.5 ? vec3(1.0, 0.94, 0.35) : vec3(1.0, 0.45, 0.22);
+            e = 0.90;
+          } else if (belly_d <= 0.85) {
+            col = navel ? vec3(0.58, 0.32, 0.36) : vec3(0.86, 0.66, 0.56);
+            if (tell > 0.5) col += vec3(0.14, 0.10, 0.06);
+          } else if (edge) {
+            col = vec3(0.18, 0.09, 0.18);
+          } else if (tell > 0.5) {
+            col += vec3(0.20, 0.10, 0.08);
+          }
+          albedo = col;
+          n = normalize(vec3(rel.x * 0.08, rel.y * 0.08, 1.0));
+          depth = 0.25;
+          emit = e;
+          lr = 1.0;
+        }
+      }
+    } else if (kind != 2) {
       // Coloso Acorazado / Centinela: kind 0 = Carcelero Carmesí, kind 1 = Arconte Abisal, kind 3 = Centinela Sumergido
       if (abs(fx) <= 14.0 && fy >= -2.0 && fy < 18.0) {
         float stride = (phase == 0 || phase == 3) ? floor(sin(u_time * 12.0 + sign(fx) * 1.57) * 1.5) : 0.0;

@@ -1,0 +1,39 @@
+name: "pepe"
+size_chunks: [1, 1]
+spawn: [32, 168]
+rects:
+  # Borde de la sala (40x23 tiles = 320x184 px)
+  - {layer: COL, x: 0,  y: 0,  w: 40, h: 1,  tile: 1}
+  - {layer: COL, x: 0,  y: 22, w: 40, h: 1,  tile: 1}
+  - {layer: COL, x: 0,  y: 1,  w: 1,  h: 21, tile: 1}
+  - {layer: COL, x: 39, y: 1,  w: 1,  h: 21, tile: 1}
+  - {layer: VIS, x: 0,  y: 0,  w: 40, h: 1,  tile: 1}
+  - {layer: VIS, x: 0,  y: 22, w: 40, h: 1,  tile: 1}
+  - {layer: VIS, x: 0,  y: 1,  w: 1,  h: 21, tile: 1}
+  - {layer: VIS, x: 39, y: 1,  w: 1,  h: 21, tile: 1}
+  # Plano inclinado de prueba: baja de tx=8 (ty=16) hasta tx=31 (ty=21)
+  - {layer: COL, x: 8,  y: 16, w: 4, h: 6, tile: 3}
+  - {layer: VIS, x: 8,  y: 16, w: 4, h: 6, tile: 5}
+  - {layer: COL, x: 12, y: 17, w: 4, h: 5, tile: 3}
+  - {layer: VIS, x: 12, y: 17, w: 4, h: 5, tile: 5}
+  - {layer: COL, x: 16, y: 18, w: 4, h: 4, tile: 3}
+  - {layer: VIS, x: 16, y: 18, w: 4, h: 4, tile: 5}
+  - {layer: COL, x: 20, y: 19, w: 4, h: 3, tile: 3}
+  - {layer: VIS, x: 20, y: 19, w: 4, h: 3, tile: 5}
+  - {layer: COL, x: 24, y: 20, w: 4, h: 2, tile: 3}
+  - {layer: VIS, x: 24, y: 20, w: 4, h: 2, tile: 5}
+  - {layer: COL, x: 28, y: 21, w: 4, h: 1, tile: 3}
+  - {layer: VIS, x: 28, y: 21, w: 4, h: 1, tile: 5}
+  # Muro superior sobre la puerta de salida
+  - {layer: COL, x: 34, y: 1,  w: 1, h: 18, tile: 1}
+  - {layer: VIS, x: 34, y: 1,  w: 1, h: 18, tile: 1}
+entities:
+  - {name: spawn,      type: player_spawn, x: 32,  y: 168}
+  - {name: ck_pepe,    type: checkpoint,   x: 48,  y: 168}
+  - {name: boss_pepe,  type: boss_pepe,    x: 160, y: 144}
+  - {name: door_pepe,  type: door,         x: 272, y: 152}
+  - {name: goal,       type: goal,         x: 296, y: 168}
+links:
+  - {from: boss_pepe, to: door_pepe}
+backdrops:
+  - {cx: 0, cy: 0, theme: cripta, seed: 41}

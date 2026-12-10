@@ -36,7 +36,7 @@ int main(int argc, char** argv) {
   const auto mm0 = compute_minimap(scene);
   CHECK(mm0.map_w == 8 && mm0.map_h == 5 && mm0.total_chunks == 40);
   CHECK(mm0.seals_total == 3 && mm0.seals_mask == 0u);
-  CHECK(sim.collectible_total() == 8 && sim.boss_count() == 4);
+  CHECK(sim.collectible_total() == 8 && sim.boss_count() == 5);
   CHECK(list_fast_travel_nodes(scene).size() == 5u);
 
   // 2) Ventajas pasivas de los 3 héroes.
