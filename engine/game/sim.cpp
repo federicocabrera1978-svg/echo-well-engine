@@ -154,13 +154,16 @@ void Sim::build() {
       crustaceans_.push_back({es[i].x, es[i].y, es[i].x, es[i].y, 1, false, i});
       continue;
     }
-    if (es[i].type != "boss" && es[i].type != "boss_dragon" && es[i].type != "boss_sentinel") continue;
+    if (es[i].type != "boss" && es[i].type != "boss_dragon" && es[i].type != "boss_sentinel" &&
+        es[i].type != "boss_pepe") continue;
     Boss b;
     b.home_x = es[i].x;
     b.home_y = es[i].y;
     b.ent = i;
     b.dragon = (es[i].type == "boss_dragon");
     b.sentinel = (es[i].type == "boss_sentinel" || es[i].name == "boss_sentinel" || es[i].name == "boss_archivo");
+    b.pepe = (es[i].type == "boss_pepe" || es[i].name == "boss_pepe");
+    b.subboss = b.pepe;
     b.guardian2 = (es[i].name == "boss_catacomb");
     bosses_.push_back(b);
   }
@@ -211,21 +214,30 @@ void Sim::reset_bosses(bool keep_defeated) {
     b.t = 0;
     b.dir = -1;
     b.vy = 0;
+    b.angle = 0.f;
     b.cycle = 0;
   }
 }
 
 bool Sim::bosses_defeated() const {
   for (const auto& b : bosses_)
-    if (!b.defeated) return false;
+    if (!b.subboss && !b.defeated) return false;
   return true;
 }
 
 void Sim::advance_bosses() {
+  auto slope_floor_y = [&](float x, float ref_y) -> float {
+    const float top_scan = std::max(4.f, ref_y - 24.f);
+    const float bot_scan = std::min(float(scene_.height_px()) - 2.f, ref_y + 44.f);
+    for (float sy = top_scan; sy <= bot_scan; sy += 1.f) {
+      if (scene_.solid_px(x, sy)) return sy;
+    }
+    return ref_y;
+  };
   for (auto& b : bosses_) {
     if (b.defeated) continue;
     if (b.hurt > 0) b.hurt = std::max(0.f, b.hurt - kDt);
-    const float range = b.dragon ? kDragonRange : (b.sentinel ? kSentinelRange : kBossRange);
+    const float range = b.dragon ? kDragonRange : (b.sentinel ? kSentinelRange : (b.pepe ? kPepeRange : kBossRange));
     const float lo = b.home_x - range, hi = b.home_x + range;
     auto walk = [&](float v) {
       b.x += float(b.dir) * v * kDt;
@@ -233,6 +245,47 @@ void Sim::advance_bosses() {
       if (b.x < lo) { b.x = lo; b.dir = 1; }
     };
     b.t += kDt;
+    if (b.pepe) {
+      // Sub-boss Pepe: gira rodando por el plano inclinado y salta girando para pisar al jugador.
+      if (b.phase == 0) {
+        const float old_y = b.y;
+        const float probe_y = slope_floor_y(b.x + float(b.dir) * 4.f, old_y);
+        const float slope_factor = (probe_y > old_y + 0.5f) ? 1.35f : ((probe_y < old_y - 0.5f) ? 0.85f : 1.0f);
+        const float v = b.speed() * slope_factor;
+        walk(v);
+        b.y = slope_floor_y(b.x, old_y);
+        b.angle += float(b.dir) * (v / 10.f) * kDt;
+        if (b.t >= kPepeRollSec) {
+          b.phase = 1;
+          b.t = 0.f;
+          b.dir = (player().pos.x >= b.x) ? 1 : -1;
+        }
+      } else if (b.phase == 1) {
+        b.angle += float(b.dir) * 8.5f * kDt;
+        if (b.t >= kPepeTellSec) {
+          b.phase = 2;
+          b.t = 0.f;
+          b.dir = (player().pos.x >= b.x) ? 1 : -1;
+          b.vy = -kPepeHopSpeed;
+        }
+      } else {
+        const float jump_vx = std::min(b.speed() * 1.65f, 130.f);
+        walk(jump_vx);
+        b.vy += 600.f * kDt;
+        b.y += b.vy * kDt;
+        b.angle += float(b.dir) * 14.f * kDt;
+        const float floor_y = slope_floor_y(b.x, b.y);
+        if (b.vy > 0.f && b.y >= floor_y) {
+          b.y = floor_y;
+          b.vy = 0.f;
+          b.phase = 0;
+          b.t = 0.f;
+          ++b.cycle;
+          wind_.push_impulse(b.x, b.y, float(b.dir) * 2.6f, 34.f, 0.42f);
+        }
+      }
+      continue;
+    }
     if (b.sentinel) {
       if (b.phase == 0) {
         walk(b.speed());
@@ -1738,7 +1791,7 @@ void Sim::collide_bosses() {
         fireballs_.clear();
         scene_.set_linked(b.ent, true);  // abre las puertas linkeadas
         const float cy = b.y - bh * 0.5f;
-        const BossKind kind = b.dragon ? BossKind::Wyrm : (b.sentinel ? BossKind::Sentinel : (b.guardian2 ? BossKind::Guardian2 : BossKind::Watcher));
+        const BossKind kind = b.dragon ? BossKind::Wyrm : (b.sentinel ? BossKind::Sentinel : (b.pepe ? BossKind::Pepe : (b.guardian2 ? BossKind::Guardian2 : BossKind::Watcher)));
         victory_.start(b.x, cy, kind);
         boss_burst_x_ = b.x;
         boss_burst_y_ = cy;

@@ -143,6 +143,15 @@ class Sim {
   static constexpr float kSentinelHopSpeed = 220.f;
   static constexpr float kSentinelChargeSpeed = 125.f;
   static constexpr float kSentinelChargeSec = 0.55f;
+  // Sub-boss Pepe (type "boss_pepe"): gorda/panzona, rueda girando en plano inclinado y salta para pisar.
+  static constexpr float kPepeW = 28.f, kPepeH = 22.f;
+  static constexpr int kPepeHits = 3;
+  static constexpr float kPepeRange = 76.f;
+  static constexpr float kPepeSpeed = 52.f;
+  static constexpr float kPepeSpeedPerHit = 16.f;
+  static constexpr float kPepeRollSec = 1.8f;
+  static constexpr float kPepeTellSec = 0.50f;
+  static constexpr float kPepeHopSpeed = 235.f;
   static constexpr float kFireballRadius = 3.f;
   static constexpr float kFireballSpeed = 88.f;
   static constexpr float kFireballLife = 0.90f;
@@ -248,13 +257,16 @@ class Sim {
     bool dragon = false;  // true si es "boss_dragon" multipatrón
     bool guardian2 = false;  // true si es boss_catacomb (Nivel 2, coloso ascendido)
     bool sentinel = false;   // true si es boss_sentinel (Centinela del Archivo)
+    bool pepe = false;       // true si es boss_pepe (sub-boss rodante en plano inclinado)
+    bool subboss = false;    // sub-boss opcional: abre puertas linkeadas sin bloquear meta principal
+    float angle = 0.f;       // ángulo acumulado (rad) para giro visual de Pepe
     int cycle = 0;
-    int max_hits() const { return dragon ? kDragonHits : (sentinel ? kSentinelHits : kBossHits); }
-    float width() const { return dragon ? kDragonW : (sentinel ? kSentinelW : kBossW); }
-    float height() const { return dragon ? kDragonH : (sentinel ? kSentinelH : kBossH); }
+    int max_hits() const { return dragon ? kDragonHits : (sentinel ? kSentinelHits : (pepe ? kPepeHits : kBossHits)); }
+    float width() const { return dragon ? kDragonW : (sentinel ? kSentinelW : (pepe ? kPepeW : kBossW)); }
+    float height() const { return dragon ? kDragonH : (sentinel ? kSentinelH : (pepe ? kPepeH : kBossH)); }
     float speed() const {
-      const float base = sentinel ? kSentinelSpeed : (guardian2 ? (kBossSpeed + 12.f) : kBossSpeed);
-      const float step = sentinel ? kSentinelSpeedPerHit : (kBossSpeedPerHit + (guardian2 ? 7.f : 0.f));
+      const float base = pepe ? kPepeSpeed : (sentinel ? kSentinelSpeed : (guardian2 ? (kBossSpeed + 12.f) : kBossSpeed));
+      const float step = pepe ? kPepeSpeedPerHit : (sentinel ? kSentinelSpeedPerHit : (kBossSpeedPerHit + (guardian2 ? 7.f : 0.f)));
       return base + step * float(hits);
     }
   };

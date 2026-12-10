@@ -30,6 +30,9 @@ inline constexpr std::string_view kVictoryWyrmText =
 inline constexpr std::string_view kVictorySentinelSpeaker = "TERCER SELLO: AGUA";
 inline constexpr std::string_view kVictorySentinelText =
     "EL CENTINELA SUMERGIDO CAE/Y SE ROMPE EL SELLO DEL AGUA.|LOS TRES SELLOS HAN CEDIDO:/LA GUARIDA DEL WYRM SE ABRE!";
+inline constexpr std::string_view kVictoryPepeSpeaker = "PEPE, LA PANZA RODANTE";
+inline constexpr std::string_view kVictoryPepeText =
+    "PEPE REBOTA Y SE DESARMA/EN UN ESTRUENDO DE PIEDRA.|LA RAMPA DEL CAMPANARIO/QUEDA LIBRE DE SU PESO.";
 
 // Epílogo narrativo al consagrar el Nido Primordial (meta final de campaña).
 inline constexpr std::string_view kEpilogueSpeaker = "NIDO PRIMORDIAL";
