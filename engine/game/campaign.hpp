@@ -13,13 +13,22 @@ struct LevelInfo {
   std::string_view map_name;
   std::string_view title;
   std::string_view next_map;
+  uint8_t presence = 0;  // 0 = inframundo (Acto I), 1..3 = presencia evolutiva (Acto II)
 };
 
-inline constexpr std::array<LevelInfo, 4> kCampaignLevels{{
-    {"world", kWorldTitle, ""},
-    {"slice", "NIVEL 1: EL POZO", "level2"},
-    {"level2", "NIVEL 2: LAS CATACUMBAS", "level3"},
-    {"level3", "NIVEL 3: LA GUARIDA DEL WYRM", ""},
+inline constexpr std::array<LevelInfo, 12> kCampaignLevels{{
+    {"world", kWorldTitle, "", 0},
+    {"slice", "NIVEL 1: EL POZO", "level2", 0},
+    {"level2", "NIVEL 2: LAS CATACUMBAS", "level3", 0},
+    {"level3", "NIVEL 3: LA GUARIDA DEL WYRM", "", 0},
+    {"ep1", "EP 1: LA BOCA DEL POZO", "ep2", 1},
+    {"ep2", "EP 2: BOSQUE DE ESCARCHA", "ep3", 1},
+    {"ep3", "EP 3: ACUEDUCTOS HELADOS", "ep4", 2},
+    {"ep4", "EP 4: LA FORJA APAGADA", "ep5", 2},
+    {"ep5", "EP 5: VIADUCTO DE LOS ECOS", "ep6", 2},
+    {"ep6", "EP 6: CLAUSTROS DE LA ORDEN", "ep7", 3},
+    {"ep7", "EP 7: AGUJA DEL INVIERNO", "ep8", 3},
+    {"ep8", "EP 8: RELICARIO DEL SOL", "", 3},
 }};
 
 // Valida nombre lógico de mapa (evita traversal o separadores cuando viene de save.ewsv).
@@ -41,6 +50,26 @@ inline const LevelInfo* find_campaign_level(std::string_view map_name) {
 inline std::string_view next_campaign_map(std::string_view map_name) {
   const auto* lvl = find_campaign_level(map_name);
   return lvl ? lvl->next_map : std::string_view{};
+}
+
+// Nivel de presencia visual evolutiva (0 en Acto I, 1..3 en Acto II ep1..ep8).
+inline int campaign_presence_level(std::string_view map_name) {
+  const auto* lvl = find_campaign_level(map_name);
+  return lvl ? int(lvl->presence) : 0;
+}
+
+inline float hero_presence_scale(int level) {
+  if (level <= 0) return 1.0f;
+  if (level == 1) return 1.15f;
+  if (level == 2) return 1.25f;
+  return 1.38f;
+}
+
+inline float hero_presence_lantern_mult(int level) {
+  if (level <= 0) return 1.0f;
+  if (level == 1) return 1.12f;
+  if (level == 2) return 1.25f;
+  return 1.40f;
 }
 
 // Título legible para la fuente 5×5 del HUD/pantalla de final.
