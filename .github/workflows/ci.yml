@@ -61,6 +61,8 @@ jobs:
           ./build/ewmap_smoke assets/maps/bin/ep1.ewmap --name ep1 --chunks 6 --ents 22 --links 3 --movers 1 --backdrops 6 --dialogs 3 --has player_spawn --has npc --has ability_double_jump --has ability_dash --has checkpoint --has mover --has timed_switch --has door --has break_wall --has imp --has crystal --has bat --has collectible --has lore --has switch --has boss --has goal
           ./build/ewmapc --crc assets/maps/src/ep2.yaml -o assets/maps/bin/ep2.ewmap
           ./build/ewmap_smoke assets/maps/bin/ep2.ewmap --name ep2 --chunks 6 --ents 23 --links 2 --movers 1 --backdrops 6 --dialogs 3 --has player_spawn --has lore --has ability_double_jump --has ability_dash --has checkpoint --has mover --has bat --has crystal --has break_wall --has crustacean --has collectible --has timed_switch --has imp --has door --has boss_pepe --has goal
+          ./build/ewmapc --crc assets/maps/src/ep3.yaml -o assets/maps/bin/ep3.ewmap
+          ./build/ewmap_smoke assets/maps/bin/ep3.ewmap --name ep3 --chunks 6 --ents 22 --links 3 --water 1 --backdrops 6 --dialogs 3 --has player_spawn --has npc --has ability_double_jump --has ability_dash --has checkpoint --has flood_switch --has gravity_flip --has collectible --has crystal --has timed_switch --has door --has lore --has crustacean --has switch --has boss_sentinel --has goal
 
   sanitizers:
     runs-on: ubuntu-latest
