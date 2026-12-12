@@ -681,7 +681,7 @@ backdrops:
   - {cx: 4, cy: 4, theme: tower, seed: 404}
   - {cx: 5, cy: 4, theme: tower, seed: 405}
   - {cx: 6, cy: 4, theme: tower, seed: 406}
-  - {cx: 7, cy: 4, theme: tower, seed: 747}
+  - {cx: 7, cy: 4, theme: cripta, seed: 747}
 
 dialogs:
   - {entity: npc_vigia,        trigger: interact, speaker: "VIGIA DEL UMBRAL",            text: "LA ORDEN ENCERRO AL WYRM/BAJO TRES SELLOS ANTIGUOS.|SIN FUEGO DE DRAGON ARRIBA,/EL MUNDO SE HIELA EN SOMBRA.|LLEVA TU LLAMA A LO PROFUNDO:/ROMPE LOS SELLOS Y SALVALOS."}
