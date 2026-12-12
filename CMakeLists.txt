@@ -222,6 +222,10 @@ set(EW_PEPE_MAP ${CMAKE_CURRENT_BINARY_DIR}/maps/pepe.ewmap)
 set(EW_EP1_MAP ${CMAKE_CURRENT_BINARY_DIR}/maps/ep1.ewmap)
 set(EW_EP2_MAP ${CMAKE_CURRENT_BINARY_DIR}/maps/ep2.ewmap)
 set(EW_EP3_MAP ${CMAKE_CURRENT_BINARY_DIR}/maps/ep3.ewmap)
+set(EW_EP4_MAP ${CMAKE_CURRENT_BINARY_DIR}/maps/ep4.ewmap)
+set(EW_EP5_MAP ${CMAKE_CURRENT_BINARY_DIR}/maps/ep5.ewmap)
+set(EW_EP6_MAP ${CMAKE_CURRENT_BINARY_DIR}/maps/ep6.ewmap)
+set(EW_EP7_MAP ${CMAKE_CURRENT_BINARY_DIR}/maps/ep7.ewmap)
 add_custom_command(OUTPUT ${EW_HELLO_MAP}
   COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_CURRENT_BINARY_DIR}/maps
   COMMAND ewmapc --crc ${CMAKE_CURRENT_SOURCE_DIR}/assets/maps/src/hello.yaml -o ${EW_HELLO_MAP}
@@ -306,7 +310,23 @@ add_custom_command(OUTPUT ${EW_EP3_MAP}
   COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_CURRENT_BINARY_DIR}/maps
   COMMAND ewmapc --crc ${CMAKE_CURRENT_SOURCE_DIR}/assets/maps/src/ep3.yaml -o ${EW_EP3_MAP}
   DEPENDS ewmapc ${CMAKE_CURRENT_SOURCE_DIR}/assets/maps/src/ep3.yaml)
-add_custom_target(ew_maps ALL DEPENDS ${EW_HELLO_MAP} ${EW_SLICE_MAP} ${EW_ROOM_MAP} ${EW_MOVER_MAP} ${EW_GRAVITY_MAP} ${EW_BOSS_MAP} ${EW_ABILITY_MAP} ${EW_DASH_MAP} ${EW_WALLCLIMB_MAP} ${EW_LEVEL2_MAP} ${EW_LEVEL3_MAP} ${EW_WORLD_MAP} ${EW_BIOMES_MAP} ${EW_REVEAL_MAP} ${EW_MECHANISMS_MAP} ${EW_ENEMIES_MAP} ${EW_SENTINEL_MAP} ${EW_PEPE_MAP} ${EW_EP1_MAP} ${EW_EP2_MAP} ${EW_EP3_MAP})
+add_custom_command(OUTPUT ${EW_EP4_MAP}
+  COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_CURRENT_BINARY_DIR}/maps
+  COMMAND ewmapc --crc ${CMAKE_CURRENT_SOURCE_DIR}/assets/maps/src/ep4.yaml -o ${EW_EP4_MAP}
+  DEPENDS ewmapc ${CMAKE_CURRENT_SOURCE_DIR}/assets/maps/src/ep4.yaml)
+add_custom_command(OUTPUT ${EW_EP5_MAP}
+  COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_CURRENT_BINARY_DIR}/maps
+  COMMAND ewmapc --crc ${CMAKE_CURRENT_SOURCE_DIR}/assets/maps/src/ep5.yaml -o ${EW_EP5_MAP}
+  DEPENDS ewmapc ${CMAKE_CURRENT_SOURCE_DIR}/assets/maps/src/ep5.yaml)
+add_custom_command(OUTPUT ${EW_EP6_MAP}
+  COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_CURRENT_BINARY_DIR}/maps
+  COMMAND ewmapc --crc ${CMAKE_CURRENT_SOURCE_DIR}/assets/maps/src/ep6.yaml -o ${EW_EP6_MAP}
+  DEPENDS ewmapc ${CMAKE_CURRENT_SOURCE_DIR}/assets/maps/src/ep6.yaml)
+add_custom_command(OUTPUT ${EW_EP7_MAP}
+  COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_CURRENT_BINARY_DIR}/maps
+  COMMAND ewmapc --crc ${CMAKE_CURRENT_SOURCE_DIR}/assets/maps/src/ep7.yaml -o ${EW_EP7_MAP}
+  DEPENDS ewmapc ${CMAKE_CURRENT_SOURCE_DIR}/assets/maps/src/ep7.yaml)
+add_custom_target(ew_maps ALL DEPENDS ${EW_HELLO_MAP} ${EW_SLICE_MAP} ${EW_ROOM_MAP} ${EW_MOVER_MAP} ${EW_GRAVITY_MAP} ${EW_BOSS_MAP} ${EW_ABILITY_MAP} ${EW_DASH_MAP} ${EW_WALLCLIMB_MAP} ${EW_LEVEL2_MAP} ${EW_LEVEL3_MAP} ${EW_WORLD_MAP} ${EW_BIOMES_MAP} ${EW_REVEAL_MAP} ${EW_MECHANISMS_MAP} ${EW_ENEMIES_MAP} ${EW_SENTINEL_MAP} ${EW_PEPE_MAP} ${EW_EP1_MAP} ${EW_EP2_MAP} ${EW_EP3_MAP} ${EW_EP4_MAP} ${EW_EP5_MAP} ${EW_EP6_MAP} ${EW_EP7_MAP})
 
 add_executable(scene_test tests/scene_test.cpp)
 target_link_libraries(scene_test PRIVATE echo_game)
@@ -372,6 +392,10 @@ add_executable(ep3_test tests/ep3_test.cpp)
 target_link_libraries(ep3_test PRIVATE echo_game)
 add_dependencies(ep3_test ew_maps)
 add_test(NAME ep3_path COMMAND ep3_test ${EW_EP3_MAP})
+add_executable(act2_mid_test tests/act2_mid_test.cpp)
+target_link_libraries(act2_mid_test PRIVATE echo_game)
+add_dependencies(act2_mid_test ew_maps)
+add_test(NAME act2_ep4_to_ep7 COMMAND act2_mid_test ${EW_EP4_MAP} ${EW_EP5_MAP} ${EW_EP6_MAP} ${EW_EP7_MAP})
 add_executable(game_feel_test tests/game_feel_test.cpp)
 target_link_libraries(game_feel_test PRIVATE echo_game)
 add_dependencies(game_feel_test ew_maps)
