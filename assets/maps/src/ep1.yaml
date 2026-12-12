@@ -1,0 +1,108 @@
+# ep1.yaml — Acto II, Episodio 1: La Boca del Pozo (6×1 chunks, 1920×184 px).
+# Plataformas lineales de escape hacia la superficie helada (hero_presence = 1).
+name: ep1
+size_chunks: [6, 1]
+
+fill:
+  VIS: 0
+
+rects:
+  # Techo y paredes exteriores
+  - {layer: COL, x: 0,   y: 0,  w: 240, h: 1,  tile: 1}
+  - {layer: VIS, x: 0,   y: 0,  w: 240, h: 1,  tile: 17}
+  - {layer: COL, x: 0,   y: 1,  w: 1,   h: 22, tile: 1}
+  - {layer: VIS, x: 0,   y: 1,  w: 1,   h: 22, tile: 17}
+  - {layer: COL, x: 239, y: 1,  w: 1,   h: 22, tile: 1}
+  - {layer: VIS, x: 239, y: 1,  w: 1,   h: 22, tile: 17}
+  # Piso base continuo (con fosos abiertos en cada chunk)
+  - {layer: COL, x: 1,   y: 20, w: 238, h: 3,  tile: 1}
+  - {layer: VIS, x: 1,   y: 20, w: 238, h: 3,  tile: 17}
+
+  # --- Chunk 0 (0,0): Salida del Pozo + primera grieta ---
+  - {layer: COL,  x: 24, y: 20, w: 6, h: 1, tile: 0}
+  - {layer: VIS,  x: 24, y: 20, w: 6, h: 1, tile: 0}
+  - {layer: META, x: 24, y: 20, w: 6, h: 2, tile: 4}
+  - {layer: VIS,  x: 24, y: 21, w: 6, h: 1, tile: 11}
+  - {layer: COL,  x: 25, y: 16, w: 4, h: 1, tile: 3}
+  - {layer: VIS,  x: 25, y: 16, w: 4, h: 1, tile: 5}
+
+  # --- Chunk 1 (1,0): Pasarela Helada (mover + timed_switch -> door) ---
+  - {layer: COL,  x: 48, y: 20, w: 16, h: 1, tile: 0}
+  - {layer: VIS,  x: 48, y: 20, w: 16, h: 1, tile: 0}
+  - {layer: META, x: 48, y: 20, w: 16, h: 2, tile: 4}
+  - {layer: VIS,  x: 48, y: 21, w: 16, h: 1, tile: 11}
+  - {layer: COL,  x: 75, y: 1,  w: 1,  h: 16, tile: 1}
+  - {layer: VIS,  x: 75, y: 1,  w: 1,  h: 16, tile: 17}
+
+  # --- Chunk 2 (2,0): Muralla de Escarcha (break_wall + imp) ---
+  - {layer: COL,  x: 95, y: 1,  w: 1,  h: 16, tile: 1}
+  - {layer: VIS,  x: 95, y: 1,  w: 1,  h: 16, tile: 17}
+  - {layer: COL,  x: 108, y: 16, w: 5, h: 1, tile: 3}
+  - {layer: VIS,  x: 108, y: 16, w: 5, h: 1, tile: 5}
+
+  # --- Chunk 3 (3,0): Puente del Alba I (crystal + bat + egg_ep1) ---
+  - {layer: COL,  x: 143, y: 20, w: 7, h: 1, tile: 0}
+  - {layer: VIS,  x: 143, y: 20, w: 7, h: 1, tile: 0}
+  - {layer: META, x: 143, y: 20, w: 7, h: 2, tile: 4}
+  - {layer: VIS,  x: 143, y: 21, w: 7, h: 1, tile: 11}
+  - {layer: COL,  x: 144, y: 13, w: 5, h: 1, tile: 3}
+  - {layer: VIS,  x: 144, y: 13, w: 5, h: 1, tile: 5}
+
+  # --- Chunk 4 (4,0): Puente del Alba II (switch elevado -> door) ---
+  - {layer: COL,  x: 173, y: 15, w: 7, h: 1, tile: 3}
+  - {layer: VIS,  x: 173, y: 15, w: 7, h: 1, tile: 5}
+  - {layer: COL,  x: 192, y: 1,  w: 1, h: 16, tile: 1}
+  - {layer: VIS,  x: 192, y: 1,  w: 1, h: 16, tile: 17}
+
+  # --- Chunk 5 (5,0): Umbral del Bosque (Guardia del Umbral -> goal) ---
+  - {layer: COL,  x: 232, y: 1,  w: 1, h: 16, tile: 1}
+  - {layer: VIS,  x: 232, y: 1,  w: 1, h: 16, tile: 17}
+  - {layer: META, x: 235, y: 18, w: 3, h: 2, tile: 3}
+
+entities:
+  # Chunk 0
+  - {name: spawn,          type: player_spawn,        x: 32,   y: 152}
+  - {name: npc_wyrm,       type: npc,                 x: 72,   y: 152}
+  - {name: rel_dj_ep1,     type: ability_double_jump, x: 120,  y: 152}
+  - {name: rel_dash_ep1,   type: ability_dash,        x: 152,  y: 152}
+  # Chunk 1
+  - {name: ck_ep1_1,       type: checkpoint,          x: 344,  y: 152}
+  - {name: plat_ep1,       type: mover,               x: 400,  y: 144, w: 4, h: 1, to_x: 472, to_y: 144, speed: 48, pause: 0.4, tile: 6}
+  - {name: sw_ep1_timed,   type: timed_switch,        x: 536,  y: 152}
+  - {name: door_ep1_gate,  type: door,                x: 600,  y: 136}
+  # Chunk 2
+  - {name: ck_ep1_2,       type: checkpoint,          x: 672,  y: 152}
+  - {name: brk_ep1,        type: break_wall,          x: 760,  y: 136}
+  - {name: imp_ep1,        type: imp,                 x: 848,  y: 160}
+  # Chunk 3
+  - {name: ck_ep1_3,       type: checkpoint,          x: 992,  y: 152}
+  - {name: crystal_ep1,    type: crystal,             x: 1080, y: 144}
+  - {name: bat_ep1,        type: bat,                 x: 1160, y: 112}
+  - {name: egg_ep1,        type: collectible,         x: 1168, y: 96}
+  # Chunk 4
+  - {name: lore_ep1,       type: lore,                x: 1328, y: 152}
+  - {name: sw_ep1_bridge,  type: switch,              x: 1408, y: 112}
+  - {name: door_ep1_bridge,type: door,                x: 1536, y: 136}
+  # Chunk 5
+  - {name: ck_ep1_boss,    type: checkpoint,          x: 1632, y: 152}
+  - {name: boss_umbral,    type: boss,                x: 1752, y: 160}
+  - {name: door_ep1_exit,  type: door,                x: 1856, y: 136}
+  - {name: goal,           type: goal,                x: 1888, y: 152}
+
+links:
+  - {from: sw_ep1_timed,  to: door_ep1_gate}
+  - {from: sw_ep1_bridge, to: door_ep1_bridge}
+  - {from: boss_umbral,   to: door_ep1_exit}
+
+backdrops:
+  - {cx: 0, cy: 0, theme: pozo,      seed: 111}
+  - {cx: 1, cy: 0, theme: abismo,    seed: 112}
+  - {cx: 2, cy: 0, theme: tower,     seed: 113}
+  - {cx: 3, cy: 0, theme: santuario, seed: 114}
+  - {cx: 4, cy: 0, theme: aqueduct,  seed: 115}
+  - {cx: 5, cy: 0, theme: arena,     seed: 116}
+
+dialogs:
+  - {entity: npc_wyrm, trigger: interact, speaker: "EL WYRM LIBERADO", text: "LA ORDEN CERRO EL PUENTE ALBA./DOS CRIAS CAYERON AL BOSQUE.|SUBE CON TU LLAMA VIVA/Y ROMPE SU BLOQUEO HELADO."}
+  - {entity: egg_ep1,  trigger: pickup,   speaker: "CRIA DEL UMBRAL",  text: "SU CASCARA TIBIA RESISTIO/EL HIELO DE LA SUPERFICIE.|OTRA LLAMA SE UNE A TU PASO."}
+  - {entity: lore_ep1, trigger: interact, speaker: "ESTELA DEL ALBA",  text: "LAS CRIAS VOLARON AL NORTE,/HACIA EL BOSQUE DE ESCARCHA.|TRAS EL GUARDIA DEL UMBRAL/SE ABRE LA SENDA AL BOSQUE."}
