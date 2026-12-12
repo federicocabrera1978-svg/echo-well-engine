@@ -1,0 +1,122 @@
+# ep2.yaml — Acto II, Episodio 2: El Bosque de Escarcha (6×1 chunks, 1920×184 px).
+# Física, copas heladas, pendientes con ventisca y revancha contra Pepe de la Ventisca (hero_presence = 1).
+name: ep2
+size_chunks: [6, 1]
+
+fill:
+  VIS: 0
+
+rects:
+  # Techo y paredes exteriores
+  - {layer: COL, x: 0,   y: 0,  w: 240, h: 1,  tile: 1}
+  - {layer: VIS, x: 0,   y: 0,  w: 240, h: 1,  tile: 17}
+  - {layer: COL, x: 0,   y: 1,  w: 1,   h: 22, tile: 1}
+  - {layer: VIS, x: 0,   y: 1,  w: 1,   h: 22, tile: 17}
+  - {layer: COL, x: 239, y: 1,  w: 1,   h: 22, tile: 1}
+  - {layer: VIS, x: 239, y: 1,  w: 1,   h: 22, tile: 17}
+  # Piso base continuo
+  - {layer: COL, x: 1,   y: 20, w: 238, h: 3,  tile: 1}
+  - {layer: VIS, x: 1,   y: 20, w: 238, h: 3,  tile: 17}
+
+  # --- Chunk 0 (0,0): Límite del Bosque + ladera inicial ---
+  - {layer: COL, x: 24, y: 19, w: 4, h: 1, tile: 3}
+  - {layer: VIS, x: 24, y: 19, w: 4, h: 1, tile: 5}
+  - {layer: COL, x: 28, y: 18, w: 4, h: 2, tile: 3}
+  - {layer: VIS, x: 28, y: 18, w: 4, h: 2, tile: 5}
+  - {layer: COL, x: 32, y: 17, w: 4, h: 3, tile: 3}
+  - {layer: VIS, x: 32, y: 17, w: 4, h: 3, tile: 5}
+
+  # --- Chunk 1 (1,0): Copas Heladas I (foso + mover + crystal) ---
+  - {layer: COL,  x: 46, y: 20, w: 20, h: 1, tile: 0}
+  - {layer: VIS,  x: 46, y: 20, w: 20, h: 1, tile: 0}
+  - {layer: META, x: 46, y: 20, w: 20, h: 2, tile: 4}
+  - {layer: VIS,  x: 46, y: 21, w: 20, h: 1, tile: 11}
+  - {layer: COL,  x: 54, y: 14, w: 5,  h: 1, tile: 3}
+  - {layer: VIS,  x: 54, y: 14, w: 5,  h: 1, tile: 5}
+
+  # --- Chunk 2 (2,0): Sendero de la Ventisca (break_wall + crustacean + egg_ep2) ---
+  - {layer: COL, x: 96,  y: 1,  w: 1, h: 16, tile: 1}
+  - {layer: VIS, x: 96,  y: 1,  w: 1, h: 16, tile: 17}
+  - {layer: COL, x: 105, y: 13, w: 6, h: 1,  tile: 3}
+  - {layer: VIS, x: 105, y: 13, w: 6, h: 1,  tile: 5}
+
+  # --- Chunk 3 (3,0): Ladera Escarchada (timed_switch -> door) ---
+  - {layer: COL, x: 126, y: 17, w: 4, h: 3, tile: 3}
+  - {layer: VIS, x: 126, y: 17, w: 4, h: 3, tile: 5}
+  - {layer: COL, x: 130, y: 18, w: 4, h: 2, tile: 3}
+  - {layer: VIS, x: 130, y: 18, w: 4, h: 2, tile: 5}
+  - {layer: COL, x: 134, y: 19, w: 4, h: 1, tile: 3}
+  - {layer: VIS, x: 134, y: 19, w: 4, h: 1, tile: 5}
+  - {layer: COL, x: 155, y: 1,  w: 1, h: 16, tile: 1}
+  - {layer: VIS, x: 155, y: 1,  w: 1, h: 16, tile: 17}
+
+  # --- Chunk 4 (4,0): Claro del Viento (foso + crystal + lore) ---
+  - {layer: COL,  x: 176, y: 20, w: 10, h: 1, tile: 0}
+  - {layer: VIS,  x: 176, y: 20, w: 10, h: 1, tile: 0}
+  - {layer: META, x: 176, y: 20, w: 10, h: 2, tile: 4}
+  - {layer: VIS,  x: 176, y: 21, w: 10, h: 1, tile: 11}
+  - {layer: COL,  x: 179, y: 15, w: 4,  h: 1, tile: 3}
+  - {layer: VIS,  x: 179, y: 15, w: 4,  h: 1, tile: 5}
+
+  # --- Chunk 5 (5,0): Ladera de Pepe de la Ventisca (rampa inclinada -> door_ep2_exit -> goal) ---
+  - {layer: COL,  x: 208, y: 15, w: 4, h: 5, tile: 3}
+  - {layer: VIS,  x: 208, y: 15, w: 4, h: 5, tile: 5}
+  - {layer: COL,  x: 212, y: 16, w: 4, h: 4, tile: 3}
+  - {layer: VIS,  x: 212, y: 16, w: 4, h: 4, tile: 5}
+  - {layer: COL,  x: 216, y: 17, w: 4, h: 3, tile: 3}
+  - {layer: VIS,  x: 216, y: 17, w: 4, h: 3, tile: 5}
+  - {layer: COL,  x: 220, y: 18, w: 4, h: 2, tile: 3}
+  - {layer: VIS,  x: 220, y: 18, w: 4, h: 2, tile: 5}
+  - {layer: COL,  x: 224, y: 19, w: 4, h: 1, tile: 3}
+  - {layer: VIS,  x: 224, y: 19, w: 4, h: 1, tile: 5}
+  - {layer: COL,  x: 232, y: 1,  w: 1, h: 16, tile: 1}
+  - {layer: VIS,  x: 232, y: 1,  w: 1, h: 16, tile: 17}
+  - {layer: META, x: 235, y: 18, w: 3, h: 2,  tile: 3}
+
+entities:
+  # Chunk 0
+  - {name: spawn,          type: player_spawn,        x: 32,   y: 152}
+  - {name: lore_ep2_1,     type: lore,                x: 72,   y: 152}
+  - {name: rel_dj_ep2,     type: ability_double_jump, x: 112,  y: 152}
+  - {name: rel_dash_ep2,   type: ability_dash,        x: 144,  y: 152}
+  # Chunk 1
+  - {name: ck_ep2_1,       type: checkpoint,          x: 344,  y: 152}
+  - {name: plat_ep2,       type: mover,               x: 384,  y: 144, w: 4, h: 1, to_x: 472, to_y: 144, speed: 52, pause: 0.35, tile: 6}
+  - {name: bat_ep2_1,      type: bat,                 x: 448,  y: 96}
+  - {name: crystal_ep2_1,  type: crystal,             x: 560,  y: 144}
+  # Chunk 2
+  - {name: ck_ep2_2,       type: checkpoint,          x: 672,  y: 152}
+  - {name: brk_ep2,        type: break_wall,          x: 768,  y: 136}
+  - {name: crust_ep2,      type: crustacean,          x: 848,  y: 160}
+  - {name: egg_ep2,        type: collectible,         x: 864,  y: 96}
+  # Chunk 3
+  - {name: sw_ep2_timed,   type: timed_switch,        x: 1152, y: 152}
+  - {name: imp_ep2,        type: imp,                 x: 1192, y: 160}
+  - {name: door_ep2_gate,  type: door,                x: 1240, y: 136}
+  # Chunk 4
+  - {name: ck_ep2_3,       type: checkpoint,          x: 1312, y: 152}
+  - {name: lore_ep2_2,     type: lore,                x: 1360, y: 152}
+  - {name: bat_ep2_2,      type: bat,                 x: 1456, y: 96}
+  - {name: crystal_ep2_2,  type: crystal,             x: 1528, y: 144}
+  # Chunk 5
+  - {name: ck_ep2_boss,    type: checkpoint,          x: 1632, y: 152}
+  - {name: boss_pepe,      type: boss_pepe,           x: 1744, y: 136}
+  - {name: door_ep2_exit,  type: door,                x: 1856, y: 136}
+  - {name: goal,           type: goal,                x: 1888, y: 152}
+
+links:
+  - {from: sw_ep2_timed, to: door_ep2_gate}
+  - {from: boss_pepe,    to: door_ep2_exit}
+
+backdrops:
+  - {cx: 0, cy: 0, theme: raices,    seed: 211}
+  - {cx: 1, cy: 0, theme: abismo,    seed: 212}
+  - {cx: 2, cy: 0, theme: pozo,      seed: 213}
+  - {cx: 3, cy: 0, theme: grieta,    seed: 214}
+  - {cx: 4, cy: 0, theme: tower,     seed: 215}
+  - {cx: 5, cy: 0, theme: cripta,    seed: 216}
+
+dialogs:
+  - {entity: lore_ep2_1, trigger: interact, speaker: "HUELLAS EN LA ESCARCHA", text: "LAS CRIAS CRUZARON EL BOSQUE/ENTRE RAFAGAS DE VENTISCA.|SIGUE SUS BRASAS AL ESTE."}
+  - {entity: egg_ep2,    trigger: pickup,   speaker: "CRIA DE LAS COPAS",      text: "OCULTA EN LAS RAMAS HELADAS,/SU ESCAMA AUN GUARDA CALOR.|OTRA CRIA SE SALVA DEL HIELO."}
+  - {entity: lore_ep2_2, trigger: interact, speaker: "ESTELA DE LA LADERA",    text: "PEPE HA VUELTO EN LA VENTISCA/Y RUEDA POR LA PENDIENTE.|SALTA SU GIRO Y ROMPE SU PASO."}
