@@ -25,8 +25,9 @@ engine/map/          echo_map: formato .ewmap, MapLoader, ChunkCache (LRU), CRC-
 tools/ewmapc/        compilador YAML -> .ewmap (+ smoke test)
 assets/maps/src/     fuentes de mapas (YAML)
 assets/maps/bin/     mapas compilados (generados, ignorados por git)
-docs/ewmap.md        especificación binaria
-docs/level-design.md guía para armar salas (YAML, capas, entidades)
+docs/ewmap.md           especificación binaria
+docs/level-design.md    guía para armar salas (YAML, capas, entidades)
+docs/acto2-storyboard.md storyboard del Acto II (Las Cenizas de la Vigía, ep1..ep8)
 ```
 
 ## Build

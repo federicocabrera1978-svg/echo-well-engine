@@ -21,6 +21,7 @@ uniform vec4 u_sprite_rect[16];    // (x, y, col_signed, row_signed)
 uniform vec4 u_sprite_tint[16];    // (r, g, b, emit_boost)
 uniform int u_player_sprite_idx;
 uniform vec2 u_player_squash;
+uniform int u_hero_presence;
 uniform int u_water_count;         // cuerpos de agua (máx. 4)
 uniform int u_water_cols[4];
 uniform vec4 u_water_rect[4];      // x, y reposo, w, y fondo
@@ -1552,8 +1553,8 @@ void main() {
     vec4 sr = u_sprite_rect[i];
     bool flip_y = sr.w < -0.5;
     vec2 rel;
-    if (i == u_player_sprite_idx && (abs(u_player_squash.x - 1.0) > 0.005 || abs(u_player_squash.y - 1.0) > 0.005)) {
-      vec2 sq = clamp(u_player_squash, vec2(0.65), vec2(1.45));
+    if (i == u_player_sprite_idx && (u_hero_presence > 0 || abs(u_player_squash.x - 1.0) > 0.005 || abs(u_player_squash.y - 1.0) > 0.005)) {
+      vec2 sq = clamp(u_player_squash, vec2(0.65), vec2(1.85));
       vec2 pivot = vec2(0.0, flip_y ? -6.0 : 6.0);
       vec2 ofs = world - sr.xy;
       vec2 unscaled = (ofs - pivot) / sq + pivot;
@@ -1561,16 +1562,20 @@ void main() {
     } else {
       rel = floor(world - sr.xy + vec2(8.0, 8.0));
     }
-    if (rel.x >= 0.0 && rel.y >= 0.0 && rel.x < 16.0 && rel.y < 16.0) {
+    bool is_hero_aura_box = (i == u_player_sprite_idx && u_hero_presence > 0);
+    float box_min = is_hero_aura_box ? -1.0 : 0.0;
+    float box_max = is_hero_aura_box ? 17.0 : 16.0;
+    if (rel.x >= box_min && rel.y >= box_min && rel.x < box_max && rel.y < box_max) {
       int raw_c = int(floor(abs(sr.z) + 0.5));
       int raw_r = int(floor(abs(sr.w) + 0.5));
       bool flip_x = sr.z < -0.5;
       int col = clamp(flip_x ? raw_c - 1 : raw_c, 0, 15);
       int row = clamp(flip_y ? raw_r - 1 : raw_r, 0, 7);
       int lx = int(rel.x), ly = int(rel.y);
+      bool in_cell = (lx >= 0 && ly >= 0 && lx < 16 && ly < 16);
       ivec2 sl = ivec2(flip_x ? 15 - lx : lx, flip_y ? 15 - ly : ly);
       ivec2 cell = ivec2(col, row);
-      vec4 sp = sprite_texel(cell, sl);
+      vec4 sp = in_cell ? sprite_texel(cell, sl) : vec4(0.0);
       if (sp.a > 0.002) {
         vec4 tint = u_sprite_tint[i];
         albedo = clamp(sp.rgb * tint.rgb, 0.0, 1.0);
@@ -1589,6 +1594,23 @@ void main() {
         emit = clamp(self_emit + tint.a, 0.0, 1.0);
         lr = 1.0;
         depth = 0.28;
+      } else if (is_hero_aura_box) {
+        float sample_a = 0.0;
+        if (sl.x + 1 >= 0 && sl.x + 1 < 16 && sl.y >= 0 && sl.y < 16) sample_a = max(sample_a, sprite_texel(cell, sl + ivec2(1, 0)).a);
+        if (sl.x - 1 >= 0 && sl.x - 1 < 16 && sl.y >= 0 && sl.y < 16) sample_a = max(sample_a, sprite_texel(cell, sl - ivec2(1, 0)).a);
+        if (sl.x >= 0 && sl.x < 16 && sl.y + 1 >= 0 && sl.y + 1 < 16) sample_a = max(sample_a, sprite_texel(cell, sl + ivec2(0, 1)).a);
+        if (sl.x >= 0 && sl.x < 16 && sl.y - 1 >= 0 && sl.y - 1 < 16) sample_a = max(sample_a, sprite_texel(cell, sl - ivec2(0, 1)).a);
+        if (sample_a > 0.002) {
+          float pulse = 0.85 + 0.15 * sin(u_time * 5.0);
+          vec3 aura_c = u_hero_presence == 1 ? vec3(0.55, 0.82, 0.98)
+                      : (u_hero_presence == 2 ? vec3(1.0, 0.62, 0.22) : vec3(1.0, 0.88, 0.36));
+          float aura_e = u_hero_presence == 1 ? 0.35 : (u_hero_presence == 2 ? 0.65 * pulse : 0.88 * pulse);
+          albedo = aura_c;
+          n = vec3(0.0, 0.0, 1.0);
+          emit = aura_e;
+          lr = 1.0;
+          depth = 0.285;
+        }
       }
     }
   }

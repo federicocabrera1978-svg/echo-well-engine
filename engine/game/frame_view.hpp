@@ -1,5 +1,6 @@
 #pragma once
 // Datos de frame y construcción de la escena de mundo sin dependencias de GL/GLFW.
+#include "game/campaign.hpp"
 #include "game/guide.hpp"
 #include "game/hero.hpp"
 #include "game/scene.hpp"
@@ -106,6 +107,7 @@ struct FrameData {
   float prompt_x = 0.f, prompt_y = 0.f;      // posición en px de vista del aviso contextual [E]
   int prompt_kind = 0;                       // 0=oculto, 1=npc/lore, 2=palanca, 3=ascensor
   int hero_kind = 0;                         // 0=Lantern, 1=Opossum, 2=Beaver (emblema en HUD)
+  int hero_presence = 0;                     // 0=inframundo (Acto I), 1..3=presencia evolutiva (Acto II)
   int hard_mode = 0;                         // 1 = Modo Desafío activo (borde carmesí en HUD)
   // Rayos catódicos al vencer un boss (light pass): origen en px de vista + progreso t (1=inicio -> 0=fin).
   float boss_burst_x = 0, boss_burst_y = 0, boss_burst_t = 0;
@@ -378,6 +380,7 @@ inline void build_world_frame(FrameData& v, Scene& scene, const Sim& sim, float 
   v.player_sprite_idx = -1;
   v.player_squash_x = 1.f;
   v.player_squash_y = 1.f;
+  v.hero_presence = campaign_presence_level(scene.map().string_at(1));
   v.water_count = 0;
   v.mover_count = 0;
   v.hazard_count = 0;
@@ -566,8 +569,9 @@ inline void build_world_frame(FrameData& v, Scene& scene, const Sim& sim, float 
       v.player_squash_x = 1.f;
       v.player_squash_y = 1.f;
     } else {
-      v.player_squash_x = sim.squash_x();
-      v.player_squash_y = sim.squash_y();
+      const float p_scale = hero_presence_scale(v.hero_presence);
+      v.player_squash_x = sim.squash_x() * p_scale;
+      v.player_squash_y = sim.squash_y() * p_scale;
     }
   }
   if (preview_hero_sel >= 0) {
@@ -596,6 +600,7 @@ inline void build_world_frame(FrameData& v, Scene& scene, const Sim& sim, float 
       v.water_surface[std::size_t(b * kMaxWaterCols + i)] = w.surface_col(i);
   }
   collect_room_lights(v, scene, sim, time_s);
+  v.lantern_radius *= hero_presence_lantern_mult(v.hero_presence);
   v.prompt_kind = 0;
   if (!overlay_open && !demo && !sim.finished()) {
     const auto& ents = scene.entities();
