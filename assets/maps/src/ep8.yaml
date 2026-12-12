@@ -1,0 +1,108 @@
+# ep8.yaml — Acto II, Episodio 8: El Relicario del Sol (6×1 chunks = 1920×184 px).
+# Clímax cinemático en la cumbre sobre las nubes (hero_presence = 3):
+# Pruebas de los 3 elementos (Piedra, Sombra, Agua) -> Arconte de la Vigía (2 fases) -> Altar del Sol.
+name: ep8
+size_chunks: [6, 1]
+
+fill:
+  VIS: 0
+
+rects:
+  # Contorno exterior (240×23 tiles)
+  - {layer: COL, x: 0,   y: 0,  w: 240, h: 1,  tile: 1}
+  - {layer: VIS, x: 0,   y: 0,  w: 240, h: 1,  tile: 17}
+  - {layer: COL, x: 0,   y: 20, w: 240, h: 3,  tile: 1}
+  - {layer: VIS, x: 0,   y: 20, w: 240, h: 3,  tile: 17}
+  - {layer: COL, x: 0,   y: 1,  w: 1,   h: 19, tile: 1}
+  - {layer: VIS, x: 0,   y: 1,  w: 1,   h: 19, tile: 17}
+  - {layer: COL, x: 239, y: 1,  w: 1,   h: 19, tile: 1}
+  - {layer: VIS, x: 239, y: 1,  w: 1,   h: 19, tile: 17}
+
+  # --- Chunk 1 (Prueba de Piedra): plataformas y muro con puerta ---
+  - {layer: COL, x: 48,  y: 15, w: 8,   h: 1,  tile: 3}
+  - {layer: VIS, x: 48,  y: 15, w: 8,   h: 1,  tile: 5}
+  - {layer: COL, x: 76,  y: 1,  w: 1,   h: 15, tile: 1}
+  - {layer: VIS, x: 76,  y: 1,  w: 1,   h: 15, tile: 17}
+
+  # --- Chunk 2 (Prueba de Sombra): plataforma alta y muro con puerta ---
+  - {layer: COL, x: 96,  y: 13, w: 8,   h: 1,  tile: 3}
+  - {layer: VIS, x: 96,  y: 13, w: 8,   h: 1,  tile: 5}
+  - {layer: COL, x: 116, y: 1,  w: 1,   h: 15, tile: 1}
+  - {layer: VIS, x: 116, y: 1,  w: 1,   h: 15, tile: 17}
+
+  # --- Chunk 3 (Prueba de Agua): plataformas sobre la cuenca y muro con puerta ---
+  - {layer: COL, x: 130, y: 14, w: 8,   h: 1,  tile: 3}
+  - {layer: VIS, x: 130, y: 14, w: 8,   h: 1,  tile: 5}
+  - {layer: COL, x: 144, y: 11, w: 8,   h: 1,  tile: 3}
+  - {layer: VIS, x: 144, y: 11, w: 8,   h: 1,  tile: 5}
+  - {layer: COL, x: 156, y: 1,  w: 1,   h: 15, tile: 1}
+  - {layer: VIS, x: 156, y: 1,  w: 1,   h: 15, tile: 17}
+
+  # --- Chunk 4 (Trono del Relicario): arena abierta + plataformas laterales ---
+  - {layer: COL, x: 166, y: 14, w: 6,   h: 1,  tile: 3}
+  - {layer: VIS, x: 166, y: 14, w: 6,   h: 1,  tile: 5}
+  - {layer: COL, x: 186, y: 14, w: 6,   h: 1,  tile: 3}
+  - {layer: VIS, x: 186, y: 14, w: 6,   h: 1,  tile: 5}
+  - {layer: COL, x: 200, y: 1,  w: 1,   h: 15, tile: 1}
+  - {layer: VIS, x: 200, y: 1,  w: 1,   h: 15, tile: 17}
+
+  # --- Chunk 5 (Altar del Sol): meta final ---
+  - {layer: META, x: 229, y: 18, w: 3,  h: 2,  tile: 3}
+
+entities:
+  # Chunk 0: Umbral de la Cumbre
+  - {name: spawn,             type: player_spawn,        x: 32,   y: 152}
+  - {name: lore_ep8_1,        type: lore,                x: 72,   y: 152}
+  - {name: rel_dj_ep8,        type: ability_double_jump, x: 112,  y: 152}
+  - {name: rel_dash_ep8,      type: ability_dash,        x: 144,  y: 152}
+  - {name: rel_wc_ep8,        type: ability_wall_climb,  x: 176,  y: 152}
+  - {name: rel_rev_ep8,       type: ability_reveal,      x: 208,  y: 152}
+
+  # Chunk 1: Prueba de Piedra
+  - {name: crystal_ep8,       type: crystal,             x: 420,  y: 152}
+  - {name: lever_piedra,      type: lever,               x: 540,  y: 152}
+  - {name: door_piedra,       type: door,                x: 608,  y: 128}
+
+  # Chunk 2: Prueba de Sombra
+  - {name: ck_ep8_sombra,     type: checkpoint,          x: 664,  y: 152}
+  - {name: rb_ep8_sombra,     type: reveal_block,        x: 740,  y: 128}
+  - {name: lever_sombra,      type: lever,               x: 860,  y: 152}
+  - {name: door_sombra,       type: door,                x: 928,  y: 128}
+
+  # Chunk 3: Prueba de Agua
+  - {name: flood_ep8,         type: flood_switch,        x: 1000, y: 152}
+  - {name: egg_ep8,           type: collectible,         x: 1180, y: 76}
+  - {name: lever_agua,        type: lever,               x: 1196, y: 152}
+  - {name: door_agua,         type: door,                x: 1248, y: 128}
+
+  # Chunk 4: Trono del Relicario (Arconte de la Vigía: 2 fases)
+  - {name: ck_ep8_boss,       type: checkpoint,          x: 1296, y: 152}
+  - {name: lore_ep8_trono,    type: lore,                x: 1332, y: 152}
+  - {name: boss_arconte_hielo, type: boss_sentinel,      x: 1440, y: 152}
+  - {name: boss_arconte_sol,  type: boss_dragon,         x: 1520, y: 152}
+  - {name: door_ep8_exit,     type: door,                x: 1600, y: 128}
+
+  # Chunk 5: Altar del Sol (Final del Acto II)
+  - {name: lore_ep8_final,    type: lore,                x: 1720, y: 152}
+  - {name: goal,              type: goal,                x: 1840, y: 152}
+
+links:
+  - {from: lever_piedra,       to: door_piedra}
+  - {from: lever_sombra,       to: door_sombra}
+  - {from: lever_agua,         to: door_agua}
+  - {from: boss_arconte_hielo, to: door_ep8_exit}
+  - {from: boss_arconte_sol,   to: door_ep8_exit}
+
+backdrops:
+  - {cx: 0, cy: 0, theme: tower,     seed: 801}
+  - {cx: 1, cy: 0, theme: grieta,    seed: 802}
+  - {cx: 2, cy: 0, theme: cripta,    seed: 803}
+  - {cx: 3, cy: 0, theme: santuario, seed: 804}
+  - {cx: 4, cy: 0, theme: arena,     seed: 805}
+  - {cx: 5, cy: 0, theme: santuario, seed: 806}
+
+dialogs:
+  - {entity: lore_ep8_1,     trigger: interact, speaker: "CUMBRE DEL RELICARIO", text: "SOBRE LAS NUBES ARDE EL SELLO:/PIEDRA, SOMBRA Y AGUA ESPERAN.|ROMPE EL SELLO Y TRAE EL SOL."}
+  - {entity: egg_ep8,        trigger: pickup,   speaker: "ULTIMA CRIA",          text: "TODAS LAS CRIAS ESTAN A SALVO!/TU LLAMA BRILLA COMO EL SOL!"}
+  - {entity: lore_ep8_trono, trigger: interact, speaker: "ARCONTE DE LA VIGIA",  text: "NADIE ROMPERA EL INVIERNO!/ENFRENTA MI HIELO Y MI NUCLEO."}
+  - {entity: lore_ep8_final, trigger: interact, speaker: "EL WYRM LIBERADO",     text: "EL RELICARIO CAYO EN CENIZAS./EL SOL VUELVE AL MUNDO, HEROE!|GRACIAS POR GUIAR A MIS CRIAS."}
