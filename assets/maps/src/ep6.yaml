@@ -1,0 +1,84 @@
+# ep6.yaml — Acto II, Episodio 6: Los Claustros de la Orden (6×1 chunks, 1920×184 px).
+# Táctico / misterio con Farol Revelador + Inquisidor de Sombra (hero_presence = 3: Héroe Ascendido).
+name: ep6
+size_chunks: [6, 1]
+
+fill:
+  VIS: 0
+
+rects:
+  - {layer: COL, x: 0,   y: 0,  w: 240, h: 1,  tile: 1}
+  - {layer: VIS, x: 0,   y: 0,  w: 240, h: 1,  tile: 17}
+  - {layer: COL, x: 0,   y: 1,  w: 1,   h: 22, tile: 1}
+  - {layer: VIS, x: 0,   y: 1,  w: 1,   h: 22, tile: 17}
+  - {layer: COL, x: 239, y: 1,  w: 1,   h: 22, tile: 1}
+  - {layer: VIS, x: 239, y: 1,  w: 1,   h: 22, tile: 17}
+  - {layer: COL, x: 1,   y: 20, w: 238, h: 3,  tile: 1}
+  - {layer: VIS, x: 1,   y: 20, w: 238, h: 3,  tile: 17}
+
+  # Chunk 1 (1,0): Biblioteca espectral (foso + reveal_block)
+  - {layer: COL,  x: 48, y: 20, w: 18, h: 1, tile: 0}
+  - {layer: VIS,  x: 48, y: 20, w: 18, h: 1, tile: 0}
+  - {layer: META, x: 48, y: 20, w: 18, h: 2, tile: 4}
+  - {layer: VIS,  x: 48, y: 21, w: 18, h: 1, tile: 11}
+
+  # Chunk 2 (2,0): Sala de la Profecía (switch oculto en repisa -> door)
+  - {layer: COL, x: 96,  y: 13, w: 6, h: 1,  tile: 3}
+  - {layer: VIS, x: 96,  y: 13, w: 6, h: 1,  tile: 5}
+  - {layer: COL, x: 115, y: 1,  w: 1, h: 16, tile: 1}
+  - {layer: VIS, x: 115, y: 1,  w: 1, h: 16, tile: 17}
+
+  # Chunk 3 (3,0): Claustro de Vitrales (crystal + egg_ep6 en altura)
+  - {layer: COL, x: 138, y: 12, w: 6, h: 1, tile: 3}
+  - {layer: VIS, x: 138, y: 12, w: 6, h: 1, tile: 5}
+
+  # Chunk 4 (4,0): Corredor del Inquisidor (timed_switch -> door)
+  - {layer: COL, x: 192, y: 1, w: 1, h: 16, tile: 1}
+  - {layer: VIS, x: 192, y: 1, w: 1, h: 16, tile: 17}
+
+  # Chunk 5 (5,0): Sala del Inquisidor de Sombra (boss_sentinel -> goal)
+  - {layer: COL,  x: 232, y: 1,  w: 1, h: 16, tile: 1}
+  - {layer: VIS,  x: 232, y: 1,  w: 1, h: 16, tile: 17}
+  - {layer: META, x: 235, y: 18, w: 3, h: 2,  tile: 3}
+
+entities:
+  - {name: spawn,           type: player_spawn,        x: 32,   y: 152}
+  - {name: lore_ep6_1,      type: lore,                x: 72,   y: 152}
+  - {name: rel_dj_ep6,      type: ability_double_jump, x: 112,  y: 152}
+  - {name: rel_dash_ep6,    type: ability_dash,        x: 144,  y: 152}
+  - {name: rel_rev_ep6,     type: ability_reveal,      x: 176,  y: 152}
+  - {name: ck_ep6_1,        type: checkpoint,          x: 344,  y: 152}
+  - {name: rb_ep6_a,        type: reveal_block,        x: 416,  y: 144}
+  - {name: rb_ep6_b,        type: reveal_block,        x: 472,  y: 128}
+  - {name: ck_ep6_2,        type: checkpoint,          x: 664,  y: 152}
+  - {name: lore_ep6_2,      type: lore,                x: 712,  y: 152}
+  - {name: sw_ep6_claustro, type: switch,              x: 792,  y: 96}
+  - {name: door_ep6_cl,     type: door,                x: 920,  y: 136}
+  - {name: ck_ep6_3,        type: checkpoint,          x: 984,  y: 152}
+  - {name: crystal_ep6,     type: crystal,             x: 1056, y: 144}
+  - {name: egg_ep6,         type: collectible,         x: 1128, y: 88}
+  - {name: crust_ep6,       type: crustacean,          x: 1200, y: 160}
+  - {name: sw_ep6_timed,    type: timed_switch,        x: 1448, y: 152}
+  - {name: door_ep6_timed,  type: door,                x: 1536, y: 136}
+  - {name: ck_ep6_boss,     type: checkpoint,          x: 1632, y: 152}
+  - {name: boss_inquisidor, type: boss_sentinel,       x: 1752, y: 160}
+  - {name: door_ep6_exit,   type: door,                x: 1856, y: 136}
+  - {name: goal,            type: goal,                x: 1888, y: 152}
+
+links:
+  - {from: sw_ep6_claustro, to: door_ep6_cl}
+  - {from: sw_ep6_timed,    to: door_ep6_timed}
+  - {from: boss_inquisidor, to: door_ep6_exit}
+
+backdrops:
+  - {cx: 0, cy: 0, theme: cripta,    seed: 611}
+  - {cx: 1, cy: 0, theme: santuario, seed: 612}
+  - {cx: 2, cy: 0, theme: tower,     seed: 613}
+  - {cx: 3, cy: 0, theme: cripta,    seed: 614}
+  - {cx: 4, cy: 0, theme: santuario, seed: 615}
+  - {cx: 5, cy: 0, theme: arena,     seed: 616}
+
+dialogs:
+  - {entity: lore_ep6_1, trigger: interact, speaker: "CLAUSTRO DE LA VIGIA",  text: "TU AURA SOLAR YA BRILLA:/ERES EL HEROE ASCENDIDO.|USA EL FAROL EN LAS SOMBRAS."}
+  - {entity: lore_ep6_2, trigger: interact, speaker: "PROFECIA DE CENIZA",    text: "LA ORDEN ENCERRO AL WYRM/POR MIEDO AL FUEGO ETERNO.|NO ERA MALDAD: ERA TEMOR."}
+  - {entity: egg_ep6,    trigger: pickup,   speaker: "CRIA DEL CLAUSTRO",     text: "RESCATADA DE LOS VITRALES,/SOLO RESTA SUBIR LA AGUJA!"}

@@ -63,6 +63,14 @@ jobs:
           ./build/ewmap_smoke assets/maps/bin/ep2.ewmap --name ep2 --chunks 6 --ents 23 --links 2 --movers 1 --backdrops 6 --dialogs 3 --has player_spawn --has lore --has ability_double_jump --has ability_dash --has checkpoint --has mover --has bat --has crystal --has break_wall --has crustacean --has collectible --has timed_switch --has imp --has door --has boss_pepe --has goal
           ./build/ewmapc --crc assets/maps/src/ep3.yaml -o assets/maps/bin/ep3.ewmap
           ./build/ewmap_smoke assets/maps/bin/ep3.ewmap --name ep3 --chunks 6 --ents 22 --links 3 --water 1 --backdrops 6 --dialogs 3 --has player_spawn --has npc --has ability_double_jump --has ability_dash --has checkpoint --has flood_switch --has gravity_flip --has collectible --has crystal --has timed_switch --has door --has lore --has crustacean --has switch --has boss_sentinel --has goal
+          ./build/ewmapc --crc assets/maps/src/ep4.yaml -o assets/maps/bin/ep4.ewmap
+          ./build/ewmap_smoke assets/maps/bin/ep4.ewmap --name ep4 --chunks 6 --ents 23 --links 2 --backdrops 6 --dialogs 2 --has player_spawn --has lore --has ability_double_jump --has ability_dash --has ability_reveal --has checkpoint --has imp --has crustacean --has break_wall --has reveal_block --has bat --has switch --has door --has crystal --has collectible --has boss --has goal
+          ./build/ewmapc --crc assets/maps/src/ep5.yaml -o assets/maps/bin/ep5.ewmap
+          ./build/ewmap_smoke assets/maps/bin/ep5.ewmap --name ep5 --chunks 6 --ents 20 --links 3 --ropes 2 --backdrops 6 --dialogs 3 --has player_spawn --has npc --has ability_double_jump --has ability_dash --has ability_wall_climb --has checkpoint --has timed_switch --has door --has bat --has collectible --has lore --has boss_dragon --has goal
+          ./build/ewmapc --crc assets/maps/src/ep6.yaml -o assets/maps/bin/ep6.ewmap
+          ./build/ewmap_smoke assets/maps/bin/ep6.ewmap --name ep6 --chunks 6 --ents 22 --links 3 --backdrops 6 --dialogs 3 --has player_spawn --has lore --has ability_double_jump --has ability_dash --has ability_reveal --has checkpoint --has reveal_block --has switch --has door --has crystal --has collectible --has crustacean --has timed_switch --has boss_sentinel --has goal
+          ./build/ewmapc --crc assets/maps/src/ep7.yaml -o assets/maps/bin/ep7.ewmap
+          ./build/ewmap_smoke assets/maps/bin/ep7.ewmap --name ep7 --chunks 8 --ents 19 --links 2 --backdrops 8 --dialogs 2 --has player_spawn --has lore --has ability_double_jump --has ability_dash --has ability_wall_climb --has ability_reveal --has imp --has checkpoint --has reveal_block --has crystal --has bat --has collectible --has boss --has boss_sentinel --has door --has goal
 
   sanitizers:
     runs-on: ubuntu-latest

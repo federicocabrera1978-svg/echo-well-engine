@@ -1,0 +1,83 @@
+# ep4.yaml — Acto II, Episodio 4: La Forja Apagada (6×1 chunks, 1920×184 px).
+# Acción / arena de constructos, bloques espectrales y Maestro Forjador (hero_presence = 2).
+name: ep4
+size_chunks: [6, 1]
+
+fill:
+  VIS: 0
+
+rects:
+  - {layer: COL, x: 0,   y: 0,  w: 240, h: 1,  tile: 1}
+  - {layer: VIS, x: 0,   y: 0,  w: 240, h: 1,  tile: 17}
+  - {layer: COL, x: 0,   y: 1,  w: 1,   h: 22, tile: 1}
+  - {layer: VIS, x: 0,   y: 1,  w: 1,   h: 22, tile: 17}
+  - {layer: COL, x: 239, y: 1,  w: 1,   h: 22, tile: 1}
+  - {layer: VIS, x: 239, y: 1,  w: 1,   h: 22, tile: 17}
+  - {layer: COL, x: 1,   y: 20, w: 238, h: 3,  tile: 1}
+  - {layer: VIS, x: 1,   y: 20, w: 238, h: 3,  tile: 17}
+
+  # Chunk 1 (1,0): Arena de constructos + muro agrietado
+  - {layer: COL, x: 74, y: 1, w: 1, h: 16, tile: 1}
+  - {layer: VIS, x: 74, y: 1, w: 1, h: 16, tile: 17}
+
+  # Chunk 2 (2,0): Foso de ceniza + paso espectral (reveal_block)
+  - {layer: COL,  x: 88, y: 20, w: 18, h: 1, tile: 0}
+  - {layer: VIS,  x: 88, y: 20, w: 18, h: 1, tile: 0}
+  - {layer: META, x: 88, y: 20, w: 18, h: 2, tile: 4}
+  - {layer: VIS,  x: 88, y: 21, w: 18, h: 1, tile: 11}
+
+  # Chunk 3 (3,0): Hornos apagados (doble switch -> doble puerta)
+  - {layer: COL, x: 132, y: 14, w: 6, h: 1, tile: 3}
+  - {layer: VIS, x: 132, y: 14, w: 6, h: 1, tile: 5}
+  - {layer: COL, x: 152, y: 1,  w: 1, h: 16, tile: 1}
+  - {layer: VIS, x: 152, y: 1,  w: 1, h: 16, tile: 17}
+
+  # Chunk 4 (4,0): Jaula de la cría + cristal
+  - {layer: COL, x: 174, y: 13, w: 6, h: 1, tile: 3}
+  - {layer: VIS, x: 174, y: 13, w: 6, h: 1, tile: 5}
+
+  # Chunk 5 (5,0): Yunque del Maestro Forjador -> goal
+  - {layer: COL,  x: 232, y: 1,  w: 1, h: 16, tile: 1}
+  - {layer: VIS,  x: 232, y: 1,  w: 1, h: 16, tile: 17}
+  - {layer: META, x: 235, y: 18, w: 3, h: 2,  tile: 3}
+
+entities:
+  - {name: spawn,           type: player_spawn,        x: 32,   y: 152}
+  - {name: lore_ep4_1,      type: lore,                x: 72,   y: 152}
+  - {name: rel_dj_ep4,      type: ability_double_jump, x: 112,  y: 152}
+  - {name: rel_dash_ep4,    type: ability_dash,        x: 144,  y: 152}
+  - {name: rel_rev_ep4,     type: ability_reveal,      x: 176,  y: 152}
+  - {name: ck_ep4_1,        type: checkpoint,          x: 344,  y: 152}
+  - {name: imp_ep4_1,       type: imp,                 x: 440,  y: 160}
+  - {name: crust_ep4_1,     type: crustacean,          x: 520,  y: 160}
+  - {name: brk_ep4,         type: break_wall,          x: 592,  y: 136}
+  - {name: ck_ep4_2,        type: checkpoint,          x: 664,  y: 152}
+  - {name: rb_ep4_a,        type: reveal_block,        x: 736,  y: 144}
+  - {name: rb_ep4_b,        type: reveal_block,        x: 792,  y: 128}
+  - {name: bat_ep4_1,       type: bat,                 x: 784,  y: 96}
+  - {name: sw_ep4_forja,    type: switch,              x: 1080, y: 104}
+  - {name: door_ep4_forja,  type: door,                x: 1216, y: 136}
+  - {name: ck_ep4_3,        type: checkpoint,          x: 1312, y: 152}
+  - {name: crystal_ep4,     type: crystal,             x: 1376, y: 144}
+  - {name: egg_ep4,         type: collectible,         x: 1416, y: 96}
+  - {name: imp_ep4_2,       type: imp,                 x: 1496, y: 160}
+  - {name: ck_ep4_boss,     type: checkpoint,          x: 1632, y: 152}
+  - {name: boss_forjador,   type: boss,                x: 1752, y: 160}
+  - {name: door_ep4_exit,   type: door,                x: 1856, y: 136}
+  - {name: goal,            type: goal,                x: 1888, y: 152}
+
+links:
+  - {from: sw_ep4_forja,  to: door_ep4_forja}
+  - {from: boss_forjador, to: door_ep4_exit}
+
+backdrops:
+  - {cx: 0, cy: 0, theme: engranajes, seed: 411}
+  - {cx: 1, cy: 0, theme: grieta,     seed: 412}
+  - {cx: 2, cy: 0, theme: abismo,     seed: 413}
+  - {cx: 3, cy: 0, theme: guarida,    seed: 414}
+  - {cx: 4, cy: 0, theme: santuario,  seed: 415}
+  - {cx: 5, cy: 0, theme: arena,      seed: 416}
+
+dialogs:
+  - {entity: lore_ep4_1, trigger: interact, speaker: "FORJA DE LA VIGIA",  text: "AQUI FORJO LA ORDEN SUS TRES/COLOSOS DE PIEDRA Y HIERRO.|ABRETE PASO ENTRE SUS RESTOS."}
+  - {entity: egg_ep4,    trigger: pickup,   speaker: "CRIA DE LA FORJA",   text: "LIBERAS A LA PRIMERA CRIA/DE SU JAULA DE HIERRO FRIO.|SU FUEGO SE UNE A TU LLAMA!"}
