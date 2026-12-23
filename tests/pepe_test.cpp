@@ -55,21 +55,33 @@ int main(int argc, char** argv) {
   // Como sub-boss opcional, Pepe no bloquea bosses_defeated() de la meta principal.
   CHECK(sim.bosses_defeated());
 
-  // Al inicio Pepe rueda siguiendo la pendiente del plano inclinado, salta y genera onda de choque al caer.
+  // Al inicio Pepe se arrastra con pulso de babosa siguiendo la pendiente, salta y genera onda de choque al caer.
   const float x0 = sim.boss(0).x;
   const float y0 = sim.boss(0).y;
   const float ang0 = sim.boss(0).angle;
   bool saw_slope_y_change = false;
   bool saw_jump = false;
   bool saw_shockwave = false;
+  float min_dx = 1e9f, max_dx = 0.f;
   for (int i = 0; i < 240; ++i) {
+    const float prev_x = sim.boss(0).x;
+    const int prev_phase = sim.boss(0).phase;
+    const int prev_dir = sim.boss(0).dir;
     sim.step({});
+    if (prev_phase == 0 && sim.boss(0).phase == 0 && sim.boss(0).dir == prev_dir) {
+      const float step_dx = std::fabs(sim.boss(0).x - prev_x);
+      if (step_dx > 0.01f) {
+        if (step_dx < min_dx) min_dx = step_dx;
+        if (step_dx > max_dx) max_dx = step_dx;
+      }
+    }
     if (std::fabs(sim.boss(0).y - y0) > 1.f && sim.boss(0).phase == 0) saw_slope_y_change = true;
     if (sim.boss(0).phase == 2) saw_jump = true;
     if (!sim.fireballs().empty()) saw_shockwave = true;
   }
   CHECK(std::fabs(sim.boss(0).x - x0) > 1.f);
   CHECK(std::fabs(sim.boss(0).angle - ang0) > 1.f);
+  CHECK(max_dx > min_dx * 1.8f);  // avance pulsante de babosa (contracción vs impulso)
   CHECK(saw_slope_y_change);
   CHECK(saw_jump);
   CHECK(saw_shockwave);
