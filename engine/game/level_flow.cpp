@@ -30,6 +30,10 @@ bool LevelFlow::write_save(SaveData d, const PauseMenu& menu) {
 }
 
 bool LevelFlow::init(const LevelFlowConfig& cfg, std::string& err) {
+  if (cfg.map_path.empty() || cfg.map_path.find("..") != std::string::npos) {
+    err = "ruta de mapa inválida";
+    return false;
+  }
   auto next_scene = std::make_unique<Scene>();
   if (!next_scene->load(cfg.map_path, err)) return false;
   auto next_sim = std::make_unique<Sim>(*next_scene);
@@ -74,7 +78,7 @@ void LevelFlow::init_save(bool nosave, bool demo, bool has_start, int max_frames
       highscore_path_ = ew::core::join(dir, kHighScoreFileName);
     }
   }
-  if (!highscore_path_.empty()) {
+  if (!highscore_path_.empty() && highscore_path_.find("..") == std::string::npos) {
     HighScoreEntry hs;
     if (read_highscore_file(highscore_path_, hs) == HighScoreError::None && hs.valid()) best_score_ = hs;
   }

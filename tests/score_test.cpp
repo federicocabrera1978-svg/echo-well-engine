@@ -111,6 +111,9 @@ int main(int argc, char** argv) {
     CHECK(decode_highscore(raw.data(), 8, dec) == HighScoreError::TooSmall);
     std::vector<uint8_t> huge(kHighScoreMaxBytes + 4, 0);
     CHECK(decode_highscore(huge.data(), huge.size(), dec) == HighScoreError::TooBig);
+    CHECK(write_highscore_file("../highscore.ewhs", orig) == HighScoreError::BadField);
+    CHECK(read_highscore_file("../highscore.ewhs", dec) == HighScoreError::BadField);
+    CHECK(write_highscore_file("otro.txt", orig) == HighScoreError::BadField);
   }
 
   // 4) Ingreso de nombre en EndScreen (teclado + gamepad + Esc) y visibilidad en texto/HUD.

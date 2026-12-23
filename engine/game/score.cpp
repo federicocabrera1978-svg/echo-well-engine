@@ -34,6 +34,12 @@ bool valid_name_char(unsigned char c) {
   return (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == ' ' || c == '-';
 }
 
+bool safe_highscore_path(const std::string& path) {
+  if (path.empty() || path.find("..") != std::string::npos) return false;
+  const std::filesystem::path p(path);
+  return p.filename() == kHighScoreFileName;
+}
+
 }  // namespace
 
 const char* highscore_error_str(HighScoreError e) {
@@ -163,7 +169,7 @@ HighScoreError decode_highscore(const uint8_t* data, std::size_t size, HighScore
 }
 
 HighScoreError write_highscore_file(const std::string& path, const HighScoreEntry& e) {
-  if (path.empty()) return HighScoreError::Io;
+  if (!safe_highscore_path(path)) return HighScoreError::BadField;
   const auto bytes = encode_highscore(e);
   std::error_code ec;
   const std::filesystem::path p(path);
@@ -196,19 +202,14 @@ HighScoreError write_highscore_file(const std::string& path, const HighScoreEntr
 }
 
 HighScoreError read_highscore_file(const std::string& path, HighScoreEntry& out) {
-  if (path.empty()) return HighScoreError::Io;
-  std::error_code ec;
-  const auto sz = std::filesystem::file_size(path, ec);
-  if (ec) return HighScoreError::Io;
-  if (sz > kHighScoreMaxBytes) return HighScoreError::TooBig;
+  if (!safe_highscore_path(path)) return HighScoreError::BadField;
   std::ifstream f(path, std::ios::binary);
   if (!f) return HighScoreError::Io;
-  std::vector<uint8_t> buf(static_cast<std::size_t>(sz), uint8_t{0});
-  if (sz > 0) {
-    f.read(reinterpret_cast<char*>(buf.data()), std::streamsize(sz));
-    if (!f) return HighScoreError::Io;
-  }
-  return decode_highscore(buf.data(), buf.size(), out);
+  std::vector<uint8_t> buf(kHighScoreMaxBytes + 1, uint8_t{0});
+  f.read(reinterpret_cast<char*>(buf.data()), std::streamsize(buf.size()));
+  const std::size_t n = std::size_t(f.gcount());
+  if (n > kHighScoreMaxBytes) return HighScoreError::TooBig;
+  return decode_highscore(buf.data(), n, out);
 }
 
 }  // namespace ew::game
