@@ -55,21 +55,24 @@ int main(int argc, char** argv) {
   // Como sub-boss opcional, Pepe no bloquea bosses_defeated() de la meta principal.
   CHECK(sim.bosses_defeated());
 
-  // Al inicio Pepe rueda siguiendo la pendiente del plano inclinado y acumula ángulo de giro.
+  // Al inicio Pepe rueda siguiendo la pendiente del plano inclinado, salta y genera onda de choque al caer.
   const float x0 = sim.boss(0).x;
   const float y0 = sim.boss(0).y;
   const float ang0 = sim.boss(0).angle;
   bool saw_slope_y_change = false;
   bool saw_jump = false;
-  for (int i = 0; i < 180; ++i) {
+  bool saw_shockwave = false;
+  for (int i = 0; i < 240; ++i) {
     sim.step({});
     if (std::fabs(sim.boss(0).y - y0) > 1.f && sim.boss(0).phase == 0) saw_slope_y_change = true;
     if (sim.boss(0).phase == 2) saw_jump = true;
+    if (!sim.fireballs().empty()) saw_shockwave = true;
   }
   CHECK(std::fabs(sim.boss(0).x - x0) > 1.f);
   CHECK(std::fabs(sim.boss(0).angle - ang0) > 1.f);
   CHECK(saw_slope_y_change);
   CHECK(saw_jump);
+  CHECK(saw_shockwave);
 
   // FrameData empaqueta kind=4 y giro de Pepe en boss_state.
   FrameData fv;
@@ -78,15 +81,18 @@ int main(int argc, char** argv) {
   CHECK(std::fabs(fv.boss_state[0] - 4.f) < 1e-4f);
   CHECK(std::fabs(fv.boss_state[1]) >= 1.f);
 
-  // Derrotar a Pepe con 3 pisotones desde arriba.
+  // Derrotar a Pepe con kPepeHits (6) pisotones desde arriba (incluye fase 2 furia a mitad de vida).
+  CHECK(Sim::kPepeHits == 6);
   for (int hit = 0; hit < Sim::kPepeHits; ++hit) {
-    place(sim, 32.f, 168.f);  // espera en zona segura hasta que termine invulnerabilidad
-    for (int w = 0; w < 240 && (sim.boss(0).hurt > 0.f || sim.boss(0).phase != 0); ++w) sim.step({});
+    for (int w = 0; w < 300 && (sim.boss(0).hurt > 0.f || sim.boss(0).phase != 0); ++w) {
+      place(sim, 296.f, 24.f);
+      sim.step({});
+    }
     CHECK(sim.boss(0).hurt <= 0.f);
     const auto& b = sim.boss(0);
     const float top = b.y - b.height();
-    place(sim, b.x + float(b.dir) * 4.f, top - Sim::kPlayerRadius - 2.f, 2.f);
-    for (int f = 0; f < 10 && sim.boss(0).hits == hit; ++f) sim.step({});
+    place(sim, b.x, top - Sim::kPlayerRadius + 1.f, 2.f);
+    for (int f = 0; f < 5 && sim.boss(0).hits == hit; ++f) sim.step({});
     CHECK(sim.boss(0).hits == hit + 1);
   }
   CHECK(sim.boss(0).defeated);
