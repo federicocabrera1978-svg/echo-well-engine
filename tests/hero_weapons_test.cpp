@@ -1,0 +1,106 @@
+// Test sin GL: valida armas únicas de los 3 héroes (Sr. del Farol = Espada, La Zarigüeya = Arco,
+// El Castor = Hacha pesada de 2 de daño) contra el sub-boss Pepe y render en FrameData.
+#include "game/frame_view.hpp"
+#include "game/hero.hpp"
+#include "game/scene.hpp"
+#include "game/sim.hpp"
+
+#include <cstdio>
+#include <string>
+
+#define CHECK(c)                                                                \
+  do {                                                                          \
+    if (!(c)) {                                                                 \
+      std::fprintf(stderr, "FAIL %s:%d: %s\n", __FILE__, __LINE__, #c);         \
+      return 1;                                                                 \
+    }                                                                           \
+  } while (0)
+
+using namespace ew;
+using game::FrameData;
+using game::HeroKind;
+using game::Scene;
+using game::Sim;
+using game::WeaponKind;
+
+static void place(Sim& s, float x, float y) {
+  auto& p = s.world().points()[s.player_index()];
+  p.pos = {x, y};
+  p.prev = {x, y};
+  p.force = {};
+  p.grounded = false;
+  s.scene().follow(x, y);
+}
+
+int main(int argc, char** argv) {
+  if (argc < 2) {
+    std::fprintf(stderr, "uso: hero_weapons_test <pepe.ewmap>\n");
+    return 2;
+  }
+  const char* path = argv[1];
+
+  CHECK(game::hero_weapon(HeroKind::Lantern) == WeaponKind::Sword);
+  CHECK(game::hero_weapon(HeroKind::Opossum) == WeaponKind::Bow);
+  CHECK(game::hero_weapon(HeroKind::Beaver) == WeaponKind::Axe);
+
+  // 1) Sr. del Farol — Espada (melee rápido, 1 de daño).
+  {
+    Scene scene;
+    std::string err;
+    CHECK(scene.load(path, err));
+    Sim sim(scene);
+    sim.set_hero(HeroKind::Lantern);
+    const auto& b = sim.boss(0);
+    place(sim, b.x - 18.f, b.y - 8.f);
+    sim.step({.move_x = 1.f});  // mirar a la derecha
+    place(sim, b.x - 18.f, b.y - 8.f);
+    sim.step({.attack = true});
+    CHECK(sim.attack_timer() > 0.f);
+    CHECK(sim.boss(0).hits == 1);
+
+    FrameData fv;
+    game::build_world_frame(fv, scene, sim, 0.f, false, false);
+    CHECK(fv.marker_count >= 2);
+  }
+
+  // 2) El Castor — Hacha Pesada (melee pesado, 2 de daño al boss).
+  {
+    Scene scene;
+    std::string err;
+    CHECK(scene.load(path, err));
+    Sim sim(scene);
+    sim.set_hero(HeroKind::Beaver);
+    const auto& b = sim.boss(0);
+    place(sim, b.x - 20.f, b.y - 8.f);
+    sim.step({.move_x = 1.f});
+    place(sim, b.x - 20.f, b.y - 8.f);
+    sim.step({.attack = true});
+    CHECK(sim.attack_timer() > 0.f);
+    CHECK(sim.boss(0).hits == 2);
+  }
+
+  // 3) La Zarigüeya — Arco y Flecha (ataque a distancia, 1 de daño).
+  {
+    Scene scene;
+    std::string err;
+    CHECK(scene.load(path, err));
+    Sim sim(scene);
+    sim.set_hero(HeroKind::Opossum);
+    const auto& b = sim.boss(0);
+    place(sim, b.x - 64.f, b.y - 10.f);
+    sim.step({.move_x = 1.f});
+    place(sim, b.x - 64.f, b.y - 10.f);
+    sim.step({.attack = true});
+    CHECK(!sim.arrows().empty());
+    bool hit = false;
+    for (int f = 0; f < 40 && !hit; ++f) {
+      place(sim, 296.f, 24.f);
+      sim.step({});
+      if (sim.boss(0).hits >= 1) hit = true;
+    }
+    CHECK(hit);
+  }
+
+  std::printf("hero_weapons OK (Espada=1, Hacha=2, Arco=ranged)\n");
+  return 0;
+}

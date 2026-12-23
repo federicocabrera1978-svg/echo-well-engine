@@ -266,6 +266,10 @@ int main(int argc, char** argv) {
     const bool dash_down = act_key || dash_key;
     in.dash = dash_down && !dash_was_down;
     dash_was_down = dash_down;
+    static bool atk_was_down = false;
+    const bool atk_down = key(GLFW_KEY_F) || key(GLFW_KEY_J);
+    in.attack = atk_down && !atk_was_down;
+    atk_was_down = atk_down;
     const bool grab_down = act(ew::game::kBindGrab);
     in.grab = grab_down && !grab_was_down;
     grab_was_down = grab_down;
@@ -440,6 +444,7 @@ int main(int argc, char** argv) {
       in.interact = in.interact || latched_in.interact;
       in.grab = in.grab || latched_in.grab;
       in.dash = in.dash || latched_in.dash;
+      in.attack = in.attack || latched_in.attack;
       in.restart = in.restart || latched_in.restart;
       in.restart_full = in.restart_full || latched_in.restart_full;
       latched_in = in;
@@ -465,7 +470,7 @@ int main(int argc, char** argv) {
         ew::game::BossVictoryDialog edlg;
         if (flow.sim().take_epilogue_dialog(edlg)) dialogue.open(edlg.speaker, edlg.text);
       }
-      in.jump = in.interact = in.grab = in.dash = in.restart = in.restart_full = false;
+      in.jump = in.interact = in.grab = in.dash = in.attack = in.restart = in.restart_full = false;
       latched_in = {};
       ++sim_steps;
     }

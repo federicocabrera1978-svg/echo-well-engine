@@ -8,12 +8,32 @@
 namespace ew::game {
 
 enum class HeroKind : uint8_t { Lantern = 0, Opossum = 1, Beaver = 2 };
+enum class WeaponKind : uint8_t { Sword = 0, Bow = 1, Axe = 2 };
 
 inline constexpr int kHeroCount = 3;
 
 // Normaliza un byte arbitrario a un héroe válido (Lantern por defecto).
 inline HeroKind sanitize_hero(uint8_t v) {
   return v < uint8_t(kHeroCount) ? HeroKind(v) : HeroKind::Lantern;
+}
+
+// Arma única asignada a cada héroe.
+inline WeaponKind hero_weapon(HeroKind h) {
+  switch (sanitize_hero(uint8_t(h))) {
+    case HeroKind::Lantern: return WeaponKind::Sword;
+    case HeroKind::Opossum: return WeaponKind::Bow;
+    case HeroKind::Beaver:  return WeaponKind::Axe;
+  }
+  return WeaponKind::Sword;
+}
+
+inline const char* hero_weapon_label(HeroKind h) {
+  switch (hero_weapon(h)) {
+    case WeaponKind::Sword: return "ESPADA";
+    case WeaponKind::Bow:   return "ARCO";
+    case WeaponKind::Axe:   return "HACHA";
+  }
+  return "ESPADA";
 }
 
 // Columna inicial en el atlas 16×8 de sprites para cada héroe (0, 4 u 8).
