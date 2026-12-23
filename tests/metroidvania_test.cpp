@@ -73,7 +73,7 @@ int main(int argc, char** argv) {
   // 1) Tabla de campaña y resolución de mapas.
   CHECK(next_campaign_map("slice") == "level2");
   CHECK(next_campaign_map("level2") == "level3");
-  CHECK(next_campaign_map("level3").empty());
+  CHECK(next_campaign_map("level3") == "ep1");
   CHECK(level_title("slice") == "NIVEL 1: EL POZO");
   CHECK(level_title("level2") == "NIVEL 2: LAS CATACUMBAS");
   CHECK(level_title("level3") == "NIVEL 3: LA GUARIDA DEL WYRM");
@@ -202,12 +202,14 @@ int main(int argc, char** argv) {
     st.deaths = 0;
     st.abilities = sim3.abilities();
     st.has_next = !next_campaign_map(s3.map().string_at(1)).empty();
+    st.next_label = next_level_label(s3.map().string_at(1), next_campaign_map(s3.map().string_at(1)));
     st.elapsed_sec = sim3.elapsed_sec();
-    st.campaign_done = !st.has_next;
+    st.campaign_done = is_act_finale(s3.map().string_at(1));
     es.open(st);
     const auto txt = end_screen_text(es);
     CHECK(txt[0] == kEndTitleVictory);
     CHECK(txt[5].find("RANGO: S") != std::string::npos);
+    CHECK(txt[6] == "> INICIAR ACTO II");
   }
 
   std::puts("metroidvania_test ok");

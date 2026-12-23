@@ -243,10 +243,10 @@ int main(int argc, char** argv) {
               sim.collected(), sim.collectible_total(), sim.deaths());
   CHECK(sim.finished() && sim.collected() == 2 && sim.deaths() == 0);
 
-  // --- 4) Progresión de campaña slice -> level2 -> level3 y guardado v3 ---
+  // --- 4) Progresión de campaña slice -> level2 -> level3 -> ep1 y guardado v3 ---
   CHECK(game::next_campaign_map("slice") == "level2");
   CHECK(game::next_campaign_map("level2") == "level3");
-  CHECK(game::next_campaign_map("level3").empty());
+  CHECK(game::next_campaign_map("level3") == "ep1");
   CHECK(game::level_title("level3") == "NIVEL 3: LA GUARIDA DEL WYRM");
   if (argc >= 3) {
     CHECK(!game::resolve_map_file("level3", argv[2], "").empty());

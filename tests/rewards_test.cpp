@@ -344,6 +344,10 @@ int main(int argc, char** argv) {
     CHECK(txt[4].size() <= std::size_t(game::kTxtCols));
     CHECK(txt[4].find("DASH II") != std::string::npos);
     CHECK(txt[4].find("+2HP") != std::string::npos);
+    if (!flow.resolve_next_map().empty()) {
+      CHECK(es.stats().has_next);
+      CHECK(txt[6] == "> INICIAR ACTO II");
+    }
     FrameData fv_end;
     (void)game::populate_hud_and_overlays(fv_end, flow.scene(), flow.sim(), m, es, dlg, ht, "0.1.0");
     CHECK(fv_end.end_true == 1);
