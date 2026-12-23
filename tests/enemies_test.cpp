@@ -54,13 +54,13 @@ int main(int argc, char** argv) {
   CHECK(bat_ent && bat_ent->type == "bat");
   CHECK(crust_ent && crust_ent->type == "crustacean");
 
-  // --- 1) Inicialización en Sim ---
+  // --- 1) Inicialización en Sim (monstruos duplicados + HP múltiple) ---
   {
     Sim sim(scene);
-    CHECK(sim.bat_count() == 1);
-    CHECK(sim.crustacean_count() == 1);
-    CHECK(!sim.bat(0).defeated);
-    CHECK(!sim.crustacean(0).defeated);
+    CHECK(sim.bat_count() == 2);
+    CHECK(sim.crustacean_count() == 2);
+    CHECK(!sim.bat(0).defeated && sim.bat(0).hp == Sim::kBatMaxHp);
+    CHECK(!sim.crustacean(0).defeated && sim.crustacean(0).hp == Sim::kCrustaceanMaxHp);
     CHECK(sim.bat(0).home_x == bat_ent->x && sim.bat(0).home_y == bat_ent->y);
     CHECK(sim.crustacean(0).home_x == crust_ent->x && sim.crustacean(0).home_y == crust_ent->y);
   }
@@ -91,10 +91,13 @@ int main(int argc, char** argv) {
     { Input rst; rst.restart = true; sim.step(rst); }
     CHECK(!sim.bat(0).defeated);
 
-    // Pisotón desde arriba: agota saltos aéreos, cae encima del bat -> derrotado, rebota y recarga habilidades.
+    // Pisotón desde arriba: el bat tiene 2 HP, requiere 2 pisotones (el primero lo hiere, el segundo lo derrota).
     place(sim, sim.bat(0).x, sim.bat(0).y - 12.f, 6.f);
-    // Consumir salto aéreo
     sim.step({});
+    for (int i = 0; i < 15 && sim.bat(0).hp == Sim::kBatMaxHp; ++i) sim.step({});
+    CHECK(!sim.bat(0).defeated && sim.bat(0).hp == Sim::kBatMaxHp - 1);
+    for (int i = 0; i < 20 && sim.bat(0).hurt > 0.f; ++i) { place(sim, 32.f, 32.f); sim.step({}); }
+    place(sim, sim.bat(0).x, sim.bat(0).y - 12.f, 6.f);
     for (int i = 0; i < 15 && !sim.bat(0).defeated; ++i) sim.step({});
     CHECK(sim.bat(0).defeated);
     CHECK((sim.take_sfx() & ew::audio::kSfxHit) != 0u);
@@ -135,7 +138,11 @@ int main(int argc, char** argv) {
     CHECK(!sim.crustacean(0).defeated);
     CHECK(sim.player().velocity().y < 0.f);
 
-    // Pisotón de gran caída (desde la plataforma superior a y=64): velocidad vertical alta
+    // Pisotón de gran caída (desde la plataforma superior): el crustáceo tiene 3 HP (requiere 2 golpes fuertes).
+    place(sim, sim.crustacean(0).x, sim.crustacean(0).y - 40.f, 2.5f);
+    for (int i = 0; i < 20 && sim.crustacean(0).hp == Sim::kCrustaceanMaxHp; ++i) sim.step({});
+    CHECK(!sim.crustacean(0).defeated && sim.crustacean(0).hp == 1);
+    for (int i = 0; i < 20 && sim.crustacean(0).hurt > 0.f; ++i) { place(sim, 32.f, 32.f); sim.step({}); }
     place(sim, sim.crustacean(0).x, sim.crustacean(0).y - 40.f, 2.5f);
     for (int i = 0; i < 20 && !sim.crustacean(0).defeated; ++i) sim.step({});
     CHECK(sim.crustacean(0).defeated);
@@ -143,44 +150,54 @@ int main(int argc, char** argv) {
 
     // R corto revive.
     { Input rst; rst.restart = true; sim.step(rst); }
-    CHECK(!sim.crustacean(0).defeated);
+    CHECK(!sim.crustacean(0).defeated && sim.crustacean(0).hp == Sim::kCrustaceanMaxHp);
 
-    // Dash directo contra el crustáceo rompe su caparazón y lo destruye.
-    place(sim, sim.crustacean(0).x - 16.f, sim.crustacean(0).y - 4.f);
+    // 2 Dashes directos contra el crustáceo rompen su caparazón (3 HP) y lo destruyen.
     Input d;
     d.move_x = 1.f;
     d.dash = true;
+    place(sim, sim.crustacean(0).x - 16.f, sim.crustacean(0).y - 4.f);
+    sim.step(d);
+    for (int i = 0; i < 8 && sim.crustacean(0).hp == Sim::kCrustaceanMaxHp; ++i) sim.step({});
+    CHECK(!sim.crustacean(0).defeated && sim.crustacean(0).hp == 1);
+    for (int i = 0; i < 25 && (sim.crustacean(0).hurt > 0.f || !sim.dash_ready()); ++i) { place(sim, 32.f, 32.f); sim.step({}); }
+    place(sim, sim.crustacean(0).x - 16.f, sim.crustacean(0).y - 4.f);
     sim.step(d);
     for (int i = 0; i < 8 && !sim.crustacean(0).defeated; ++i) sim.step({});
     CHECK(sim.crustacean(0).defeated);
     CHECK((sim.take_sfx() & ew::audio::kSfxBreak) != 0u);
   }
 
-  // --- 5) FrameData / Marcadores de render sin GL ---
+  // --- 5) FrameData / Sprites de render sin GL ---
   {
     Sim sim(scene);
     game::FrameData fv_alive;
     game::build_world_frame(fv_alive, scene, sim, 0.5f, false, false);
-    const int markers_alive = fv_alive.marker_count;
-    CHECK(markers_alive > 0);
+    const int sprites_alive = fv_alive.sprite_count;
+    CHECK(sprites_alive >= 4);
 
-    // Derrotar ambos y verificar que dejan de emitir marcadores
+    // Derrotar un bat y un crustacean y verificar que dejan de emitir sprites
     sim.grant_ability(game::kAbilityDash);
-    place(sim, sim.bat(0).x - 12.f, sim.bat(0).y);
     Input d;
     d.move_x = 1.f;
     d.dash = true;
+    place(sim, sim.bat(0).x - 12.f, sim.bat(0).y);
     sim.step(d);
     for (int i = 0; i < 6 && !sim.bat(0).defeated; ++i) sim.step({});
 
     place(sim, sim.crustacean(0).x - 12.f, sim.crustacean(0).y - 4.f);
     sim.step(d);
+    for (int i = 0; i < 6 && sim.crustacean(0).hp == Sim::kCrustaceanMaxHp; ++i) sim.step({});
+    for (int i = 0; i < 25 && (sim.crustacean(0).hurt > 0.f || !sim.dash_ready()); ++i) { place(sim, 32.f, 32.f); sim.step({}); }
+    place(sim, sim.crustacean(0).x - 12.f, sim.crustacean(0).y - 4.f);
+    sim.step(d);
     for (int i = 0; i < 6 && !sim.crustacean(0).defeated; ++i) sim.step({});
     CHECK(sim.bat(0).defeated && sim.crustacean(0).defeated);
 
+    for (int i = 0; i < 20; ++i) sim.step({});  // dejar extinguir estela de dash
     game::FrameData fv_dead;
     game::build_world_frame(fv_dead, scene, sim, 0.5f, false, false);
-    CHECK(fv_dead.marker_count < markers_alive);
+    CHECK(fv_dead.sprite_count < sprites_alive);
   }
 
   std::puts("enemies_test OK");

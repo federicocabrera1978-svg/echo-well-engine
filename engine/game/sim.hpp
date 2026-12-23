@@ -158,16 +158,20 @@ class Sim {
   static constexpr float kFireballRadius = 3.f;
   static constexpr float kFireballSpeed = 88.f;
   static constexpr float kFireballLife = 0.90f;
-  // Enemigo menor (type "imp"): patrulla terrestre, cae con pisotón o embestida (Dash).
+  // Enemigo menor (type "imp"): patrulla terrestre, cae tras 2 golpes (pisotón/arma) o 1 Dash/Hacha.
   static constexpr float kImpW = 10.f, kImpH = 10.f;
-  static constexpr float kImpRange = 32.f, kImpSpeed = 34.f;
-  // Enemigo volador (type "bat"): patrulla ondulante aérea, cae con pisotón o Dash.
+  static constexpr float kImpRange = 36.f, kImpSpeed = 44.f;
+  static constexpr int kImpMaxHp = 2;
+  // Enemigo volador (type "bat"): patrulla ondulante aérea, cae tras 2 golpes o 1 Dash/Hacha.
   static constexpr float kBatW = 10.f, kBatH = 8.f;
-  static constexpr float kBatRange = 40.f, kBatSpeed = 38.f;
-  // Enemigo acorazado (type "crustacean"): patrulla terrestre con caparazón resistente.
+  static constexpr float kBatRange = 44.f, kBatSpeed = 50.f;
+  static constexpr int kBatMaxHp = 2;
+  // Enemigo acorazado (type "crustacean"): caparazón resistente (3 HP, requiere 2 golpes fuertes).
   static constexpr float kCrustaceanW = 14.f, kCrustaceanH = 10.f;
-  static constexpr float kCrustaceanRange = 36.f, kCrustaceanSpeed = 24.f;
+  static constexpr float kCrustaceanRange = 40.f, kCrustaceanSpeed = 32.f;
+  static constexpr int kCrustaceanMaxHp = 3;
   static constexpr float kCrustaceanHeavyStompVy = 1.35f;
+  static constexpr float kEnemyHurtSec = 0.25f;
 
   // Plataforma sólida que recorre waypoints (sección MOVER / type "mover" o "elevator").
   // (x, y) es la esquina superior izquierda actual, en px; w/h en px (tiles × 8).
@@ -283,19 +287,32 @@ class Sim {
   struct Imp {
     float x = 0, y = 0, home_x = 0, home_y = 0;
     int dir = 1;
+    int init_dir = 1;
+    int hp = kImpMaxHp;
+    int max_hp = kImpMaxHp;
+    float hurt = 0.f;
     bool defeated = false;
     std::size_t ent = 0;
   };
   struct Bat {
     float x = 0, y = 0, home_x = 0, home_y = 0;
     int dir = 1;
+    int init_dir = 1;
     float t = 0.f;
+    float init_t = 0.f;
+    int hp = kBatMaxHp;
+    int max_hp = kBatMaxHp;
+    float hurt = 0.f;
     bool defeated = false;
     std::size_t ent = 0;
   };
   struct Crustacean {
     float x = 0, y = 0, home_x = 0, home_y = 0;
     int dir = 1;
+    int init_dir = 1;
+    int hp = kCrustaceanMaxHp;
+    int max_hp = kCrustaceanMaxHp;
+    float hurt = 0.f;
     bool defeated = false;
     std::size_t ent = 0;
   };

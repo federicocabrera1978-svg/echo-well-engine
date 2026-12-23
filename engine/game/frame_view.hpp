@@ -478,31 +478,29 @@ inline void build_world_frame(FrameData& v, Scene& scene, const Sim& sim, float 
                   12 + frame, 0, flip, false, 1.f, 1.f, 1.f, 0.28f);
     }
   }
-  for (int ii = 0; ii < sim.imp_count(); ++ii) {  // diablillos menores (caen con pisotón o Dash)
+  for (int ii = 0; ii < sim.imp_count(); ++ii) {  // Trasgo de Ceniza (fila 3, cols 12..15)
     const auto& im = sim.imp(ii);
     if (im.defeated) continue;
-    const float bob = std::sin(time_s * 8.f + float(ii)) * 0.6f;
-    push_marker(v, im.x, im.y - 5.f + bob, 4.5f, 1, 0.32f, 0.14f, 0.24f);
-    push_marker(v, im.x - 2.f, im.y - 9.5f + bob, 1.2f, 1, 0.55f, 0.28f, 0.32f);
-    push_marker(v, im.x + 2.f, im.y - 9.5f + bob, 1.2f, 1, 0.55f, 0.28f, 0.32f);
-    push_marker(v, im.x + float(im.dir) * 2.f, im.y - 5.5f + bob, 1.2f, 0, 1.0f, 0.42f, 0.15f);
+    const int frame = (int(time_s * 8.f) + ii) & 3;
+    const bool flash = (im.hurt > 0.f);
+    push_sprite(v, std::round(im.x), std::round(im.y - 7.f), 12 + frame, 3, im.dir < 0, false,
+                flash ? 1.6f : 1.f, flash ? 0.55f : 1.f, flash ? 0.55f : 1.f, flash ? 0.35f : 0.08f);
   }
-  for (int bi = 0; bi < sim.bat_count(); ++bi) {  // murciélagos / crías aladas de la torre
+  for (int bi = 0; bi < sim.bat_count(); ++bi) {  // Murciélago Espectral (fila 4, cols 12..15)
     const auto& b = sim.bat(bi);
     if (b.defeated) continue;
-    const float wing = std::sin(time_s * 16.f + float(bi) * 1.7f) * 3.2f;
-    push_marker(v, b.x, b.y, 3.8f, 1, 0.22f, 0.16f, 0.38f);
-    push_marker(v, b.x - 4.5f, b.y + wing, 2.2f, 0, 0.35f, 0.25f, 0.55f);
-    push_marker(v, b.x + 4.5f, b.y + wing, 2.2f, 0, 0.35f, 0.25f, 0.55f);
-    push_marker(v, b.x + float(b.dir) * 1.8f, b.y - 0.5f, 1.1f, 0, 0.95f, 0.20f, 0.25f);
+    const int frame = (int(time_s * 12.f) + bi) & 3;
+    const bool flash = (b.hurt > 0.f);
+    push_sprite(v, std::round(b.x), std::round(b.y), 12 + frame, 4, b.dir < 0, false,
+                flash ? 1.6f : 1.f, flash ? 0.55f : 1.f, flash ? 0.55f : 1.f, flash ? 0.35f : 0.10f);
   }
-  for (int ci = 0; ci < sim.crustacean_count(); ++ci) {  // centinelas acorazados del archivo
+  for (int ci = 0; ci < sim.crustacean_count(); ++ci) {  // Escarabajo Acorazado (fila 5, cols 12..15)
     const auto& cr = sim.crustacean(ci);
     if (cr.defeated) continue;
-    const float crawl = std::sin(time_s * 10.f + float(ci)) * 0.5f;
-    push_marker(v, cr.x, cr.y - 5.f, 5.5f, 1, 0.20f, 0.38f, 0.44f);
-    push_marker(v, cr.x, cr.y - 7.5f, 3.2f, 0, 0.35f, 0.65f, 0.72f);
-    push_marker(v, cr.x + float(cr.dir) * 4.5f, cr.y - 4.f + crawl, 1.2f, 0, 0.90f, 0.85f, 0.30f);
+    const int frame = (int(time_s * 7.f) + ci) & 3;
+    const bool flash = (cr.hurt > 0.f);
+    push_sprite(v, std::round(cr.x), std::round(cr.y - 7.f), 12 + frame, 5, cr.dir < 0, false,
+                flash ? 1.6f : 1.f, flash ? 0.55f : 1.f, flash ? 0.55f : 1.f, flash ? 0.35f : 0.08f);
   }
   push_hazards(v, scene);
   if (sim.finished())

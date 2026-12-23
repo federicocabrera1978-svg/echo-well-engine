@@ -141,17 +141,30 @@ void Sim::build() {
   crustaceans_.clear();
   elapsed_sec_ = 0.f;
   const auto& es = scene_.entities();
+  auto twin_x = [&](float x, float y, float offset) -> float {
+    const float rx = x + offset;
+    if (rx > 12.f && rx < float(scene_.width_px()) - 12.f && !scene_.solid_px(rx, y - 4.f)) return rx;
+    const float lx = x - offset;
+    if (lx > 12.f && lx < float(scene_.width_px()) - 12.f && !scene_.solid_px(lx, y - 4.f)) return lx;
+    return x;
+  };
   for (std::size_t i = 0; i < es.size(); ++i) {
     if (es[i].type == "imp") {
-      imps_.push_back({es[i].x, es[i].y, es[i].x, es[i].y, 1, false, i});
+      imps_.push_back({es[i].x, es[i].y, es[i].x, es[i].y, 1, 1, kImpMaxHp, kImpMaxHp, 0.f, false, i});
+      const float x2 = twin_x(es[i].x, es[i].y, 16.f);
+      imps_.push_back({x2, es[i].y, x2, es[i].y, -1, -1, kImpMaxHp, kImpMaxHp, 0.f, false, i});
       continue;
     }
     if (es[i].type == "bat") {
-      bats_.push_back({es[i].x, es[i].y, es[i].x, es[i].y, 1, 0.f, false, i});
+      bats_.push_back({es[i].x, es[i].y, es[i].x, es[i].y, 1, 1, 0.f, 0.f, kBatMaxHp, kBatMaxHp, 0.f, false, i});
+      const float x2 = twin_x(es[i].x, es[i].y, 18.f);
+      bats_.push_back({x2, es[i].y, x2, es[i].y, -1, -1, 1.5f, 1.5f, kBatMaxHp, kBatMaxHp, 0.f, false, i});
       continue;
     }
     if (es[i].type == "crustacean") {
-      crustaceans_.push_back({es[i].x, es[i].y, es[i].x, es[i].y, 1, false, i});
+      crustaceans_.push_back({es[i].x, es[i].y, es[i].x, es[i].y, 1, 1, kCrustaceanMaxHp, kCrustaceanMaxHp, 0.f, false, i});
+      const float x2 = twin_x(es[i].x, es[i].y, 20.f);
+      crustaceans_.push_back({x2, es[i].y, x2, es[i].y, -1, -1, kCrustaceanMaxHp, kCrustaceanMaxHp, 0.f, false, i});
       continue;
     }
     if (es[i].type != "boss" && es[i].type != "boss_dragon" && es[i].type != "boss_sentinel" &&
@@ -177,7 +190,9 @@ void Sim::reset_imps() {
   for (auto& im : imps_) {
     im.x = im.home_x;
     im.y = im.home_y;
-    im.dir = 1;
+    im.dir = im.init_dir;
+    im.hp = im.max_hp;
+    im.hurt = 0.f;
     im.defeated = false;
   }
 }
@@ -186,8 +201,10 @@ void Sim::reset_bats() {
   for (auto& b : bats_) {
     b.x = b.home_x;
     b.y = b.home_y;
-    b.dir = 1;
-    b.t = 0.f;
+    b.dir = b.init_dir;
+    b.t = b.init_t;
+    b.hp = b.max_hp;
+    b.hurt = 0.f;
     b.defeated = false;
   }
 }
@@ -196,7 +213,9 @@ void Sim::reset_crustaceans() {
   for (auto& cr : crustaceans_) {
     cr.x = cr.home_x;
     cr.y = cr.home_y;
-    cr.dir = 1;
+    cr.dir = cr.init_dir;
+    cr.hp = cr.max_hp;
+    cr.hurt = 0.f;
     cr.defeated = false;
   }
 }
@@ -1888,6 +1907,7 @@ void Sim::collide_bosses() {
 void Sim::advance_imps() {
   for (auto& im : imps_) {
     if (im.defeated) continue;
+    if (im.hurt > 0.f) im.hurt = std::max(0.f, im.hurt - kDt);
     im.x += float(im.dir) * kImpSpeed * kDt;
     if (im.x > im.home_x + kImpRange) { im.x = im.home_x + kImpRange; im.dir = -1; }
     if (im.x < im.home_x - kImpRange) { im.x = im.home_x - kImpRange; im.dir = 1; }
@@ -1907,10 +1927,15 @@ void Sim::collide_imps() {
     const float vy = pl.velocity().y;
     const bool from_above = d > 0 ? (vy > 0.f && pl.pos.y <= top + 4.f) : (vy < 0.f && pl.pos.y >= bot - 4.f);
     if (dash_ticks_ > 0 || from_above) {
-      im.defeated = true;
-      wind_.push_impulse(im.x, im.y, float(im.dir) * 2.0f, 22.f, 0.35f);
-      sfx_ |= 1024u;  // kSfxHit
-      trigger_impact(3, 2.2f, 8);
+      if (im.hurt <= 0.f) {
+        const int dmg = (dash_ticks_ > 0) ? 2 : 1;
+        im.hp = std::max(0, im.hp - dmg);
+        im.hurt = kEnemyHurtSec;
+        if (im.hp <= 0) im.defeated = true;
+        wind_.push_impulse(im.x, im.y, float(im.dir) * 2.0f, 22.f, 0.35f);
+        sfx_ |= 1024u;  // kSfxHit
+        trigger_impact(3, 2.2f, 8);
+      }
       if (has_ability(kAbilityDoubleJump)) air_jumps_ = 1;
       if (has_ability(kAbilityDash)) dash_charges_ = max_dash_charges();
       if (dash_ticks_ == 0 && from_above) {
@@ -1919,7 +1944,7 @@ void Sim::collide_imps() {
       }
       return;
     }
-    if (invuln_ > 0) continue;
+    if (invuln_ > 0 || im.hurt > 0.f) continue;
     take_hit(im.x, im.y - kImpH * 0.5f);
     return;
   }
@@ -1928,9 +1953,10 @@ void Sim::collide_imps() {
 void Sim::advance_bats() {
   for (auto& b : bats_) {
     if (b.defeated) continue;
+    if (b.hurt > 0.f) b.hurt = std::max(0.f, b.hurt - kDt);
     b.t += kDt;
     b.x += float(b.dir) * kBatSpeed * kDt;
-    b.y = b.home_y + std::sin(b.t * 5.0f) * 6.0f;
+    b.y = b.home_y + std::sin(b.t * 5.2f) * 6.5f;
     if (b.x > b.home_x + kBatRange) { b.x = b.home_x + kBatRange; b.dir = -1; }
     if (b.x < b.home_x - kBatRange) { b.x = b.home_x - kBatRange; b.dir = 1; }
   }
@@ -1950,10 +1976,15 @@ void Sim::collide_bats() {
     const float vy = pl.velocity().y;
     const bool from_above = d > 0 ? (vy > 0.f && pl.pos.y <= top + 2.f) : (vy < 0.f && pl.pos.y >= bot - 2.f);
     if (dash_ticks_ > 0 || from_above) {
-      b.defeated = true;
-      wind_.push_impulse(b.x, b.y, float(b.dir) * 2.0f, 22.f, 0.35f);
-      sfx_ |= 1024u;  // kSfxHit
-      trigger_impact(3, 2.2f, 8);
+      if (b.hurt <= 0.f) {
+        const int dmg = (dash_ticks_ > 0) ? 2 : 1;
+        b.hp = std::max(0, b.hp - dmg);
+        b.hurt = kEnemyHurtSec;
+        if (b.hp <= 0) b.defeated = true;
+        wind_.push_impulse(b.x, b.y, float(b.dir) * 2.0f, 22.f, 0.35f);
+        sfx_ |= 1024u;  // kSfxHit
+        trigger_impact(3, 2.2f, 8);
+      }
       if (has_ability(kAbilityDoubleJump)) air_jumps_ = 1;
       if (has_ability(kAbilityDash)) dash_charges_ = max_dash_charges();
       if (dash_ticks_ == 0 && from_above) {
@@ -1962,7 +1993,7 @@ void Sim::collide_bats() {
       }
       return;
     }
-    if (invuln_ > 0) continue;
+    if (invuln_ > 0 || b.hurt > 0.f) continue;
     take_hit(b.x, b.y);
     return;
   }
@@ -1971,6 +2002,7 @@ void Sim::collide_bats() {
 void Sim::advance_crustaceans() {
   for (auto& cr : crustaceans_) {
     if (cr.defeated) continue;
+    if (cr.hurt > 0.f) cr.hurt = std::max(0.f, cr.hurt - kDt);
     cr.x += float(cr.dir) * kCrustaceanSpeed * kDt;
     if (cr.x > cr.home_x + kCrustaceanRange) { cr.x = cr.home_x + kCrustaceanRange; cr.dir = -1; }
     if (cr.x < cr.home_x - kCrustaceanRange) { cr.x = cr.home_x - kCrustaceanRange; cr.dir = 1; }
@@ -1991,10 +2023,14 @@ void Sim::collide_crustaceans(float pre_vy) {
     const float vy = pl.velocity().y;
     const bool from_above = d > 0 ? (vy > 0.f && pl.pos.y <= top + 4.f) : (vy < 0.f && pl.pos.y >= bot - 4.f);
     if (dash_ticks_ > 0) {
-      cr.defeated = true;
-      wind_.push_impulse(cr.x, cr.y, float(cr.dir) * 2.2f, 24.f, 0.35f);
-      sfx_ |= 512u | 1024u;  // kSfxBreak | kSfxHit
-      trigger_impact(kHitstopEnemyFrames, kShakeBreakAmp, 9);
+      if (cr.hurt <= 0.f) {
+        cr.hp = std::max(0, cr.hp - 2);
+        cr.hurt = kEnemyHurtSec;
+        if (cr.hp <= 0) cr.defeated = true;
+        wind_.push_impulse(cr.x, cr.y, float(cr.dir) * 2.2f, 24.f, 0.35f);
+        sfx_ |= 512u | 1024u;  // kSfxBreak | kSfxHit
+        trigger_impact(kHitstopEnemyFrames, kShakeBreakAmp, 9);
+      }
       if (has_ability(kAbilityDoubleJump)) air_jumps_ = 1;
       if (has_ability(kAbilityDash)) dash_charges_ = max_dash_charges();
       return;
@@ -2002,11 +2038,15 @@ void Sim::collide_crustaceans(float pre_vy) {
     if (from_above) {
       const float fall_speed = std::max(vy * d, pre_vy * d);
       if (fall_speed >= kCrustaceanHeavyStompVy) {
-        // Pisotón de gran caída: rompe el caparazón y destruye al crustáceo
-        cr.defeated = true;
-        wind_.push_impulse(cr.x, cr.y, float(cr.dir) * 2.2f, 24.f, 0.35f);
-        sfx_ |= 512u | 1024u;  // kSfxBreak | kSfxHit
-        trigger_impact(kHitstopEnemyFrames, kShakeBreakAmp, 9);
+        // Pisotón de gran caída: daña seriamente el caparazón (2 de daño)
+        if (cr.hurt <= 0.f) {
+          cr.hp = std::max(0, cr.hp - 2);
+          cr.hurt = kEnemyHurtSec;
+          if (cr.hp <= 0) cr.defeated = true;
+          wind_.push_impulse(cr.x, cr.y, float(cr.dir) * 2.2f, 24.f, 0.35f);
+          sfx_ |= 512u | 1024u;  // kSfxBreak | kSfxHit
+          trigger_impact(kHitstopEnemyFrames, kShakeBreakAmp, 9);
+        }
         if (has_ability(kAbilityDoubleJump)) air_jumps_ = 1;
         if (has_ability(kAbilityDash)) dash_charges_ = max_dash_charges();
         pl.pos.y = d > 0 ? top - r : bot + r;
@@ -2020,7 +2060,7 @@ void Sim::collide_crustaceans(float pre_vy) {
       }
       return;
     }
-    if (invuln_ > 0) continue;
+    if (invuln_ > 0 || cr.hurt > 0.f) continue;
     take_hit(cr.x, cr.y - kCrustaceanH * 0.5f);
     return;
   }
@@ -2055,25 +2095,31 @@ void Sim::advance_weapons() {
     const float y0 = pl.pos.y - 12.f;
     const float y1 = pl.pos.y + 8.f;
     for (auto& im : imps_) {
-      if (im.defeated) continue;
+      if (im.defeated || im.hurt > 0.f) continue;
       if (box_hit(x0, x1, y0, y1, im.x - kImpW * 0.5f, im.x + kImpW * 0.5f, im.y - kImpH, im.y)) {
-        im.defeated = true;
+        im.hp = std::max(0, im.hp - dmg);
+        im.hurt = kEnemyHurtSec;
+        if (im.hp <= 0) im.defeated = true;
         sfx_ |= 1024u;
         trigger_impact(3, 2.2f, 8);
       }
     }
     for (auto& bt : bats_) {
-      if (bt.defeated) continue;
+      if (bt.defeated || bt.hurt > 0.f) continue;
       if (box_hit(x0, x1, y0, y1, bt.x - 6.f, bt.x + 6.f, bt.y - 6.f, bt.y + 6.f)) {
-        bt.defeated = true;
+        bt.hp = std::max(0, bt.hp - dmg);
+        bt.hurt = kEnemyHurtSec;
+        if (bt.hp <= 0) bt.defeated = true;
         sfx_ |= 1024u;
         trigger_impact(3, 2.0f, 8);
       }
     }
     for (auto& cr : crustaceans_) {
-      if (cr.defeated) continue;
+      if (cr.defeated || cr.hurt > 0.f) continue;
       if (box_hit(x0, x1, y0, y1, cr.x - kCrustaceanW * 0.5f, cr.x + kCrustaceanW * 0.5f, cr.y - kCrustaceanH, cr.y)) {
-        cr.defeated = true;
+        cr.hp = std::max(0, cr.hp - dmg);
+        cr.hurt = kEnemyHurtSec;
+        if (cr.hp <= 0) cr.defeated = true;
         sfx_ |= 512u | 1024u;
         trigger_impact(kHitstopEnemyFrames, kShakeBreakAmp, 9);
       }
@@ -2096,9 +2142,11 @@ void Sim::advance_weapons() {
     bool hit = (a.life <= 0.f || scene_.solid_px(a.x, a.y));
     if (!hit) {
       for (auto& im : imps_) {
-        if (im.defeated) continue;
+        if (im.defeated || im.hurt > 0.f) continue;
         if (box_hit(a.x - 3.f, a.x + 3.f, a.y - 3.f, a.y + 3.f, im.x - kImpW * 0.5f, im.x + kImpW * 0.5f, im.y - kImpH, im.y)) {
-          im.defeated = true;
+          im.hp = std::max(0, im.hp - 1);
+          im.hurt = kEnemyHurtSec;
+          if (im.hp <= 0) im.defeated = true;
           sfx_ |= 1024u;
           hit = true;
           break;
@@ -2107,9 +2155,11 @@ void Sim::advance_weapons() {
     }
     if (!hit) {
       for (auto& bt : bats_) {
-        if (bt.defeated) continue;
+        if (bt.defeated || bt.hurt > 0.f) continue;
         if (box_hit(a.x - 3.f, a.x + 3.f, a.y - 3.f, a.y + 3.f, bt.x - 6.f, bt.x + 6.f, bt.y - 6.f, bt.y + 6.f)) {
-          bt.defeated = true;
+          bt.hp = std::max(0, bt.hp - 1);
+          bt.hurt = kEnemyHurtSec;
+          if (bt.hp <= 0) bt.defeated = true;
           sfx_ |= 1024u;
           hit = true;
           break;
@@ -2118,9 +2168,11 @@ void Sim::advance_weapons() {
     }
     if (!hit) {
       for (auto& cr : crustaceans_) {
-        if (cr.defeated) continue;
+        if (cr.defeated || cr.hurt > 0.f) continue;
         if (box_hit(a.x - 3.f, a.x + 3.f, a.y - 3.f, a.y + 3.f, cr.x - kCrustaceanW * 0.5f, cr.x + kCrustaceanW * 0.5f, cr.y - kCrustaceanH, cr.y)) {
-          cr.defeated = true;
+          cr.hp = std::max(0, cr.hp - 1);
+          cr.hurt = kEnemyHurtSec;
+          if (cr.hp <= 0) cr.defeated = true;
           sfx_ |= 512u | 1024u;
           hit = true;
           break;

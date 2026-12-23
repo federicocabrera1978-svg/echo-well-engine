@@ -133,7 +133,7 @@ int main(int argc, char** argv) {
   CHECK(sim.boss_count() == 5 && !sim.bosses_defeated());
   CHECK(sim.rope_count() == 7 && sim.water().size() == 9);
   CHECK(sim.mover_count() == 12);
-  CHECK(sim.bat_count() == 10 && sim.imp_count() == 4 && sim.crustacean_count() == 6);
+  CHECK(sim.bat_count() == 20 && sim.imp_count() == 8 && sim.crustacean_count() == 12);
 
   // Único goal del mundo en (32, 336) detrás del Wyrm (sin goal_archivo).
   {
