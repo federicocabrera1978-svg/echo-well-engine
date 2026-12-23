@@ -307,6 +307,7 @@ class Sim {
   const std::vector<Fireball>& fireballs() const { return fireballs_; }
   const std::vector<PlayerArrow>& arrows() const { return arrows_; }
   float attack_timer() const { return attack_timer_; }
+  float attack_duration() const { return weapon_kind() == WeaponKind::Axe ? 0.24f : 0.18f; }
   int attack_dir() const { return attack_dir_; }
   WeaponKind weapon_kind() const { return hero_weapon(hero_); }
   int imp_count() const { return int(imps_.size()); }

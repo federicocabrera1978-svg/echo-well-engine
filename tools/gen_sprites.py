@@ -12,6 +12,7 @@ Layout (16×16 por celda, transparente en A=0, A=1..255 = relieve/altura, >240 =
   Cols 8..11, filas 0..5: El Castor     (Idle, Walk, Jump, DoubleJump, Climb, Swim)
   Fila 6: Items    (cols 0..3 Huevo de Dragón con escamas, cols 4..7 Reliquia Alada)
   Fila 7: Npc/Lore (cols 0..3 Vigía/Cronista del Farol, cols 4..7 Estela dracónica con runas)
+  Cols 12..15, filas 0..2: Armas (f0 Espada, f1 Hacha arriba->abajo, f2 Flecha)
 
 Sin dependencias externas: PNG vía zlib (stdlib), filtro 0, IHDR/IDAT/IEND.
 """
@@ -111,6 +112,24 @@ RELIC_PAL: dict[str, tuple[int, int, int, int]] = {
     "w": (208, 246, 255, 248),  # filo plateado alado
     "g": (116, 248, 255, 250),  # aura de gema central
     "G": (244, 255, 255, 255),  # núcleo incandescente de reliquia
+}
+
+WEAPON_PAL: dict[str, tuple[int, int, int, int]] = {
+    ".": (0, 0, 0, 0),
+    "o": (20, 18, 28, 150),     # contorno oscuro
+    "H": (126, 78, 42, 210),    # mango madera / empuñadura cuero
+    "h": (164, 110, 62, 224),   # brillo madera
+    "P": (228, 178, 68, 238),   # pomo dorado
+    "G": (242, 198, 86, 242),   # guarda dorada
+    "g": (176, 128, 44, 216),   # sombra dorada
+    "M": (126, 138, 158, 214),  # acero medio
+    "m": (76, 86, 106, 194),    # acero oscuro
+    "S": (204, 218, 236, 236),  # filo plateado
+    "B": (152, 232, 255, 246),  # hoja luminosa celeste
+    "W": (244, 254, 255, 255),  # destello blanco-cian auto-emisivo
+    "w": (98, 216, 252, 236),   # estela de tajo
+    "f": (255, 196, 78, 248),   # chispa cálida de impacto / arco
+    "F": (104, 232, 148, 232),  # plumas esmeralda de flecha
 }
 
 NPC_PAL: dict[str, tuple[int, int, int, int]] = {
@@ -1772,6 +1791,232 @@ FRAMES: dict[tuple[int, int], tuple[dict[str, tuple[int, int, int, int]], list[s
         "................",
         "................",
     ]),
+    # =========================================================================
+    # ARMAS (cols 12..15, filas 0..2): Espada, Hacha (arriba->abajo) y Flecha
+    # =========================================================================
+    # --- Fila 0: Espada de Luz (Sr. del Farol) ---
+    (12, 0): (WEAPON_PAL, [
+        "................",
+        "...........oo...",
+        "..........oBSo..",
+        ".........oBSo...",
+        "........oBSo....",
+        ".......oBSo.....",
+        "......oBSo......",
+        ".....oBSo.......",
+        "....oBSo........",
+        "..ooGSo.........",
+        ".oGGgo..........",
+        "..ogGGo.........",
+        ".oHo.oo.........",
+        "oPHo............",
+        ".oo.............",
+        "................",
+    ]),
+    (13, 0): (WEAPON_PAL, [
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "....oo..........",
+        "...oGo.oooooooo.",
+        ".ooGGooBBBBBBSSo",
+        "oPHHGgBBBBBBBSWo",
+        ".ooGGooMMMMMMSSo",
+        "...oGo.oooooooo.",
+        "....oo..........",
+        "................",
+        "................",
+        "................",
+        "................",
+    ]),
+    (14, 0): (WEAPON_PAL, [
+        "................",
+        "................",
+        "........wwwww...",
+        "......wwWWWWWw..",
+        "....oo........w.",
+        "...oGo.oooooooo.",
+        ".ooGGooBBBBBBSSo",
+        "oPHHGgBBBBBBBSWo",
+        ".ooGGooMMMMMMSSo",
+        "...oGo.oooooooo.",
+        "....oo..........",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+    ]),
+    (15, 0): (WEAPON_PAL, [
+        "................",
+        "................",
+        ".oo.............",
+        "oPHo............",
+        ".oHo.oo.........",
+        "..ogGGo.........",
+        ".oGGgo..........",
+        "..ooGSo.........",
+        "....oBSo........",
+        ".....oBSo.......",
+        "......oBSo......",
+        ".......oBSo.....",
+        "........oBSo....",
+        ".........oBSo...",
+        "..........oo....",
+        "................",
+    ]),
+    # --- Fila 1: Hacha Pesada (El Castor) — movimiento de ARRIBA hacia ABAJO ---
+    # Frame 0: Alzada arriba (cabeza de hacha grande y curva en lo alto)
+    (12, 1): (WEAPON_PAL, [
+        "................",
+        ".....oooooo.....",
+        "....oSSSSBBo....",
+        "...oSSMMMMBBo...",
+        "...oSMmHHmSBo...",
+        "....oSmHHmSo....",
+        ".....ooHHoo.....",
+        "......oHho......",
+        "......oHho......",
+        "......oHho......",
+        "......oHho......",
+        "......oHho......",
+        "......oHho......",
+        "......oGGo......",
+        ".......oo.......",
+        "................",
+    ]),
+    # Frame 1: Bajando en arco diagonal (cabeza inclinada cayendo hacia adelante)
+    (13, 1): (WEAPON_PAL, [
+        "................",
+        ".......ff.......",
+        "........ffooo...",
+        "........oSSSSo..",
+        ".......oSMMMBBo.",
+        "......oSMmHmSBo.",
+        ".....oHooHmSSo..",
+        "....oHho.oSSo...",
+        "...oHho...oo....",
+        "..oHho..........",
+        ".oHho...........",
+        ".oGo............",
+        "..o.............",
+        "................",
+        "................",
+        "................",
+    ]),
+    # Frame 2: Impacto abajo (hachazo vertical clavándose al frente con chispa)
+    (14, 1): (WEAPON_PAL, [
+        "................",
+        "................",
+        "............ff..",
+        ".............ff.",
+        "..............f.",
+        "................",
+        "..oooooooooo....",
+        ".oGHHHHHHHHHo...",
+        "..ooooooMmHSo...",
+        ".......oMMBSWo..",
+        ".......oMMBSWo..",
+        "........oMBSWo..",
+        "........oSSSWo..",
+        ".........oooo...",
+        "..........ff....",
+        "................",
+    ]),
+    # Frame 3: Remate bien abajo tras el impacto
+    (15, 1): (WEAPON_PAL, [
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "..oo............",
+        ".oGho...........",
+        "..oHho..........",
+        "...oHho..oooo...",
+        "....oHhooMMSSo..",
+        ".....oHhoMMBSWo.",
+        "......oo.oMBSWo.",
+        ".........oSSSWo.",
+        "..........oooo..",
+        "................",
+    ]),
+    # --- Fila 2: Flecha (La Zarigüeya) ---
+    (12, 2): (WEAPON_PAL, [
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "..oo.......oo...",
+        ".oFFo.....oSSo..",
+        ".oFFoooooooSSWo.",
+        ".oHHhHHHHHHSSWo.",
+        ".oFFoooooooSSo..",
+        "..oo.......oo...",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+    ]),
+    (13, 2): (WEAPON_PAL, [
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "..oo.......oo...",
+        ".ofFo.....oBSo..",
+        ".oFFoooooooBSWo.",
+        ".oHHhHHHHHHBSWo.",
+        ".ofFoooooooBSo..",
+        "..oo.......oo...",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+    ]),
+    (14, 2): (WEAPON_PAL, [
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "..oo.......oo...",
+        ".oFFo.....oSWo..",
+        ".ofFoooooooSWWo.",
+        ".oHHhHHHHHHSWWo.",
+        ".oFFoooooooSWo..",
+        "..oo.......oo...",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+    ]),
+    (15, 2): (WEAPON_PAL, [
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "..oo.......oo...",
+        ".oFFo.....oSSo..",
+        ".oFFoooooooBSWo.",
+        ".oHHhHHHHHHSSWo.",
+        ".oFFoooooooSSo..",
+        "..oo.......oo...",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+    ]),
 }
 
 
@@ -1887,6 +2132,8 @@ def verify_cells(rgba: bytes) -> None:
         check_group(row, 0, 4)   # Sr. del Farol
         check_group(row, 4, 8)   # La Zarigüeya
         check_group(row, 8, 12)  # El Castor
+    for row in range(3):
+        check_group(row, 12, 16)  # Armas: Espada, Hacha, Flecha
     check_group(6, 0, 4)
     check_group(6, 4, 8)
     check_group(7, 0, 4)

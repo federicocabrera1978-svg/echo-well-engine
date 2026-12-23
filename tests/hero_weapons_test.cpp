@@ -60,10 +60,10 @@ int main(int argc, char** argv) {
 
     FrameData fv;
     game::build_world_frame(fv, scene, sim, 0.f, false, false);
-    CHECK(fv.marker_count >= 2);
+    CHECK(fv.sprite_count >= 2);
   }
 
-  // 2) El Castor — Hacha Pesada (melee pesado, 2 de daño al boss).
+  // 2) El Castor — Hacha Pesada (melee pesado, 2 de daño al boss y movimiento de arriba hacia abajo).
   {
     Scene scene;
     std::string err;
@@ -77,6 +77,26 @@ int main(int argc, char** argv) {
     sim.step({.attack = true});
     CHECK(sim.attack_timer() > 0.f);
     CHECK(sim.boss(0).hits == 2);
+
+    // Verificar que el sprite del hacha (fila 1, cols 12..15) baja de arriba hacia abajo en Y.
+    auto find_axe_y = [](const FrameData& f) -> float {
+      for (int i = 0; i < f.sprite_count; ++i) {
+        const float col = f.sprites[i * 4 + 2];
+        const float row = f.sprites[i * 4 + 3];
+        if (col >= 12.f && col <= 15.f && row == 1.f) return f.sprites[i * 4 + 1];
+      }
+      return -999.f;
+    };
+    FrameData fv_top, fv_bot;
+    game::build_world_frame(fv_top, scene, sim, 0.f, false, false);
+    const float y_top = find_axe_y(fv_top);
+    for (int k = 0; k < 10; ++k) {
+      place(sim, b.x - 20.f, b.y - 8.f);
+      sim.step({});
+    }
+    game::build_world_frame(fv_bot, scene, sim, 0.f, false, false);
+    const float y_bot = find_axe_y(fv_bot);
+    CHECK(y_top > -900.f && y_bot > -900.f && y_bot > y_top);
   }
 
   // 3) La Zarigüeya — Arco y Flecha (ataque a distancia, 1 de daño).

@@ -1058,13 +1058,13 @@ void Sim::step(const Input& in) {
     const auto& pl_atk = world_.points()[player_];
     const WeaponKind wk = weapon_kind();
     if (wk == WeaponKind::Sword) {
-      attack_timer_ = 0.14f;
-      attack_cooldown_ = 0.24f;
+      attack_timer_ = 0.18f;
+      attack_cooldown_ = 0.26f;
       attack_dir_ = facing_;
       sfx_ |= 1024u;
     } else if (wk == WeaponKind::Axe) {
-      attack_timer_ = 0.20f;
-      attack_cooldown_ = 0.42f;
+      attack_timer_ = 0.24f;
+      attack_cooldown_ = 0.44f;
       attack_dir_ = facing_;
       sfx_ |= 1024u;
     } else if (wk == WeaponKind::Bow && arrows_.size() < 4) {
