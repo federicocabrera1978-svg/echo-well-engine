@@ -22,9 +22,9 @@ LevelFlow::SaveKey LevelFlow::current_save_key(const PauseMenu& menu) const {
 }
 
 bool LevelFlow::write_save(SaveData d, const PauseMenu& menu) {
-  d.volume = menu.volume_setting();
-  d.muted = menu.muted();
+  d.volume = menu.volume_setting(); d.muted = menu.muted();
   d.bind = menu.bindings();
+  if (best_score_.valid() && best_score_.score >= d.best_score) { d.best_score = best_score_.score; d.best_hero = best_score_.hero; d.best_name = best_score_.name; }
   last_save_ok_ = (write_save_file(save_path_, d) == SaveError::None);
   return last_save_ok_;
 }
@@ -47,6 +47,9 @@ bool LevelFlow::init(const LevelFlowConfig& cfg, std::string& err) {
   root_ = cfg.root;
   build_maps_dir_ = cfg.build_maps_dir;
   save_path_.clear();
+  best_score_ = {};
+  campaign_score_ = 0;
+  last_level_score_ = 0;
   save_armed_ = true;
   loaded_ = {};
   announced_goal_ = false;
@@ -59,6 +62,7 @@ bool LevelFlow::init(const LevelFlowConfig& cfg, std::string& err) {
 void LevelFlow::init_save(bool nosave, bool demo, bool has_start, int max_frames, bool explicit_dir, PauseMenu& menu,
                           std::vector<std::string>* logs) {
   save_path_.clear();
+  best_score_ = {};
   save_armed_ = true;
   loaded_ = {};
   if (!nosave && !demo && !has_start && (!max_frames || explicit_dir)) {
@@ -78,6 +82,9 @@ void LevelFlow::init_save(bool nosave, bool demo, bool has_start, int max_frames
   };
   if (!save_path_.empty()) {
     const SaveError e = read_save_file(save_path_, loaded_);
+    if (e == SaveError::None && loaded_.best_score > 0 && !loaded_.best_name.empty()) {
+      best_score_ = HighScoreEntry{loaded_.best_score, loaded_.best_hero, loaded_.best_name};
+    }
     if (e == SaveError::None && can_continue_save(loaded_)) {
       menu.set_has_save(true);
       menu.set_audio(loaded_.volume, loaded_.muted);
@@ -187,9 +194,23 @@ bool LevelFlow::continue_save(PauseMenu& menu, EndScreen& end_screen, DialogueBo
 
 void LevelFlow::restart_level(EndScreen& end_screen, DialogueBox& dialogue) {
   if (sim_) sim_->reset();
+  last_level_score_ = 0;
   end_screen.close();
   dialogue.close();
   announced_goal_ = false;
+}
+
+bool LevelFlow::commit_high_score(std::string_view name, HeroKind hero, uint32_t score, const PauseMenu& menu) {
+  std::string clean = sanitize_player_name(name);
+  if (clean.empty()) clean = "VIAJERO";
+  if (score == 0 || score <= best_score_.score) return false;
+  best_score_ = HighScoreEntry{score, sanitize_hero(uint8_t(hero)), clean};
+  if (save_path_.empty()) return true;
+  SaveData d = (save_armed_ || !menu.has_save() || loaded_.map.empty()) ? capture_save(*sim_) : loaded_;
+  d.best_score = best_score_.score;
+  d.best_hero = best_score_.hero;
+  d.best_name = best_score_.name;
+  return write_save(std::move(d), menu);
 }
 
 bool LevelFlow::next_level(const PauseMenu& menu, EndScreen& end_screen, DialogueBox& dialogue, HudTracker& hud,
@@ -201,7 +222,10 @@ bool LevelFlow::next_level(const PauseMenu& menu, EndScreen& end_screen, Dialogu
   }
   const uint32_t carry = sim_ ? sim_->abilities() : 0u;
   const HeroKind carry_hero = sim_ ? sim_->hero() : menu.hero();
+  const uint32_t carry_score = campaign_score_ + last_level_score_;
   if (!load_level(next_p, carry, end_screen, dialogue, hud, err, carry_hero)) return false;
+  campaign_score_ = carry_score;
+  last_level_score_ = 0;
   if (!save_path_.empty()) {
     save_armed_ = true;
     write_save(capture_save(*sim_), menu);
@@ -235,6 +259,23 @@ LevelFlow::PostStepResult LevelFlow::post_step(PauseMenu& menu, EndScreen& end_s
     st.dash_upgraded = sim_->dash_upgraded();
     st.explored_pct = compute_minimap(*scene_).explored_pct;
     st.hard_mode = sim_->hard_mode();
+    ScoreInput sin;
+    sin.items = st.items;
+    sin.items_total = st.items_total;
+    sin.enemies_defeated = sim_->enemies_defeated();
+    sin.bosses_defeated = sim_->bosses_defeated_count();
+    sin.explored_pct = st.explored_pct;
+    sin.elapsed_sec = st.elapsed_sec;
+    sin.deaths = st.deaths;
+    sin.hard_mode = st.hard_mode;
+    sin.level_completed = true;
+    last_level_score_ = compute_level_score(sin);
+    st.score = campaign_score_ + last_level_score_;
+    st.hero = sim_->hero();
+    st.best_score = best_score_.score;
+    st.best_name = best_score_.name;
+    st.best_hero = best_score_.hero;
+    st.is_new_record = !save_path_.empty() && st.score > best_score_.score;
     end_screen.open(st);
     announced_goal_ = true;
     res.opened_end = true;

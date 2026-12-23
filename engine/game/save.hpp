@@ -13,8 +13,11 @@
 // Payload v3 = v2 + habilidades: u32 abilities (bitmask kAbility*; bits desconocidos = BadField).
 // Payload v4 = v3 + héroe: u8 hero (0..kHeroCount-1).
 // Payload v5 = v4 + progreso de exploración y reloj: u64 visited_chunks + f32 elapsed_sec (≥ 0, finito).
-//   v1..v4 se siguen leyendo (v1: controles por defecto, abilities = 0; v2: abilities = 0;
-//   v3: hero = HeroKind::Lantern; v4: visited_chunks = 0, elapsed_sec = 0); siempre se escribe v5.
+// Payload v6 = v5 + récord histórico: u32 best_score, u8 best_hero (0..kHeroCount-1), u8 best_name_len (0..12),
+//   char best_name[best_name_len] (si best_score > 0 debe haber nombre válido).
+//   v1..v5 se siguen leyendo (v1: controles por defecto, abilities = 0; v2: abilities = 0;
+//   v3: hero = HeroKind::Lantern; v4: visited_chunks = 0, elapsed_sec = 0; v5: best_score = 0, best_name = "");
+//   siempre se escribe v6.
 // Política append-only de entidades: el save guarda un bit por entidad en el orden del mapa. Si el mapa
 // gana entidades DESPUÉS de guardar (p. ej. el pase de backtracking de world.yaml), el save viejo, con menos
 // entidades, se sigue aplicando y las nuevas arrancan inactivas. Por eso gen_world.py solo agrega entidades
@@ -31,7 +34,7 @@ namespace ew::game {
 
 class Sim;
 
-inline constexpr uint16_t kSaveVersion = 5;  // escribe v5, lee v1..v5
+inline constexpr uint16_t kSaveVersion = 6;  // escribe v6, lee v1..v6
 inline constexpr std::size_t kSaveMaxMapName = 64;
 inline constexpr std::size_t kSaveMaxEntities = 4096;
 inline constexpr std::size_t kSaveMaxBytes = 4096;  // un save válido nunca pasa de esto
@@ -52,6 +55,9 @@ struct SaveData {
   uint64_t visited_chunks = 0;     // bitmask de salas visitadas (v5+)
   float elapsed_sec = 0.f;         // tiempo acumulado de partida en segundos (v5+)
   bool hard_mode = false;          // Modo Desafío 1 corazón máximo (bit2 de flags en v5+)
+  uint32_t best_score = 0;         // puntaje máximo histórico (v6+)
+  HeroKind best_hero = HeroKind::Lantern;  // héroe del mejor récord (v6+)
+  std::string best_name;           // nombre del mejor jugador (<= 12 chars, v6+)
 };
 
 std::vector<uint8_t> encode_save(const SaveData& d);

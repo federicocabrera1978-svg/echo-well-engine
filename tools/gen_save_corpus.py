@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Genera el corpus semilla de fuzz_save: saves EWSV válidos v1..v5 (tests/fuzz/corpus/save).
+"""Genera el corpus semilla de fuzz_save: saves EWSV válidos v1..v6 (tests/fuzz/corpus/save).
 
 Uso: python3 tools/gen_save_corpus.py [directorio_salida]
 Formato: ver engine/game/save.hpp. CRC-32 estándar (zlib), igual que map/crc32.hpp.
@@ -16,7 +16,8 @@ BIND_DEFAULT = bytes.fromhex(
 )
 
 
-def payload(ver, mapname, ck, flags, vol, active, abilities=0, hero=0, visited=0, elapsed=0.0):
+def payload(ver, mapname, ck, flags, vol, active, abilities=0, hero=0, visited=0, elapsed=0.0,
+            best_score=0, best_hero=0, best_name=""):
     n = len(active)
     p = bytes([len(mapname)]) + mapname.encode() + struct.pack("<hBfH", ck, flags, vol, n)
     bits = bytearray((n + 7) // 8)
@@ -32,6 +33,9 @@ def payload(ver, mapname, ck, flags, vol, active, abilities=0, hero=0, visited=0
         p += bytes([hero])
     if ver >= 5:
         p += struct.pack("<IIf", visited & 0xFFFFFFFF, visited >> 32, elapsed)
+    if ver >= 6:
+        bn = best_name.encode()
+        p += struct.pack("<IBB", best_score, best_hero, len(bn)) + bn
     return p
 
 
@@ -55,6 +59,9 @@ def main():
         "gen_v5_hard.ewsv": save(5, mapname="world", ck=-1, flags=5, vol=0.0, active=[1] * 9,
                                  abilities=0, hero=0, visited=1, elapsed=0.0),
         "gen_v5_vacio.ewsv": save(5, mapname="a", ck=-1, flags=0, vol=0.8, active=[]),
+        "gen_v6.ewsv": save(6, mapname="world", ck=5, flags=0, vol=0.8, active=act * 3,
+                            abilities=0xF, hero=2, visited=0x000000FF00FF00F1, elapsed=420.5,
+                            best_score=9450, best_hero=2, best_name="FEDE"),
     }
     for name, data in seeds.items():
         with open(os.path.join(out, name), "wb") as f:

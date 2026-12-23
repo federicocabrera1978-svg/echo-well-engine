@@ -197,7 +197,7 @@ set_tests_properties(ewmap_load_mover PROPERTIES DEPENDS ewmapc_mover)
 add_library(echo_physics engine/physics/verlet.cpp engine/physics/water.cpp)
 target_include_directories(echo_physics PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/engine)
 
-add_library(echo_game engine/game/scene.cpp engine/game/sim.cpp engine/game/save.cpp engine/game/level_flow.cpp)
+add_library(echo_game engine/game/scene.cpp engine/game/sim.cpp engine/game/save.cpp engine/game/score.cpp engine/game/level_flow.cpp)
 target_link_libraries(echo_game PUBLIC echo_map echo_physics)
 
 # Mapas compilados en el build (CRC siempre on). world = mapa unificado de campaña por defecto.
@@ -563,6 +563,12 @@ add_executable(end_screen_test tests/end_screen_test.cpp)
 target_link_libraries(end_screen_test PRIVATE echo_game)
 add_dependencies(end_screen_test ew_maps)
 add_test(NAME end_screen COMMAND end_screen_test ${EW_SLICE_MAP} ${EW_ABILITY_MAP})
+
+add_executable(score_test tests/score_test.cpp)
+target_link_libraries(score_test PRIVATE echo_game)
+target_compile_definitions(score_test PRIVATE EW_TEST_SLICE_MAP="${EW_SLICE_MAP}")
+add_dependencies(score_test ew_maps)
+add_test(NAME score_highscore COMMAND score_test)
 
 add_executable(level_flow_test tests/level_flow_test.cpp)
 target_link_libraries(level_flow_test PRIVATE echo_game)
