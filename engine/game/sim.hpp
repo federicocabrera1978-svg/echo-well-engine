@@ -145,13 +145,15 @@ class Sim {
   static constexpr float kSentinelChargeSec = 0.55f;
   // Sub-boss Pepe (type "boss_pepe"): gorda/panzona, rueda girando en plano inclinado y salta para pisar.
   static constexpr float kPepeW = 28.f, kPepeH = 22.f;
-  static constexpr int kPepeHits = 3;
-  static constexpr float kPepeRange = 76.f;
-  static constexpr float kPepeSpeed = 52.f;
-  static constexpr float kPepeSpeedPerHit = 16.f;
-  static constexpr float kPepeRollSec = 1.8f;
-  static constexpr float kPepeTellSec = 0.50f;
-  static constexpr float kPepeHopSpeed = 235.f;
+  static constexpr int kPepeHits = 6;
+  static constexpr float kPepeRange = 88.f;
+  static constexpr float kPepeSpeed = 58.f;
+  static constexpr float kPepeSpeedPerHit = 12.f;
+  static constexpr float kPepeRollSec = 1.65f;
+  static constexpr float kPepeEnragedRollSec = 1.15f;
+  static constexpr float kPepeTellSec = 0.45f;
+  static constexpr float kPepeEnragedTellSec = 0.30f;
+  static constexpr float kPepeHopSpeed = 245.f;
   static constexpr float kFireballRadius = 3.f;
   static constexpr float kFireballSpeed = 88.f;
   static constexpr float kFireballLife = 0.90f;

@@ -227,10 +227,10 @@ bool Sim::bosses_defeated() const {
 
 void Sim::advance_bosses() {
   auto slope_floor_y = [&](float x, float ref_y) -> float {
-    const float top_scan = std::max(4.f, ref_y - 24.f);
-    const float bot_scan = std::min(float(scene_.height_px()) - 2.f, ref_y + 44.f);
+    const float top_scan = std::max(16.f, ref_y - 24.f);
+    const float bot_scan = float(scene_.height_px()) - 2.f;
     for (float sy = top_scan; sy <= bot_scan; sy += 1.f) {
-      if (scene_.solid_px(x, sy)) return sy;
+      if (scene_.solid_px(x, sy) && !scene_.solid_px(x, sy - 1.f)) return sy;
     }
     return ref_y;
   };
@@ -246,42 +246,81 @@ void Sim::advance_bosses() {
     };
     b.t += kDt;
     if (b.pepe) {
-      // Sub-boss Pepe: gira rodando por el plano inclinado y salta girando para pisar al jugador.
+      // Sub-boss Pepe v2: colision real con paredes/rampas, 2 fases (furia al 50% vida),
+      // salto dirigido hacia el jugador, doble rebote en furia y onda de choque al caer.
+      const bool enraged = (b.hits >= kPepeHits / 2);
+      const float roll_sec = enraged ? kPepeEnragedRollSec : kPepeRollSec;
+      const float tell_sec = enraged ? kPepeEnragedTellSec : kPepeTellSec;
+      const float half_w = kPepeW * 0.45f;
+      auto walk_pepe = [&](float v) {
+        const float nx = b.x + float(b.dir) * v * kDt;
+        const float probe_x = nx + float(b.dir) * half_w;
+        const bool wall_hit =
+            scene_.solid_px(probe_x, b.y - 6.f) || scene_.solid_px(probe_x, b.y - 14.f);
+        if (wall_hit) {
+          b.dir = -b.dir;
+        } else {
+          b.x = nx;
+          if (b.x > hi) { b.x = hi; b.dir = -1; }
+          if (b.x < lo) { b.x = lo; b.dir = 1; }
+        }
+      };
+
       if (b.phase == 0) {
         const float old_y = b.y;
-        const float probe_y = slope_floor_y(b.x + float(b.dir) * 4.f, old_y);
-        const float slope_factor = (probe_y > old_y + 0.5f) ? 1.35f : ((probe_y < old_y - 0.5f) ? 0.85f : 1.0f);
-        const float v = b.speed() * slope_factor;
-        walk(v);
+        const float probe_y = slope_floor_y(b.x + float(b.dir) * 5.f, old_y);
+        const float slope_factor = (probe_y > old_y + 0.5f) ? 1.38f : ((probe_y < old_y - 0.5f) ? 0.88f : 1.0f);
+        const float fury_mult = enraged ? 1.25f : 1.0f;
+        const float v = b.speed() * slope_factor * fury_mult;
+        walk_pepe(v);
         b.y = slope_floor_y(b.x, old_y);
-        b.angle += float(b.dir) * (v / 10.f) * kDt;
-        if (b.t >= kPepeRollSec) {
+        b.angle += float(b.dir) * (v / 9.f) * kDt;
+        if (b.t >= roll_sec) {
           b.phase = 1;
           b.t = 0.f;
           b.dir = (player().pos.x >= b.x) ? 1 : -1;
         }
       } else if (b.phase == 1) {
-        b.angle += float(b.dir) * 8.5f * kDt;
-        if (b.t >= kPepeTellSec) {
+        b.angle += float(b.dir) * (enraged ? 13.f : 9.5f) * kDt;
+        if (b.t >= tell_sec) {
           b.phase = 2;
           b.t = 0.f;
           b.dir = (player().pos.x >= b.x) ? 1 : -1;
-          b.vy = -kPepeHopSpeed;
+          b.vy = -(enraged ? kPepeHopSpeed * 1.12f : kPepeHopSpeed);
         }
       } else {
-        const float jump_vx = std::min(b.speed() * 1.65f, 130.f);
-        walk(jump_vx);
+        const float dx = std::fabs(player().pos.x - b.x);
+        const float max_jvx = enraged ? 165.f : 135.f;
+        const float jump_vx = std::clamp(std::max(b.speed() * 1.55f, dx * 1.3f), 60.f, max_jvx);
+        walk_pepe(jump_vx);
         b.vy += 600.f * kDt;
         b.y += b.vy * kDt;
-        b.angle += float(b.dir) * 14.f * kDt;
+        if (b.vy < 0.f && scene_.solid_px(b.x, b.y - kPepeH)) {
+          b.vy = 0.f;
+        }
+        b.angle += float(b.dir) * (enraged ? 18.f : 14.5f) * kDt;
         const float floor_y = slope_floor_y(b.x, b.y);
         if (b.vy > 0.f && b.y >= floor_y) {
           b.y = floor_y;
           b.vy = 0.f;
-          b.phase = 0;
-          b.t = 0.f;
           ++b.cycle;
-          wind_.push_impulse(b.x, b.y, float(b.dir) * 2.6f, 34.f, 0.42f);
+          wind_.push_impulse(b.x, b.y, float(b.dir) * (enraged ? 3.4f : 2.8f), 40.f, 0.45f);
+          // Onda de choque rasante hacia ambos lados al caer.
+          const float sw_vx = enraged ? 115.f : 85.f;
+          const float sw_life = enraged ? 0.52f : 0.38f;
+          if (fireballs_.size() + 2 <= 8) {
+            fireballs_.push_back({b.x - 10.f, b.y - 4.f, -sw_vx, 0.f, sw_life});
+            fireballs_.push_back({b.x + 10.f, b.y - 4.f, sw_vx, 0.f, sw_life});
+          }
+          // En fase 2 (furia), encadena un segundo rebote rápido hacia el jugador.
+          if (enraged && (b.cycle % 2 == 1)) {
+            b.dir = (player().pos.x >= b.x) ? 1 : -1;
+            b.vy = -kPepeHopSpeed * 0.78f;
+            b.t = 0.f;
+          } else {
+            b.phase = 0;
+            b.t = 0.f;
+          }
         }
       }
       continue;
@@ -1775,7 +1814,9 @@ void Sim::collide_bosses() {
     if (b.hurt > 0) continue;  // recién golpeado: se lo puede atravesar
     // Pisotón: el player va hacia su "abajo" y su centro está del lado de su "arriba" del boss.
     const float vy = pl.velocity().y;
-    const bool from_above = d > 0 ? (vy > 0.f && pl.pos.y <= top + 4.f) : (vy < 0.f && pl.pos.y >= bot - 4.f);
+    const float stomp_tol = b.pepe ? 8.f : 4.f;
+    const bool from_above = d > 0 ? (vy > 0.f && pl.pos.y <= top + stomp_tol)
+                                  : (vy < 0.f && pl.pos.y >= bot - stomp_tol);
     if (from_above) {
       ++b.hits;
       b.hurt = kBossHurtSec;
