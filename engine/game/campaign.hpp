@@ -102,24 +102,21 @@ inline std::string resolve_map_file(std::string_view map_name, const std::string
                                     const std::string& exe_root, const std::string& build_maps_dir = {}) {
   if (!valid_map_name(map_name)) return {};
   const std::string fname = std::string(map_name) + ".ewmap";
-  auto safe_exists = [](const std::string& cand) {
-    return !cand.empty() && cand.find("..") == std::string::npos && ew::core::file_exists(cand);
-  };
   if (!current_map_path.empty()) {
     const std::string cand = ew::core::join(ew::core::parent_path(current_map_path), fname);
-    if (safe_exists(cand)) return cand;
+    if (ew::core::file_exists(cand)) return cand;
   }
   if (!exe_root.empty()) {
     const std::string cand = ew::core::join(exe_root, "assets/maps/bin/" + fname);
-    if (safe_exists(cand)) return cand;
+    if (ew::core::file_exists(cand)) return cand;
   }
   {
     const std::string cand = "assets/maps/bin/" + fname;
-    if (safe_exists(cand)) return cand;
+    if (ew::core::file_exists(cand)) return cand;
   }
   if (!build_maps_dir.empty()) {
     const std::string cand = ew::core::join(build_maps_dir, fname);
-    if (safe_exists(cand)) return cand;
+    if (ew::core::file_exists(cand)) return cand;
   }
   return {};
 }

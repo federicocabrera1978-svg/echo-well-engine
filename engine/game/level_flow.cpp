@@ -5,22 +5,6 @@
 #include "game/minimap.hpp"
 
 namespace ew::game {
-namespace {
-
-bool safe_load_scene(Scene& sc, const std::string& p, std::string& err) {
-  if (p.empty() || p.find("..") != std::string::npos) {
-    err = "ruta de mapa inválida";
-    return false;
-  }
-  return sc.load(p, err);
-}
-
-HighScoreError safe_read_highscore(const std::string& p, HighScoreEntry& out) {
-  if (p.empty() || p.find("..") != std::string::npos) return HighScoreError::BadField;
-  return read_highscore_file(p, out);
-}
-
-}  // namespace
 
 LevelFlow::SaveKey LevelFlow::current_save_key(const PauseMenu& menu) const {
   if (!scene_ || !sim_) return {};
@@ -41,13 +25,18 @@ bool LevelFlow::write_save(SaveData d, const PauseMenu& menu) {
   d.volume = menu.volume_setting();
   d.muted = menu.muted();
   d.bind = menu.bindings();
+  if (best_score_.valid() && best_score_.score >= d.best_score) {
+    d.best_score = best_score_.score;
+    d.best_hero = best_score_.hero;
+    d.best_name = best_score_.name;
+  }
   last_save_ok_ = (write_save_file(save_path_, d) == SaveError::None);
   return last_save_ok_;
 }
 
 bool LevelFlow::init(const LevelFlowConfig& cfg, std::string& err) {
   auto next_scene = std::make_unique<Scene>();
-  if (!safe_load_scene(*next_scene, cfg.map_path, err)) return false;
+  if (!next_scene->load(cfg.map_path, err)) return false;
   auto next_sim = std::make_unique<Sim>(*next_scene);
   if (cfg.has_start) {  // --start X Y: aparece en otro punto (p. ej. probar otro chunk)
     auto& p = next_sim->world().points()[next_sim->player_index()];
@@ -63,7 +52,6 @@ bool LevelFlow::init(const LevelFlowConfig& cfg, std::string& err) {
   root_ = cfg.root;
   build_maps_dir_ = cfg.build_maps_dir;
   save_path_.clear();
-  highscore_path_.clear();
   best_score_ = {};
   campaign_score_ = 0;
   last_level_score_ = 0;
@@ -79,20 +67,12 @@ bool LevelFlow::init(const LevelFlowConfig& cfg, std::string& err) {
 void LevelFlow::init_save(bool nosave, bool demo, bool has_start, int max_frames, bool explicit_dir, PauseMenu& menu,
                           std::vector<std::string>* logs) {
   save_path_.clear();
-  highscore_path_.clear();
   best_score_ = {};
   save_armed_ = true;
   loaded_ = {};
   if (!nosave && !demo && !has_start && (!max_frames || explicit_dir)) {
     const std::string dir = save_dir(root_);
-    if (!dir.empty()) {
-      save_path_ = ew::core::join(dir, kSaveFileName);
-      highscore_path_ = ew::core::join(dir, kHighScoreFileName);
-    }
-  }
-  if (!highscore_path_.empty()) {
-    HighScoreEntry hs;
-    if (safe_read_highscore(highscore_path_, hs) == HighScoreError::None && hs.valid()) best_score_ = hs;
+    if (!dir.empty()) save_path_ = ew::core::join(dir, kSaveFileName);
   }
   auto save_matches = [&](const SaveData& d) {
     return scene_ && d.map == scene_->map().string_at(1) && d.active.size() == scene_->entities().size();
@@ -107,6 +87,9 @@ void LevelFlow::init_save(bool nosave, bool demo, bool has_start, int max_frames
   };
   if (!save_path_.empty()) {
     const SaveError e = read_save_file(save_path_, loaded_);
+    if (e == SaveError::None && loaded_.best_score > 0 && !loaded_.best_name.empty()) {
+      best_score_ = HighScoreEntry{loaded_.best_score, loaded_.best_hero, loaded_.best_name};
+    }
     if (e == SaveError::None && can_continue_save(loaded_)) {
       menu.set_has_save(true);
       menu.set_audio(loaded_.volume, loaded_.muted);
@@ -143,7 +126,7 @@ std::string LevelFlow::resolve_next_map() const {
 bool LevelFlow::load_level(const std::string& path, uint32_t carry_abilities, EndScreen& end_screen,
                            DialogueBox& dialogue, HudTracker& hud, std::string& err, HeroKind carry_hero) {
   auto next_scene = std::make_unique<Scene>();
-  if (!safe_load_scene(*next_scene, path, err)) return false;
+  if (!next_scene->load(path, err)) return false;
   auto next_sim = std::make_unique<Sim>(*next_scene);
   next_sim->set_hero(carry_hero);
   if (carry_abilities) next_sim->set_abilities(carry_abilities);
@@ -222,14 +205,17 @@ void LevelFlow::restart_level(EndScreen& end_screen, DialogueBox& dialogue) {
   announced_goal_ = false;
 }
 
-bool LevelFlow::commit_high_score(std::string_view name, HeroKind hero, uint32_t score) {
+bool LevelFlow::commit_high_score(std::string_view name, HeroKind hero, uint32_t score, const PauseMenu& menu) {
   std::string clean = sanitize_player_name(name);
   if (clean.empty()) clean = "VIAJERO";
   if (score == 0 || score <= best_score_.score) return false;
-  HighScoreEntry next{score, sanitize_hero(uint8_t(hero)), clean};
-  best_score_ = next;
-  if (highscore_path_.empty()) return true;
-  return write_highscore_file(highscore_path_, best_score_) == HighScoreError::None;
+  best_score_ = HighScoreEntry{score, sanitize_hero(uint8_t(hero)), clean};
+  if (save_path_.empty()) return true;
+  SaveData d = (save_armed_ || !menu.has_save() || loaded_.map.empty()) ? capture_save(*sim_) : loaded_;
+  d.best_score = best_score_.score;
+  d.best_hero = best_score_.hero;
+  d.best_name = best_score_.name;
+  return write_save(std::move(d), menu);
 }
 
 bool LevelFlow::next_level(const PauseMenu& menu, EndScreen& end_screen, DialogueBox& dialogue, HudTracker& hud,
@@ -294,7 +280,7 @@ LevelFlow::PostStepResult LevelFlow::post_step(PauseMenu& menu, EndScreen& end_s
     st.best_score = best_score_.score;
     st.best_name = best_score_.name;
     st.best_hero = best_score_.hero;
-    st.is_new_record = !highscore_path_.empty() && st.score > best_score_.score;
+    st.is_new_record = !save_path_.empty() && st.score > best_score_.score;
     end_screen.open(st);
     announced_goal_ = true;
     res.opened_end = true;

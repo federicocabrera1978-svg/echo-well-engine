@@ -111,9 +111,6 @@ int main(int argc, char** argv) {
     CHECK(decode_highscore(raw.data(), 8, dec) == HighScoreError::TooSmall);
     std::vector<uint8_t> huge(kHighScoreMaxBytes + 4, 0);
     CHECK(decode_highscore(huge.data(), huge.size(), dec) == HighScoreError::TooBig);
-    CHECK(write_highscore_file("../highscore.ewhs", orig) == HighScoreError::BadField);
-    CHECK(read_highscore_file("../highscore.ewhs", dec) == HighScoreError::BadField);
-    CHECK(write_highscore_file("otro.txt", orig) == HighScoreError::BadField);
   }
 
   // 4) Ingreso de nombre en EndScreen (teclado + gamepad + Esc) y visibilidad en texto/HUD.
@@ -187,7 +184,7 @@ int main(int argc, char** argv) {
     DialogueBox dlg;
     HudTracker ht;
     flow.init_save(false, false, false, 0, true, pm);
-    CHECK(!flow.highscore_path().empty());
+    CHECK(!flow.save_path().empty());
     CHECK(!flow.best_score().valid());
 
     // Completar slice (derrotar boss + tocar goal) y disparar récord.
@@ -234,7 +231,7 @@ int main(int argc, char** argv) {
     for (char ch : std::string("ANA")) { in = {}; in.key = ch; es.handle(in); }
     in = {}; in.confirm = true;
     CHECK(es.handle(in) == EndAction::SaveRecord);
-    CHECK(flow.commit_high_score(es.confirmed_name(), flow.sim().hero(), es.stats().score));
+    CHECK(flow.commit_high_score(es.confirmed_name(), flow.sim().hero(), es.stats().score, pm));
     CHECK(flow.best_score().valid());
     CHECK(flow.best_score().name == "ANA");
     CHECK(flow.best_score().hero == HeroKind::Opossum);

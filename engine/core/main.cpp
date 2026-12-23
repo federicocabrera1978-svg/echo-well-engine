@@ -425,7 +425,7 @@ int main(int argc, char** argv) {
     }
     const auto eact = end_screen.handle(ei);
     if (eact == ew::game::EndAction::SaveRecord) {
-      if (flow.commit_high_score(end_screen.confirmed_name(), flow.sim().hero(), end_screen.stats().score)) {
+      if (flow.commit_high_score(end_screen.confirmed_name(), flow.sim().hero(), end_screen.stats().score, menu)) {
         std::printf("echo_engine: ¡nuevo récord! %u pts — %s (%s)\n", end_screen.stats().score,
                     end_screen.confirmed_name().c_str(), ew::game::hero_short_label(flow.sim().hero()));
       }

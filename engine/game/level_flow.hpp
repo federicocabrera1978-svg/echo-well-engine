@@ -61,10 +61,9 @@ class LevelFlow {
   const std::string& map_path() const { return map_path_; }
   const std::string& initial_map_path() const { return initial_map_path_; }
   const std::string& save_path() const { return save_path_; }
-  const std::string& highscore_path() const { return highscore_path_; }
   const HighScoreEntry& best_score() const { return best_score_; }
   uint32_t campaign_score() const { return campaign_score_; }
-  bool commit_high_score(std::string_view name, HeroKind hero, uint32_t score);
+  bool commit_high_score(std::string_view name, HeroKind hero, uint32_t score, const PauseMenu& menu);
   bool save_armed() const { return save_armed_; }
   bool announced_goal() const { return announced_goal_; }
   bool last_save_ok() const { return last_save_ok_; }
@@ -95,7 +94,6 @@ class LevelFlow {
   std::string root_;
   std::string build_maps_dir_;
   std::string save_path_;
-  std::string highscore_path_;
   HighScoreEntry best_score_{};
   uint32_t campaign_score_ = 0;
   uint32_t last_level_score_ = 0;

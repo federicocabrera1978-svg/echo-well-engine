@@ -1,5 +1,6 @@
 #include "game/save.hpp"
 
+#include "game/score.hpp"
 #include "game/sim.hpp"
 #include "map/crc32.hpp"
 
@@ -86,6 +87,13 @@ std::vector<uint8_t> encode_save(const SaveData& d) {
   uint32_t eb;
   std::memcpy(&eb, &el, 4);
   put_u32(pl, eb);
+  std::string bname = sanitize_player_name(d.best_name);
+  const uint32_t bscore = (d.best_score > 0 && !bname.empty()) ? d.best_score : 0u;
+  if (bscore == 0u) bname.clear();
+  put_u32(pl, bscore);
+  put_u8(pl, uint8_t(sanitize_hero(uint8_t(d.best_hero))));
+  put_u8(pl, uint8_t(bname.size()));
+  pl.insert(pl.end(), bname.begin(), bname.end());
 
   std::vector<uint8_t> out = {'E', 'W', 'S', 'V'};
   put_u16(out, kSaveVersion);
@@ -174,6 +182,22 @@ SaveError decode_save(const uint8_t* data, std::size_t size, SaveData& out) {
     d.visited_chunks = uint64_t(vlo) | (uint64_t(vhi) << 32);
     std::memcpy(&d.elapsed_sec, &eb, 4);
     if (!std::isfinite(d.elapsed_sec) || std::signbit(d.elapsed_sec)) return SaveError::BadField;
+  }
+  if (ver >= 6) {
+    const uint32_t bscore = r.u32();
+    const uint8_t bhero = r.u8();
+    const uint8_t bnlen = r.u8();
+    if (!r.ok) return SaveError::BadSize;
+    if (bhero >= uint8_t(kHeroCount) || bnlen > kMaxPlayerName) return SaveError::BadField;
+    if (!r.need(bnlen)) return SaveError::BadSize;
+    std::string raw_name(reinterpret_cast<const char*>(r.p + r.i), bnlen);
+    r.i += bnlen;
+    const std::string clean = sanitize_player_name(raw_name);
+    if (bnlen > 0 && clean != raw_name) return SaveError::BadField;
+    if (bscore > 0 && clean.empty()) return SaveError::BadField;
+    d.best_score = bscore;
+    d.best_hero = HeroKind(bhero);
+    d.best_name = clean;
   }
   if (r.i != psz) return SaveError::BadSize;  // sin bytes de más
   out = std::move(d);

@@ -5,9 +5,6 @@
 #include <algorithm>
 #include <cmath>
 #include <cstring>
-#include <filesystem>
-#include <fstream>
-#include <system_error>
 
 namespace ew::game {
 namespace {
@@ -32,12 +29,6 @@ uint32_t crc_of(const uint8_t* p, std::size_t n) {
 
 bool valid_name_char(unsigned char c) {
   return (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == ' ' || c == '-';
-}
-
-bool safe_highscore_path(const std::string& path) {
-  if (path.empty() || path.find("..") != std::string::npos) return false;
-  const std::filesystem::path p(path);
-  return p.filename() == kHighScoreFileName;
 }
 
 }  // namespace
@@ -166,50 +157,6 @@ HighScoreError decode_highscore(const uint8_t* data, std::size_t size, HighScore
   out.hero = HeroKind(hero_raw);
   out.name = clean;
   return HighScoreError::None;
-}
-
-HighScoreError write_highscore_file(const std::string& path, const HighScoreEntry& e) {
-  if (!safe_highscore_path(path)) return HighScoreError::BadField;
-  const auto bytes = encode_highscore(e);
-  std::error_code ec;
-  const std::filesystem::path p(path);
-  if (p.has_parent_path()) std::filesystem::create_directories(p.parent_path(), ec);
-  const std::filesystem::path tmp = p.string() + ".tmp";
-  {
-    std::ofstream f(tmp, std::ios::binary | std::ios::trunc);
-    if (!f) return HighScoreError::Io;
-    f.write(reinterpret_cast<const char*>(bytes.data()), std::streamsize(bytes.size()));
-    f.flush();
-    if (!f) {
-      f.close();
-      std::filesystem::remove(tmp, ec);
-      return HighScoreError::Io;
-    }
-  }
-  std::filesystem::rename(tmp, p, ec);
-  if (ec) {
-    // En Windows rename falla si el destino existe; reemplazamos seguro tras haber escrito .tmp completo.
-    std::error_code ec2;
-    std::filesystem::remove(p, ec2);
-    ec.clear();
-    std::filesystem::rename(tmp, p, ec);
-    if (ec) {
-      std::filesystem::remove(tmp, ec2);
-      return HighScoreError::Io;
-    }
-  }
-  return HighScoreError::None;
-}
-
-HighScoreError read_highscore_file(const std::string& path, HighScoreEntry& out) {
-  if (!safe_highscore_path(path)) return HighScoreError::BadField;
-  std::ifstream f(path, std::ios::binary);
-  if (!f) return HighScoreError::Io;
-  std::vector<uint8_t> buf(kHighScoreMaxBytes + 1, uint8_t{0});
-  f.read(reinterpret_cast<char*>(buf.data()), std::streamsize(buf.size()));
-  const std::size_t n = std::size_t(f.gcount());
-  if (n > kHighScoreMaxBytes) return HighScoreError::TooBig;
-  return decode_highscore(buf.data(), n, out);
 }
 
 }  // namespace ew::game

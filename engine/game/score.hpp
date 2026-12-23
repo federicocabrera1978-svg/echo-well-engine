@@ -53,7 +53,4 @@ std::string format_record_line(const HighScoreEntry& e);
 std::vector<uint8_t> encode_highscore(const HighScoreEntry& e);
 HighScoreError decode_highscore(const uint8_t* data, std::size_t size, HighScoreEntry& out);
 
-HighScoreError write_highscore_file(const std::string& path, const HighScoreEntry& e);
-HighScoreError read_highscore_file(const std::string& path, HighScoreEntry& out);
-
 }  // namespace ew::game
