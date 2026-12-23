@@ -844,12 +844,29 @@ int main(int argc, char** argv) {
     while (dlg_flow.open()) dlg_flow.advance();
     const auto p_done = flow.post_step(pm, es_flow, dlg_flow, false);
     CHECK(p_done.opened_end && es_flow.open());
-    CHECK(game::end_screen_text(es_flow)[6] == "  FIN DE LA AVENTURA");
+    const bool ep1_exists = !flow.resolve_next_map().empty();
+    if (ep1_exists) {
+      CHECK(es_flow.stats().has_next);
+      CHECK(es_flow.stats().campaign_done);
+      CHECK(game::end_screen_text(es_flow)[6] == "> INICIAR ACTO II");
+      // Confirmar INICIAR ACTO II carga ep1 conservando héroe y habilidades.
+      flow.sim().set_hero(game::HeroKind::Beaver);
+      pm.set_hero(game::HeroKind::Beaver);
+      game::HudTracker ht_next;
+      std::string nerr;
+      CHECK(flow.next_level(pm, es_flow, dlg_flow, ht_next, nerr));
+      CHECK(flow.scene().map().string_at(1) == "ep1");
+      CHECK(flow.sim().hero() == game::HeroKind::Beaver);
+      CHECK(flow.sim().has_ability(game::kAbilityAll));
+    } else {
+      CHECK(game::end_screen_text(es_flow)[6] == "  FIN DE LA AVENTURA");
+    }
   }
 
-  // Campaña y EndScreen para "world".
+  // Campaña y EndScreen para "world" (cierra Acto I y continúa hacia ep1).
   CHECK(game::find_campaign_level("world") != nullptr);
-  CHECK(game::next_campaign_map("world").empty());
+  CHECK(game::next_campaign_map("world") == "ep1");
+  CHECK(game::is_act_finale("world"));
   CHECK(game::level_title("world") == game::kWorldTitle);
   {
     game::EndStats st;
@@ -859,13 +876,15 @@ int main(int argc, char** argv) {
     st.deaths = sim.deaths();
     st.abilities = sim.abilities();
     st.has_next = !game::next_campaign_map("world").empty();
-    st.campaign_done = !st.has_next;
+    st.next_label = game::next_level_label("world", game::next_campaign_map("world"));
+    st.campaign_done = game::is_act_finale("world");
     st.true_ending = st.campaign_done && st.items_total > 0 && st.items >= st.items_total;
     st.max_hp = sim.max_hp();
     st.dash_upgraded = sim.dash_upgraded();
     game::EndScreen es;
     es.open(st);
     CHECK(es.stats().true_ending);
+    CHECK(es.stats().has_next && es.cursor() == game::EndScreen::kNext);
     const auto txt = game::end_screen_text(es);
     CHECK(txt[0] == game::kEndTitleTrue);
     CHECK(txt[1] == game::kEndSubtitleTrue);
@@ -874,7 +893,7 @@ int main(int argc, char** argv) {
     CHECK(txt[4].find("DASH II") != std::string::npos);
     CHECK(txt[4].find("+2HP") != std::string::npos);
     CHECK(txt[5].find("RANGO: S") != std::string::npos);
-    CHECK(txt[6] == "  FIN DE LA AVENTURA");
+    CHECK(txt[6] == "> INICIAR ACTO II");
   }
 
   // Persistencia save.ewsv sobre world.ewmap (incluyendo atajos, ascensor y kAbilityWallClimb).

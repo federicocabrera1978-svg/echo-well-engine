@@ -17,10 +17,10 @@ struct LevelInfo {
 };
 
 inline constexpr std::array<LevelInfo, 12> kCampaignLevels{{
-    {"world", kWorldTitle, "", 0},
+    {"world", kWorldTitle, "ep1", 0},
     {"slice", "NIVEL 1: EL POZO", "level2", 0},
     {"level2", "NIVEL 2: LAS CATACUMBAS", "level3", 0},
-    {"level3", "NIVEL 3: LA GUARIDA DEL WYRM", "", 0},
+    {"level3", "NIVEL 3: LA GUARIDA DEL WYRM", "ep1", 0},
     {"ep1", "EP 1: LA BOCA DEL POZO", "ep2", 1},
     {"ep2", "EP 2: BOSQUE DE ESCARCHA", "ep3", 1},
     {"ep3", "EP 3: ACUEDUCTOS HELADOS", "ep4", 2},
@@ -50,6 +50,18 @@ inline const LevelInfo* find_campaign_level(std::string_view map_name) {
 inline std::string_view next_campaign_map(std::string_view map_name) {
   const auto* lvl = find_campaign_level(map_name);
   return lvl ? lvl->next_map : std::string_view{};
+}
+
+// True en mapas que cierran un acto completo (Acto I: world/level3; Acto II: ep8).
+inline bool is_act_finale(std::string_view map_name) {
+  return map_name == "world" || map_name == "level3" || map_name == "ep8";
+}
+
+// Etiqueta de la opción kNext en EndScreen (<= kTxtCols).
+inline std::string next_level_label(std::string_view /*map_name*/, std::string_view next_map) {
+  if (next_map == "ep1") return "INICIAR ACTO II";
+  if (!next_map.empty()) return "SIGUIENTE NIVEL";
+  return {};
 }
 
 // Nivel de presencia visual evolutiva (0 en Acto I, 1..3 en Acto II ep1..ep8).

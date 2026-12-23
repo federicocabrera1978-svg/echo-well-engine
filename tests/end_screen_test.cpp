@@ -114,8 +114,14 @@ int main(int argc, char** argv) {
   {
     CHECK(next_campaign_map("slice") == "level2");
     CHECK(next_campaign_map("level2") == "level3");
-    CHECK(next_campaign_map("level3") == "");
+    CHECK(next_campaign_map("level3") == "ep1");
+    CHECK(next_campaign_map("world") == "ep1");
+    CHECK(next_campaign_map("ep8") == "");
     CHECK(next_campaign_map("otro") == "");
+    CHECK(is_act_finale("world") && is_act_finale("level3") && is_act_finale("ep8"));
+    CHECK(!is_act_finale("slice") && !is_act_finale("ep1"));
+    CHECK(next_level_label("world", "ep1") == "INICIAR ACTO II");
+    CHECK(next_level_label("slice", "level2") == "SIGUIENTE NIVEL");
     CHECK(level_title("slice") == "NIVEL 1: EL POZO");
     CHECK(level_title("level2") == "NIVEL 2: LAS CATACUMBAS");
     CHECK(level_title("level3") == "NIVEL 3: LA GUARIDA DEL WYRM");

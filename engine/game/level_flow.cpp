@@ -222,9 +222,14 @@ LevelFlow::PostStepResult LevelFlow::post_step(PauseMenu& menu, EndScreen& end_s
     st.items_total = sim_->collectible_total();
     st.deaths = sim_->deaths();
     st.abilities = sim_->abilities();
-    st.has_next = !resolve_next_map().empty();
+    const std::string next_p = resolve_next_map();
+    st.has_next = !next_p.empty();
+    if (st.has_next) {
+      const auto next_name = next_campaign_map(mname);
+      st.next_label = next_level_label(mname, next_name);
+    }
     st.elapsed_sec = sim_->elapsed_sec();
-    st.campaign_done = !st.has_next && find_campaign_level(mname) != nullptr;
+    st.campaign_done = is_act_finale(mname) || (!st.has_next && find_campaign_level(mname) != nullptr);
     st.true_ending = st.campaign_done && st.items_total > 0 && st.items >= st.items_total;
     st.max_hp = sim_->max_hp();
     st.dash_upgraded = sim_->dash_upgraded();
