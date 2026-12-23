@@ -47,7 +47,7 @@ int main(int argc, char** argv) {
     game::Scene s3;
     CHECK(s3.load(argv[2], err));
     Sim sim(s3);
-    CHECK(sim.imp_count() == 1 && !sim.imp(0).defeated);
+    CHECK(sim.imp_count() == 2 && !sim.imp(0).defeated);
     const float x0 = sim.imp(0).x;
     for (int i = 0; i < 40; ++i) sim.step({});
     CHECK(sim.imp(0).x != x0);
@@ -58,11 +58,21 @@ int main(int argc, char** argv) {
     sim.step({});
     CHECK(sim.deaths() == 1);
 
-    // Pisotón desde arriba elimina al imp y hace rebotar al player.
+    // 2 pisotones desde arriba eliminan al imp (2 HP) y hacen rebotar al player.
     for (int i = 0; i < 35; ++i) sim.step({});
     CHECK(sim.invuln() == 0);
-    const auto& im = sim.imp(0);
-    place(sim, im.x, im.y - Sim::kImpH - Sim::kPlayerRadius + 1.5f, 2.f);
+    {
+      const auto& im = sim.imp(0);
+      place(sim, im.x, im.y - Sim::kImpH - Sim::kPlayerRadius + 1.5f, 2.f);
+    }
+    sim.step({});
+    CHECK(!sim.imp(0).defeated && sim.imp(0).hp == Sim::kImpMaxHp - 1 && sim.deaths() == 1);
+    CHECK(sim.player().velocity().y < 0.f);
+    for (int i = 0; i < 20 && sim.imp(0).hurt > 0.f; ++i) { place(sim, sim.imp(0).home_x, 285.f); sim.step({}); }
+    {
+      const auto& im = sim.imp(0);
+      place(sim, im.x, im.y - Sim::kImpH - Sim::kPlayerRadius + 1.5f, 2.f);
+    }
     sim.step({});
     CHECK(sim.imp(0).defeated && sim.deaths() == 1);
     CHECK(sim.player().velocity().y < 0.f);

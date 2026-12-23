@@ -150,7 +150,7 @@ int main(int argc, char** argv) {
     sim3.set_abilities(carried_abilities);
     CHECK(sim3.has_ability(kAbilityDoubleJump));
     CHECK(sim3.has_ability(kAbilityDash));
-    CHECK(sim3.imp_count() == 1);
+    CHECK(sim3.imp_count() == 2);
 
     const auto& im0 = sim3.imp(0);
     move_to(sim3, im0.home_x - 18.f, im0.y - 4.f);

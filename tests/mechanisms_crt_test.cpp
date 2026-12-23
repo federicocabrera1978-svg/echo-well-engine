@@ -57,22 +57,14 @@ bool marker_color_eq(const FrameData& v, int idx, float r, float g, float b) {
 
 int count_imp_markers(const FrameData& v, const Sim::Imp& im) {
   int hits = 0;
-  for (int i = 0; i < v.marker_count; ++i) {
-    const float mx = v.markers[std::size_t(i * 4 + 0)];
-    const float my = v.markers[std::size_t(i * 4 + 1)];
-    const float mr = v.markers[std::size_t(i * 4 + 2)];
-    const int sh = int(std::lround(v.markers[std::size_t(i * 4 + 3)]));
-    const float cr = v.marker_colors[std::size_t(i * 3 + 0)];
-    const float cg = v.marker_colors[std::size_t(i * 3 + 1)];
-    const float cb = v.marker_colors[std::size_t(i * 3 + 2)];
-    if (std::fabs(mx - im.x) > 4.f || std::fabs(my - (im.y - 7.f)) > 5.f) continue;
-    const bool body = (sh == 1 && approx(mr, 4.5f, 1e-2f) && approx(cr, 0.32f, 1e-2f) &&
-                       approx(cg, 0.14f, 1e-2f) && approx(cb, 0.24f, 1e-2f));
-    const bool horn = (sh == 1 && approx(mr, 1.2f, 1e-2f) && approx(cr, 0.55f, 1e-2f) &&
-                       approx(cg, 0.28f, 1e-2f) && approx(cb, 0.32f, 1e-2f));
-    const bool eye = (sh == 0 && approx(mr, 1.2f, 1e-2f) && approx(cr, 1.0f, 1e-2f) &&
-                      approx(cg, 0.42f, 1e-2f) && approx(cb, 0.15f, 1e-2f));
-    if (body || horn || eye) ++hits;
+  for (int i = 0; i < v.sprite_count; ++i) {
+    const float sx = v.sprites[std::size_t(i * 4 + 0)];
+    const float sy = v.sprites[std::size_t(i * 4 + 1)];
+    const float col = v.sprites[std::size_t(i * 4 + 2)];
+    const float row = v.sprites[std::size_t(i * 4 + 3)];
+    if (col >= 12.f && col <= 15.f && row == 3.f &&
+        std::fabs(sx - im.x) <= 2.f && std::fabs(sy - (im.y - 7.f)) <= 2.f)
+      ++hits;
   }
   return hits;
 }
@@ -314,7 +306,7 @@ int test_imps(const char* level3_path) {
     return 1;
   }
   Sim sim(scene);
-  CHECK(sim.imp_count() == 1 && !sim.imp(0).defeated);
+  CHECK(sim.imp_count() == 2 && !sim.imp(0).defeated);
 
   // Patrulla acotada en home_x ± Sim::kImpRange y rebote en ambos extremos.
   const float hx = sim.imp(0).home_x;
@@ -332,12 +324,12 @@ int test_imps(const char* level3_path) {
   CHECK(min_x <= hx - Sim::kImpRange + 1.f && max_x >= hx + Sim::kImpRange - 1.f);
   CHECK(saw_pos && saw_neg);
 
-  // build_world_frame centrado en el imp emite sus 4 marcadores mientras !im.defeated.
+  // build_world_frame centrado en el imp emite su sprite mientras !im.defeated.
   {
     FrameData v;
     scene.follow(sim.imp(0).x, sim.imp(0).y);
     game::build_world_frame(v, scene, sim, 0.25f, false, false);
-    CHECK(count_imp_markers(v, sim.imp(0)) == 4);
+    CHECK(count_imp_markers(v, sim.imp(0)) >= 1);
   }
 
   // Muerte por contacto lateral.
@@ -374,11 +366,18 @@ int test_imps(const char* level3_path) {
     place(sim, im.x, im.y - Sim::kImpH - Sim::kPlayerRadius + 1.5f, 2.f);
   }
   sim.step({});
-  CHECK(sim.imp(0).defeated);
+  CHECK(!sim.imp(0).defeated && sim.imp(0).hp == Sim::kImpMaxHp - 1);
   CHECK(sim.deaths() == 1);
   CHECK(sim.player().velocity().y < 0.f);
   CHECK(sim.air_jumps() == 1 && sim.dash_ready());
   CHECK((sim.take_sfx() & audio::kSfxHit) != 0u);
+  for (int i = 0; i < 20 && sim.imp(0).hurt > 0.f; ++i) { place(sim, hx, 285.f); sim.step({}); }
+  {
+    const auto& im = sim.imp(0);
+    place(sim, im.x, im.y - Sim::kImpH - Sim::kPlayerRadius + 1.5f, 2.f);
+  }
+  sim.step({});
+  CHECK(sim.imp(0).defeated);
   {
     FrameData v;
     scene.follow(sim.imp(0).x, sim.imp(0).y);
@@ -397,7 +396,7 @@ int test_imps(const char* level3_path) {
     FrameData v;
     scene.follow(sim.imp(0).x, sim.imp(0).y);
     game::build_world_frame(v, scene, sim, 0.25f, false, false);
-    CHECK(count_imp_markers(v, sim.imp(0)) == 4);
+    CHECK(count_imp_markers(v, sim.imp(0)) >= 1);
   }
 
   // Derrota por Dash + desaparición de marcadores.

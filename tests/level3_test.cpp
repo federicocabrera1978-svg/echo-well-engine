@@ -172,23 +172,42 @@ int main(int argc, char** argv) {
   CHECK(sim.player().grounded && !wall_sec->active && scene.door_blocks(39, 40));
   for (int i = 0; i < 40 && sim.player().pos.x > 332.f; ++i) sim.step({-1.f});
   { Input d; d.move_x = -1.f; d.dash = true; sim.step(d); }
-  for (int i = 0; i < Sim::kDashFrames + 5; ++i) sim.step({-1.f});
+  for (int i = 0; i < Sim::kDashFrames + 1; ++i) sim.step({-1.f});
   CHECK(wall_sec->active && !scene.door_blocks(39, 40));
   CHECK(scene.chunk_x() == 0 && scene.chunk_y() == 1);
 
-  // Cruzar (0,1) derrotando a imp_santuario con Dash, activar sw_seal3 y subir al altar de egg_wyrm_2 (2/2 huevos).
-  for (int i = 0; i < 120 && (sim.imp(0).defeated ? std::fabs(sim.player().pos.x - sw_seal->x) > 4.f : sim.player().pos.x > sw_seal->x + 2.f); ++i) {
+  // Cruzar (0,1) derrotando a imp_santuario (y su compañero) con Dash/arma, activar sw_seal3 y subir al altar de egg_wyrm_2 (2/2 huevos).
+  auto imps_alive = [&]() {
+    for (int ii = 0; ii < sim.imp_count(); ++ii)
+      if (!sim.imp(ii).defeated) return true;
+    return false;
+  };
+  for (int i = 0; i < 200 && (imps_alive() || std::fabs(sim.player().pos.x - sw_seal->x) > 4.f); ++i) {
     Input in;
-    in.move_x = (sim.player().pos.x > sw_seal->x) ? -1.f : 1.f;
-    if (!sim.imp(0).defeated && sim.dash_ready() &&
-        std::fabs(sim.imp(0).x - sim.player().pos.x) < 24.f)
-      in.dash = true;
+    float target_x = sw_seal->x;
+    for (int ii = 0; ii < sim.imp_count(); ++ii) {
+      if (!sim.imp(ii).defeated) { target_x = sim.imp(ii).x; break; }
+    }
+    in.move_x = (sim.player().pos.x > target_x) ? -1.f : 1.f;
+    for (int ii = 0; ii < sim.imp_count(); ++ii) {
+      if (sim.imp(ii).defeated) continue;
+      const float dx = std::fabs(sim.imp(ii).x - sim.player().pos.x);
+      if (dx < 26.f) {
+        if (sim.dash_ready()) {
+          in.move_x = (sim.player().pos.x > sim.imp(ii).x) ? -1.f : 1.f;
+          in.dash = true;
+        } else {
+          in.move_x = (sim.player().pos.x > sim.imp(ii).x) ? 1.f : -1.f;
+          in.jump = true;
+        }
+      }
+    }
     sim.step(in);
   }
   for (int i = 0; i < 20 && !sim.player().grounded; ++i) sim.step({});
   for (int i = 0; i < 40 && std::fabs(sim.player().pos.x - sw_seal->x) > 8.f; ++i)
     sim.step({sim.player().pos.x < sw_seal->x ? 1.f : -1.f});
-  CHECK(sim.imp_count() == 1 && sim.imp(0).defeated);
+  CHECK(sim.imp_count() == 2 && sim.imp(0).defeated);
   { Input act; act.interact = true; sim.step(act); }
   CHECK(sw_seal->active && door_seal->active);
   place(sim, 168.f, 340.f);
