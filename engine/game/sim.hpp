@@ -336,6 +336,18 @@ class Sim {
   float elapsed_sec() const { return elapsed_sec_; }
   void set_elapsed_sec(float s) { elapsed_sec_ = (std::isfinite(s) && s >= 0.f) ? s : 0.f; }
   bool bosses_defeated() const;  // true si no hay boss vivo
+  int enemies_defeated() const {
+    int n = 0;
+    for (const auto& e : imps_) if (e.defeated) ++n;
+    for (const auto& e : bats_) if (e.defeated) ++n;
+    for (const auto& e : crustaceans_) if (e.defeated) ++n;
+    return n;
+  }
+  int bosses_defeated_count() const {
+    int n = 0;
+    for (const auto& b : bosses_) if (b.defeated) ++n;
+    return n;
+  }
   // Índice de la plataforma que está cargando al player, o -1.
   int ridden() const { return ridden_; }
   // Gravedad del player: false = normal (cae hacia +Y), true = invertida (cae hacia -Y).

@@ -133,7 +133,7 @@ vec3 end_screen_page(vec3 c, vec2 px, float f) {
     if (min(min(d_tl, d_tr), min(d_bl, d_br)) <= 1.0) pcol = (u_end_true > 0) ? true_tint : vec3(0.95, 0.85, 0.48);
     if (ip.y == 87.0 && ip.x >= 44.0 && ip.x <= 275.0) pcol = vec3(0.42, 0.34, 0.18);
     if (abs(ip.x - 160.0) + abs(ip.y - 87.0) <= 2.0) pcol = vec3(0.90, 0.76, 0.38);
-    float sel_y = 95.0 + float(clamp(u_end_sel, 0, 3)) * 13.0;
+    float sel_y = 93.0 + float(clamp(u_end_sel, 0, 3)) * 11.0;
     if (ip.x >= 44.0 && ip.x <= 275.0 && ip.y >= sel_y - 2.0 && ip.y <= sel_y + 6.0)
       pcol = mix(pcol, vec3(0.22, 0.19, 0.10), 0.55);
   }
@@ -155,11 +155,12 @@ vec3 end_screen_page(vec3 c, vec2 px, float f) {
   }
   pcol = mix(pcol, vec3(0.96, 0.88, 0.52), txt_glyph(5, px - vec2(46.0, 79.0), 1.0));
   for (int r = 0; r < 4; ++r) {
-    float g = txt_glyph(6 + r, px - vec2(58.0, 95.0 + float(r) * 13.0), 1.0);
+    float g = txt_glyph(6 + r, px - vec2(58.0, 93.0 + float(r) * 11.0), 1.0);
     vec3 col = (r == u_end_sel) ? vec3(1.0, 0.95, 0.55) : vec3(0.75, 0.75, 0.80);
     if (r == 0 && u_end_has_next == 0) col *= 0.45;
     pcol = mix(pcol, col, g);
   }
+  pcol = mix(pcol, vec3(0.98, 0.84, 0.42), txt_glyph(10, px - vec2(46.0, 140.0), 1.0));
   pcol = mix(pcol, vec3(0.55, 0.55, 0.62), txt_glyph(11, px - vec2(46.0, 152.0), 1.0));
   return mix(c, pcol, a);
 }
@@ -257,8 +258,9 @@ vec3 pause_page(vec3 c, vec2 px) {
     }
   }
 
-  // Versión en fila 11 abajo a la derecha.
-  c = mix(c, vec3(0.50, 0.50, 0.56), txt_glyph(11, px - vec2(212.0, 152.0), 1.0));
+  // Récord (fila 10) abajo a la izquierda y versión (fila 11) abajo a la derecha.
+  c = mix(c, vec3(0.95, 0.82, 0.42), txt_glyph(10, px - vec2(52.0, 145.0), 1.0));
+  c = mix(c, vec3(0.50, 0.50, 0.56), txt_glyph(11, px - vec2(212.0, 154.0), 1.0));
   return c;
 }
 

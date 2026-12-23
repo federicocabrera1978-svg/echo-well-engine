@@ -58,8 +58,9 @@ inline std::array<std::string, kTxtRows> controls_text(const PauseMenu& m) {
   return t;
 }
 
-// Fila 0 = PAUSA, 1..9 = opciones del menú con "> " en cursor(), última = versión.
-inline std::array<std::string, kTxtRows> pause_text(const PauseMenu& m, std::string_view version_str) {
+// Fila 0 = PAUSA, 1..9 = opciones del menú con "> " en cursor(), 10 = récord opcional, última = versión.
+inline std::array<std::string, kTxtRows> pause_text(const PauseMenu& m, std::string_view version_str,
+                                                    std::string_view record_line = {}) {
   std::array<std::string, kTxtRows> t{};
   t[0] = "PAUSA";
   const int pct = int(std::lround(std::clamp(m.volume_setting(), 0.f, 1.f) * 100.f));
@@ -76,6 +77,7 @@ inline std::array<std::string, kTxtRows> pause_text(const PauseMenu& m, std::str
   };
   for (int i = 0; i < PauseMenu::kItemCount; ++i)
     t[std::size_t(i + 1)] = std::string(m.cursor() == i ? "> " : "  ") + labels[std::size_t(i)];
+  if (!record_line.empty()) t[10] = std::string(record_line);
   t[kTxtRows - 1] = "V" + std::string(version_str);
   for (auto& s : t)
     if (s.size() > std::size_t(kTxtCols)) s.resize(std::size_t(kTxtCols));

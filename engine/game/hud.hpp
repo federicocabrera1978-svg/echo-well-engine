@@ -49,7 +49,8 @@ inline HudEvents populate_hud_and_overlays(FrameData& v, const Scene& scene, con
                                            const EndScreen& end_screen, const DialogueBox& dialogue,
                                            HudTracker& tracker, std::string_view version_str,
                                            bool map_open = false, int map_travel_cursor = -1,
-                                           bool show_timer = false, bool journal_open = false) {
+                                           bool show_timer = false, bool journal_open = false,
+                                           std::string_view record_line = {}) {
   v.pause = menu.open() ? 1 : 0;
   v.pause_sel = menu.cursor();
   v.pause_vol = menu.volume_setting();
@@ -76,12 +77,12 @@ inline HudEvents populate_hud_and_overlays(FrameData& v, const Scene& scene, con
     v.ctl_wait = menu.waiting() ? 1 : 0;
     v.ctl_txt = pack_text(controls_text(menu));
   } else if (menu.open()) {
-    v.ctl_txt = pack_text(pause_text(menu, version_str));
+    v.ctl_txt = pack_text(pause_text(menu, version_str, record_line));
   }
   if (!menu.open() && end_screen.open()) {
     v.end_screen = 1;
-    v.end_sel = end_screen.cursor();
-    v.end_has_next = end_screen.stats().has_next ? 1 : 0;
+    v.end_sel = end_screen.entering_name() ? 1 : end_screen.cursor();
+    v.end_has_next = (end_screen.entering_name() || end_screen.stats().has_next) ? 1 : 0;
     v.end_true = end_screen.stats().true_ending ? 1 : 0;
     v.ctl_txt = pack_text(end_screen_text(end_screen));
   } else if (!menu.open() && dialogue.open()) {

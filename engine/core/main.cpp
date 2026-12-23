@@ -237,7 +237,9 @@ int main(int argc, char** argv) {
   double acc = 0, last = glfwGetTime(), r_down_since = -1;
   uint32_t pad_prev = 0;
   ew::game::Input latched_in;
-  glfwSetKeyCallback(win, [](GLFWwindow*, int k, int, int action, int) { if (action == GLFW_PRESS) g_last_key = k; });
+  glfwSetKeyCallback(win, [](GLFWwindow*, int k, int, int action, int) {
+    if (action == GLFW_PRESS || (action == GLFW_REPEAT && k == GLFW_KEY_BACKSPACE)) g_last_key = k;
+  });
 
   const double t_loop = glfwGetTime();
   while (!glfwWindowShouldClose(win)) {
@@ -345,8 +347,29 @@ int main(int argc, char** argv) {
       } else if (end_screen.open()) {
         map_open = false;
         journal_open = false;
-        if (nav_toggle) ei.toggle = true;
-        else if (flow.sim().finish_t() >= 0.35f) { ei.up = nav_up; ei.down = nav_dn; ei.confirm = nav_ok; }
+        if (end_screen.entering_name()) {
+          if (nav_toggle) {
+            ei.toggle = true;
+          } else if (flow.sim().finish_t() >= 0.35f) {
+            int k = g_last_key;
+            if (k >= GLFW_KEY_KP_0 && k <= GLFW_KEY_KP_9) k = '0' + (k - GLFW_KEY_KP_0);
+            if (k == GLFW_KEY_KP_SUBTRACT) k = '-';
+            const bool pad_a_edge = pad_a && !((pad_prev >> unsigned(GLFW_GAMEPAD_BUTTON_A)) & 1u);
+            const bool pad_u_edge = pad_du && !((pad_prev >> unsigned(GLFW_GAMEPAD_BUTTON_DPAD_UP)) & 1u);
+            const bool pad_d_edge = pad_dd && !((pad_prev >> unsigned(GLFW_GAMEPAD_BUTTON_DPAD_DOWN)) & 1u);
+            const bool pad_l_edge = pad_dl && !((pad_prev >> unsigned(GLFW_GAMEPAD_BUTTON_DPAD_LEFT)) & 1u);
+            const bool pad_r_edge = pad_dr && !((pad_prev >> unsigned(GLFW_GAMEPAD_BUTTON_DPAD_RIGHT)) & 1u);
+            ei.confirm = (k == GLFW_KEY_ENTER || k == GLFW_KEY_KP_ENTER || pad_a_edge);
+            ei.up = (k == GLFW_KEY_UP || pad_u_edge);
+            ei.down = (k == GLFW_KEY_DOWN || pad_d_edge);
+            ei.left = (k == GLFW_KEY_LEFT || pad_l_edge);
+            ei.right = (k == GLFW_KEY_RIGHT || pad_r_edge);
+            if (!ei.confirm && !ei.up && !ei.down && !ei.left && !ei.right) ei.key = k;
+          }
+        } else {
+          if (nav_toggle) ei.toggle = true;
+          else if (flow.sim().finish_t() >= 0.35f) { ei.up = nav_up; ei.down = nav_dn; ei.confirm = nav_ok; }
+        }
       } else if (journal_open) {
         if (map_toggle) { journal_open = false; map_open = true; map_travel_cursor = 0; }
         else if (nav_toggle || journal_toggle || (pad_b && !m_b_was)) journal_open = false;
@@ -401,6 +424,12 @@ int main(int argc, char** argv) {
       ++sim_steps;
     }
     const auto eact = end_screen.handle(ei);
+    if (eact == ew::game::EndAction::SaveRecord) {
+      if (flow.commit_high_score(end_screen.confirmed_name(), flow.sim().hero(), end_screen.stats().score)) {
+        std::printf("echo_engine: ¡nuevo récord! %u pts — %s (%s)\n", end_screen.stats().score,
+                    end_screen.confirmed_name().c_str(), ew::game::hero_short_label(flow.sim().hero()));
+      }
+    }
     if (eact == ew::game::EndAction::Quit) glfwSetWindowShouldClose(win, GLFW_TRUE);
     if (eact == ew::game::EndAction::OpenMenu) menu.open_at(ew::game::PauseMenu::kSeguir);
     if (eact == ew::game::EndAction::RestartLevel) {
@@ -497,9 +526,11 @@ int main(int argc, char** argv) {
     const bool overlay_open = dialogue.open() || menu.open() || end_screen.open() || map_open || journal_open;
     const int preview_hero = menu.in_hero_select() ? menu.hero_cursor() : -1;
     ew::game::build_world_frame(v, flow.scene(), flow.sim(), float(now), demo, overlay_open, false, preview_hero);
+    const std::string record_line =
+        flow.best_score().valid() ? ew::game::format_record_line(flow.best_score()) : std::string{};
     const auto hev = ew::game::populate_hud_and_overlays(v, flow.scene(), flow.sim(), menu, end_screen, dialogue, hud,
                                                          EW_VERSION, map_open, map_travel_cursor, show_timer,
-                                                         journal_open);
+                                                         journal_open, record_line);
     if (hev.new_item) std::printf("echo_engine: ¡huevo! %d/%d\n", v.items, v.items_total);
     if (hev.new_double_jump) std::printf("echo_engine: ¡habilidad desbloqueada! doble salto\n");
     if (hev.new_dash) std::printf("echo_engine: ¡habilidad desbloqueada! embestida (dash)\n");
