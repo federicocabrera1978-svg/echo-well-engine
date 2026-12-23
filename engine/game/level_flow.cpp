@@ -5,6 +5,22 @@
 #include "game/minimap.hpp"
 
 namespace ew::game {
+namespace {
+
+bool safe_load_scene(Scene& sc, const std::string& p, std::string& err) {
+  if (p.empty() || p.find("..") != std::string::npos) {
+    err = "ruta de mapa inválida";
+    return false;
+  }
+  return sc.load(p, err);
+}
+
+HighScoreError safe_read_highscore(const std::string& p, HighScoreEntry& out) {
+  if (p.empty() || p.find("..") != std::string::npos) return HighScoreError::BadField;
+  return read_highscore_file(p, out);
+}
+
+}  // namespace
 
 LevelFlow::SaveKey LevelFlow::current_save_key(const PauseMenu& menu) const {
   if (!scene_ || !sim_) return {};
@@ -30,12 +46,8 @@ bool LevelFlow::write_save(SaveData d, const PauseMenu& menu) {
 }
 
 bool LevelFlow::init(const LevelFlowConfig& cfg, std::string& err) {
-  if (cfg.map_path.empty() || cfg.map_path.find("..") != std::string::npos) {
-    err = "ruta de mapa inválida";
-    return false;
-  }
   auto next_scene = std::make_unique<Scene>();
-  if (!next_scene->load(cfg.map_path, err)) return false;
+  if (!safe_load_scene(*next_scene, cfg.map_path, err)) return false;
   auto next_sim = std::make_unique<Sim>(*next_scene);
   if (cfg.has_start) {  // --start X Y: aparece en otro punto (p. ej. probar otro chunk)
     auto& p = next_sim->world().points()[next_sim->player_index()];
@@ -78,9 +90,9 @@ void LevelFlow::init_save(bool nosave, bool demo, bool has_start, int max_frames
       highscore_path_ = ew::core::join(dir, kHighScoreFileName);
     }
   }
-  if (!highscore_path_.empty() && highscore_path_.find("..") == std::string::npos) {
+  if (!highscore_path_.empty()) {
     HighScoreEntry hs;
-    if (read_highscore_file(highscore_path_, hs) == HighScoreError::None && hs.valid()) best_score_ = hs;
+    if (safe_read_highscore(highscore_path_, hs) == HighScoreError::None && hs.valid()) best_score_ = hs;
   }
   auto save_matches = [&](const SaveData& d) {
     return scene_ && d.map == scene_->map().string_at(1) && d.active.size() == scene_->entities().size();
@@ -131,7 +143,7 @@ std::string LevelFlow::resolve_next_map() const {
 bool LevelFlow::load_level(const std::string& path, uint32_t carry_abilities, EndScreen& end_screen,
                            DialogueBox& dialogue, HudTracker& hud, std::string& err, HeroKind carry_hero) {
   auto next_scene = std::make_unique<Scene>();
-  if (!next_scene->load(path, err)) return false;
+  if (!safe_load_scene(*next_scene, path, err)) return false;
   auto next_sim = std::make_unique<Sim>(*next_scene);
   next_sim->set_hero(carry_hero);
   if (carry_abilities) next_sim->set_abilities(carry_abilities);
