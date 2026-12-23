@@ -42,6 +42,7 @@ struct Input {
   bool restart = false;      // flanco: R corto → último checkpoint (o spawn)
   bool restart_full = false; // flanco: R largo → spawn inicial, estado limpio
   bool dash = false;         // flanco: embestida rápida (E / X / K / Shift der. o pad X/B)
+  bool attack = false;       // flanco: ataque con arma del héroe (F / J)
 };
 
 class Sim {
@@ -275,6 +276,10 @@ class Sim {
   struct Fireball {
     float x = 0, y = 0, vx = 0, vy = 0, life = 0;
   };
+  struct PlayerArrow {
+    float x = 0, y = 0, vx = 0, vy = 0, life = 0;
+    int dir = 1;
+  };
   struct Imp {
     float x = 0, y = 0, home_x = 0, home_y = 0;
     int dir = 1;
@@ -300,6 +305,10 @@ class Sim {
   int boss_count() const { return int(bosses_.size()); }
   const Boss& boss(int i) const { return bosses_[std::size_t(i)]; }
   const std::vector<Fireball>& fireballs() const { return fireballs_; }
+  const std::vector<PlayerArrow>& arrows() const { return arrows_; }
+  float attack_timer() const { return attack_timer_; }
+  int attack_dir() const { return attack_dir_; }
+  WeaponKind weapon_kind() const { return hero_weapon(hero_); }
   int imp_count() const { return int(imps_.size()); }
   const Imp& imp(int i) const { return imps_[std::size_t(i)]; }
   int bat_count() const { return int(bats_.size()); }
@@ -476,6 +485,10 @@ class Sim {
   float elapsed_sec_ = 0.f;
   std::vector<Boss> bosses_;
   std::vector<Fireball> fireballs_;
+  std::vector<PlayerArrow> arrows_;
+  float attack_timer_ = 0.f;
+  float attack_cooldown_ = 0.f;
+  int attack_dir_ = 1;
   std::vector<Imp> imps_;
   std::vector<Bat> bats_;
   std::vector<Crustacean> crustaceans_;
@@ -499,6 +512,7 @@ class Sim {
   void check_dialogs_proximity();
   void reset_bosses(bool keep_defeated);
   void advance_bosses();
+  void advance_weapons();
   void collide_bosses();
   void check_gravity_flips();
   void rearm_flips();

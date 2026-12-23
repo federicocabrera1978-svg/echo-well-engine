@@ -454,6 +454,21 @@ inline void build_world_frame(FrameData& v, Scene& scene, const Sim& sim, float 
     push_marker(v, fb.x, fb.y, Sim::kFireballRadius + 1.f, 0, 0.96f, 0.34f, 0.08f);
     push_marker(v, fb.x, fb.y, 1.8f, 0, 1.0f, 0.92f, 0.45f);
   }
+  for (const auto& ar : sim.arrows()) {
+    push_marker(v, ar.x - float(ar.dir) * 3.f, ar.y, 1.6f, 0, 0.55f, 0.95f, 0.65f);
+    push_marker(v, ar.x, ar.y, 2.1f, 0, 0.98f, 0.98f, 0.90f);
+  }
+  if (sim.attack_timer() > 0.f) {
+    const auto ppos = sim.player().pos;
+    const float dir = float(sim.attack_dir());
+    const bool is_axe = (sim.weapon_kind() == WeaponKind::Axe);
+    const float r0 = is_axe ? 4.2f : 3.2f;
+    const float cr = is_axe ? 0.98f : 0.72f;
+    const float cg = is_axe ? 0.62f : 0.94f;
+    const float cb = is_axe ? 0.18f : 1.00f;
+    push_marker(v, ppos.x + dir * 10.f, ppos.y - 3.f, r0, 0, cr, cg, cb);
+    push_marker(v, ppos.x + dir * 18.f, ppos.y - 1.f, r0 * 0.85f, 0, 1.0f, 0.96f, 0.82f);
+  }
   for (int ii = 0; ii < sim.imp_count(); ++ii) {  // diablillos menores (caen con pisotón o Dash)
     const auto& im = sim.imp(ii);
     if (im.defeated) continue;

@@ -203,6 +203,9 @@ void Sim::reset_crustaceans() {
 
 void Sim::reset_bosses(bool keep_defeated) {
   fireballs_.clear();
+  arrows_.clear();
+  attack_timer_ = 0.f;
+  attack_cooldown_ = 0.f;
   for (auto& b : bosses_) {
     if (keep_defeated && b.defeated) continue;
     b.x = b.home_x;
@@ -1049,12 +1052,35 @@ void Sim::step(const Input& in) {
   }
   apply_flood();
   elapsed_sec_ += kDt;
+  if (attack_cooldown_ > 0.f) attack_cooldown_ = std::max(0.f, attack_cooldown_ - kDt);
+  if (attack_timer_ > 0.f) attack_timer_ = std::max(0.f, attack_timer_ - kDt);
+  if (in.attack && attack_cooldown_ <= 0.f && !held_) {
+    const auto& pl_atk = world_.points()[player_];
+    const WeaponKind wk = weapon_kind();
+    if (wk == WeaponKind::Sword) {
+      attack_timer_ = 0.14f;
+      attack_cooldown_ = 0.24f;
+      attack_dir_ = facing_;
+      sfx_ |= 1024u;
+    } else if (wk == WeaponKind::Axe) {
+      attack_timer_ = 0.20f;
+      attack_cooldown_ = 0.42f;
+      attack_dir_ = facing_;
+      sfx_ |= 1024u;
+    } else if (wk == WeaponKind::Bow && arrows_.size() < 4) {
+      arrows_.push_back({pl_atk.pos.x + float(facing_) * 6.f, pl_atk.pos.y - 2.f,
+                         float(facing_) * 240.f, -18.f, 0.65f, facing_});
+      attack_cooldown_ = 0.30f;
+      sfx_ |= 16u;
+    }
+  }
   for (auto& w : water_) { w.interact(world_); w.step(); }
   advance_movers();
   advance_bosses();
   advance_imps();
   advance_bats();
   advance_crustaceans();
+  advance_weapons();
   carry_player();
   if (wind_.enabled()) {
     for (int r = 0; r < rope_count(); ++r) {
@@ -1997,6 +2023,123 @@ void Sim::collide_crustaceans(float pre_vy) {
     if (invuln_ > 0) continue;
     take_hit(cr.x, cr.y - kCrustaceanH * 0.5f);
     return;
+  }
+}
+
+void Sim::advance_weapons() {
+  auto hit_boss = [&](Boss& b, int dmg) {
+    b.hits = std::min(b.max_hits(), b.hits + dmg);
+    b.hurt = kBossHurtSec;
+    sfx_ |= 16u | 1024u;
+    trigger_impact(kHitstopEnemyFrames, kShakeBossAmp, 10);
+    if (b.hits >= b.max_hits()) {
+      b.defeated = true;
+      fireballs_.clear();
+      scene_.set_linked(b.ent, true);
+      const float cy = b.y - b.height() * 0.5f;
+      const BossKind kind = b.dragon ? BossKind::Wyrm : (b.sentinel ? BossKind::Sentinel : (b.pepe ? BossKind::Pepe : (b.guardian2 ? BossKind::Guardian2 : BossKind::Watcher)));
+      victory_.start(b.x, cy, kind);
+    }
+  };
+  auto box_hit = [](float ax0, float ax1, float ay0, float ay1, float bx0, float bx1, float by0, float by1) {
+    return ax0 <= bx1 && ax1 >= bx0 && ay0 <= by1 && ay1 >= by0;
+  };
+
+  if (attack_timer_ > 0.f) {
+    const auto& pl = world_.points()[player_];
+    const bool is_axe = (weapon_kind() == WeaponKind::Axe);
+    const float reach = is_axe ? 26.f : 22.f;
+    const int dmg = is_axe ? 2 : 1;
+    const float x0 = attack_dir_ > 0 ? pl.pos.x : pl.pos.x - reach;
+    const float x1 = attack_dir_ > 0 ? pl.pos.x + reach : pl.pos.x;
+    const float y0 = pl.pos.y - 12.f;
+    const float y1 = pl.pos.y + 8.f;
+    for (auto& im : imps_) {
+      if (im.defeated) continue;
+      if (box_hit(x0, x1, y0, y1, im.x - kImpW * 0.5f, im.x + kImpW * 0.5f, im.y - kImpH, im.y)) {
+        im.defeated = true;
+        sfx_ |= 1024u;
+        trigger_impact(3, 2.2f, 8);
+      }
+    }
+    for (auto& bt : bats_) {
+      if (bt.defeated) continue;
+      if (box_hit(x0, x1, y0, y1, bt.x - 6.f, bt.x + 6.f, bt.y - 6.f, bt.y + 6.f)) {
+        bt.defeated = true;
+        sfx_ |= 1024u;
+        trigger_impact(3, 2.0f, 8);
+      }
+    }
+    for (auto& cr : crustaceans_) {
+      if (cr.defeated) continue;
+      if (box_hit(x0, x1, y0, y1, cr.x - kCrustaceanW * 0.5f, cr.x + kCrustaceanW * 0.5f, cr.y - kCrustaceanH, cr.y)) {
+        cr.defeated = true;
+        sfx_ |= 512u | 1024u;
+        trigger_impact(kHitstopEnemyFrames, kShakeBreakAmp, 9);
+      }
+    }
+    for (auto& b : bosses_) {
+      if (b.defeated || b.hurt > 0.f) continue;
+      const float bw = b.width(), bh = b.height();
+      if (box_hit(x0, x1, y0, y1, b.x - bw * 0.5f, b.x + bw * 0.5f, b.y - bh, b.y)) {
+        hit_boss(b, dmg);
+      }
+    }
+  }
+
+  for (std::size_t i = 0; i < arrows_.size();) {
+    auto& a = arrows_[i];
+    a.x += a.vx * kDt;
+    a.vy += 65.f * kDt;
+    a.y += a.vy * kDt;
+    a.life -= kDt;
+    bool hit = (a.life <= 0.f || scene_.solid_px(a.x, a.y));
+    if (!hit) {
+      for (auto& im : imps_) {
+        if (im.defeated) continue;
+        if (box_hit(a.x - 3.f, a.x + 3.f, a.y - 3.f, a.y + 3.f, im.x - kImpW * 0.5f, im.x + kImpW * 0.5f, im.y - kImpH, im.y)) {
+          im.defeated = true;
+          sfx_ |= 1024u;
+          hit = true;
+          break;
+        }
+      }
+    }
+    if (!hit) {
+      for (auto& bt : bats_) {
+        if (bt.defeated) continue;
+        if (box_hit(a.x - 3.f, a.x + 3.f, a.y - 3.f, a.y + 3.f, bt.x - 6.f, bt.x + 6.f, bt.y - 6.f, bt.y + 6.f)) {
+          bt.defeated = true;
+          sfx_ |= 1024u;
+          hit = true;
+          break;
+        }
+      }
+    }
+    if (!hit) {
+      for (auto& cr : crustaceans_) {
+        if (cr.defeated) continue;
+        if (box_hit(a.x - 3.f, a.x + 3.f, a.y - 3.f, a.y + 3.f, cr.x - kCrustaceanW * 0.5f, cr.x + kCrustaceanW * 0.5f, cr.y - kCrustaceanH, cr.y)) {
+          cr.defeated = true;
+          sfx_ |= 512u | 1024u;
+          hit = true;
+          break;
+        }
+      }
+    }
+    if (!hit) {
+      for (auto& b : bosses_) {
+        if (b.defeated || b.hurt > 0.f) continue;
+        const float bw = b.width(), bh = b.height();
+        if (box_hit(a.x - 3.f, a.x + 3.f, a.y - 3.f, a.y + 3.f, b.x - bw * 0.5f, b.x + bw * 0.5f, b.y - bh, b.y)) {
+          hit_boss(b, 1);
+          hit = true;
+          break;
+        }
+      }
+    }
+    if (hit) arrows_.erase(arrows_.begin() + std::ptrdiff_t(i));
+    else ++i;
   }
 }
 
