@@ -22,14 +22,9 @@ LevelFlow::SaveKey LevelFlow::current_save_key(const PauseMenu& menu) const {
 }
 
 bool LevelFlow::write_save(SaveData d, const PauseMenu& menu) {
-  d.volume = menu.volume_setting();
-  d.muted = menu.muted();
+  d.volume = menu.volume_setting(); d.muted = menu.muted();
   d.bind = menu.bindings();
-  if (best_score_.valid() && best_score_.score >= d.best_score) {
-    d.best_score = best_score_.score;
-    d.best_hero = best_score_.hero;
-    d.best_name = best_score_.name;
-  }
+  if (best_score_.valid() && best_score_.score >= d.best_score) { d.best_score = best_score_.score; d.best_hero = best_score_.hero; d.best_name = best_score_.name; }
   last_save_ok_ = (write_save_file(save_path_, d) == SaveError::None);
   return last_save_ok_;
 }

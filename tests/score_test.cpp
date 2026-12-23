@@ -32,12 +32,8 @@ void set_env_var(const char* name, const std::string& val) {
 
 }  // namespace
 
-int main(int argc, char** argv) {
-  if (argc < 2) {
-    std::fprintf(stderr, "uso: score_test <slice.ewmap>\n");
-    return 2;
-  }
-  const std::string slice_path = argv[1];
+int main() {
+  const std::string slice_path = EW_TEST_SLICE_MAP;
 
   // 1) Fórmula de puntaje determinista: recompensa huevos, enemigos, bosses, velocidad, sin muertes y desafío.
   {

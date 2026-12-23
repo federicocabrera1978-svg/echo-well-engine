@@ -566,8 +566,9 @@ add_test(NAME end_screen COMMAND end_screen_test ${EW_SLICE_MAP} ${EW_ABILITY_MA
 
 add_executable(score_test tests/score_test.cpp)
 target_link_libraries(score_test PRIVATE echo_game)
+target_compile_definitions(score_test PRIVATE EW_TEST_SLICE_MAP="${EW_SLICE_MAP}")
 add_dependencies(score_test ew_maps)
-add_test(NAME score_highscore COMMAND score_test ${EW_SLICE_MAP})
+add_test(NAME score_highscore COMMAND score_test)
 
 add_executable(level_flow_test tests/level_flow_test.cpp)
 target_link_libraries(level_flow_test PRIVATE echo_game)
