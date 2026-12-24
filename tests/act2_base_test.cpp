@@ -37,7 +37,7 @@ int main(int argc, char** argv) {
     if (i + 1 < 8) {
       CHECK(game::next_campaign_map(eps[i]) == eps[i + 1]);
     } else {
-      CHECK(game::next_campaign_map(eps[i]).empty());
+      CHECK(game::next_campaign_map(eps[i]) == "act3");
     }
   }
 

@@ -116,7 +116,8 @@ int main(int argc, char** argv) {
     CHECK(next_campaign_map("level2") == "level3");
     CHECK(next_campaign_map("level3") == "ep1");
     CHECK(next_campaign_map("world") == "ep1");
-    CHECK(next_campaign_map("ep8") == "");
+    CHECK(next_campaign_map("ep8") == "act3");
+    CHECK(next_campaign_map("act3") == "");
     CHECK(next_campaign_map("otro") == "");
     CHECK(is_act_finale("world") && is_act_finale("level3") && is_act_finale("ep8"));
     CHECK(!is_act_finale("slice") && !is_act_finale("ep1"));

@@ -150,9 +150,14 @@ void Sim::build() {
   };
   for (std::size_t i = 0; i < es.size(); ++i) {
     if (es[i].type == "imp") {
-      imps_.push_back({es[i].x, es[i].y, es[i].x, es[i].y, 1, 1, kImpMaxHp, kImpMaxHp, 0.f, false, i});
+      imps_.push_back({es[i].x, es[i].y, es[i].x, es[i].y, 1, 1, kImpMaxHp, kImpMaxHp, 0.f, false, i, false, 0.f});
       const float x2 = twin_x(es[i].x, es[i].y, 16.f);
-      imps_.push_back({x2, es[i].y, x2, es[i].y, -1, -1, kImpMaxHp, kImpMaxHp, 0.f, false, i});
+      imps_.push_back({x2, es[i].y, x2, es[i].y, -1, -1, kImpMaxHp, kImpMaxHp, 0.f, false, i, false, 0.f});
+      continue;
+    }
+    if (es[i].type == "pepe_ling") {
+      imps_.push_back({es[i].x, es[i].y, es[i].x, es[i].y, (i & 1u) ? -1 : 1, (i & 1u) ? -1 : 1,
+                       kImpMaxHp, kImpMaxHp, 0.f, false, i, true, float(i % 7) * 0.6f});
       continue;
     }
     if (es[i].type == "bat") {
@@ -1911,7 +1916,9 @@ void Sim::advance_imps() {
   for (auto& im : imps_) {
     if (im.defeated) continue;
     if (im.hurt > 0.f) im.hurt = std::max(0.f, im.hurt - kDt);
-    im.x += float(im.dir) * kImpSpeed * kDt;
+    im.phase += kDt * 5.2f;
+    const float spd = im.pepe_ling ? (kImpSpeed * (0.45f + 0.85f * std::max(0.f, std::sin(im.phase)))) : kImpSpeed;
+    im.x += float(im.dir) * spd * kDt;
     if (im.x > im.home_x + kImpRange) { im.x = im.home_x + kImpRange; im.dir = -1; }
     if (im.x < im.home_x - kImpRange) { im.x = im.home_x - kImpRange; im.dir = 1; }
   }

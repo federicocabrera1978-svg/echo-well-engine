@@ -1,0 +1,730 @@
+# act3.yaml — Acto III: La Superficie (mundo abierto 20x5 = 100 zonas, 6400x920 px).
+# Generado automáticamente por tools/gen_act3.py — NO editar a mano.
+name: act3
+size_chunks: [20, 5]
+
+fill:
+  VIS: 0
+
+rects:
+  # Fronteras exteriores abiertas (sin techo: cielo abierto de superficie)
+  - {layer: COL, x: 0, y: 0, w: 1, h: 115, tile: 1}
+  - {layer: VIS, x: 0, y: 0, w: 1, h: 115, tile: 17}
+  - {layer: COL, x: 799, y: 0, w: 1, h: 115, tile: 1}
+  - {layer: VIS, x: 799, y: 0, w: 1, h: 115, tile: 17}
+  # Pradera / suelo base continuo de la superficie (cy=4, ty=111..114)
+  - {layer: COL, x: 1, y: 111, w: 798, h: 4, tile: 1}
+  - {layer: VIS, x: 1, y: 111, w: 798, h: 4, tile: 17}
+  - {layer: COL, x: 6, y: 18, w: 26, h: 1, tile: 3}
+  - {layer: VIS, x: 6, y: 18, w: 26, h: 1, tile: 5}
+  - {layer: COL, x: 6, y: 41, w: 26, h: 1, tile: 3}
+  - {layer: VIS, x: 6, y: 41, w: 26, h: 1, tile: 5}
+  - {layer: COL, x: 6, y: 64, w: 26, h: 1, tile: 3}
+  - {layer: VIS, x: 6, y: 64, w: 26, h: 1, tile: 5}
+  - {layer: COL, x: 6, y: 87, w: 26, h: 1, tile: 3}
+  - {layer: VIS, x: 6, y: 87, w: 26, h: 1, tile: 5}
+  # Árbol gigante trepable zona cx=1
+  - {layer: COL, x: 62, y: 20, w: 2, h: 85, tile: 1}
+  - {layer: VIS, x: 62, y: 20, w: 2, h: 85, tile: 9}
+  - {layer: COL, x: 44, y: 18, w: 32, h: 1, tile: 3}
+  - {layer: VIS, x: 44, y: 18, w: 32, h: 1, tile: 5}
+  - {layer: COL, x: 52, y: 29, w: 8, h: 1, tile: 3}
+  - {layer: VIS, x: 52, y: 29, w: 8, h: 1, tile: 5}
+  - {layer: COL, x: 44, y: 41, w: 32, h: 1, tile: 3}
+  - {layer: VIS, x: 44, y: 41, w: 32, h: 1, tile: 5}
+  - {layer: COL, x: 65, y: 52, w: 8, h: 1, tile: 3}
+  - {layer: VIS, x: 65, y: 52, w: 8, h: 1, tile: 5}
+  - {layer: COL, x: 44, y: 64, w: 32, h: 1, tile: 3}
+  - {layer: VIS, x: 44, y: 64, w: 32, h: 1, tile: 5}
+  - {layer: COL, x: 52, y: 75, w: 8, h: 1, tile: 3}
+  - {layer: VIS, x: 52, y: 75, w: 8, h: 1, tile: 5}
+  - {layer: COL, x: 44, y: 87, w: 32, h: 1, tile: 3}
+  - {layer: VIS, x: 44, y: 87, w: 32, h: 1, tile: 5}
+  - {layer: COL, x: 65, y: 98, w: 8, h: 1, tile: 3}
+  - {layer: VIS, x: 65, y: 98, w: 8, h: 1, tile: 5}
+  # Árbol gigante trepable zona cx=2
+  - {layer: COL, x: 98, y: 20, w: 2, h: 85, tile: 1}
+  - {layer: VIS, x: 98, y: 20, w: 2, h: 85, tile: 9}
+  - {layer: COL, x: 84, y: 18, w: 32, h: 1, tile: 3}
+  - {layer: VIS, x: 84, y: 18, w: 32, h: 1, tile: 5}
+  - {layer: COL, x: 88, y: 29, w: 8, h: 1, tile: 3}
+  - {layer: VIS, x: 88, y: 29, w: 8, h: 1, tile: 5}
+  - {layer: COL, x: 84, y: 41, w: 32, h: 1, tile: 3}
+  - {layer: VIS, x: 84, y: 41, w: 32, h: 1, tile: 5}
+  - {layer: COL, x: 101, y: 52, w: 8, h: 1, tile: 3}
+  - {layer: VIS, x: 101, y: 52, w: 8, h: 1, tile: 5}
+  - {layer: COL, x: 84, y: 64, w: 32, h: 1, tile: 3}
+  - {layer: VIS, x: 84, y: 64, w: 32, h: 1, tile: 5}
+  - {layer: COL, x: 88, y: 75, w: 8, h: 1, tile: 3}
+  - {layer: VIS, x: 88, y: 75, w: 8, h: 1, tile: 5}
+  - {layer: COL, x: 84, y: 87, w: 32, h: 1, tile: 3}
+  - {layer: VIS, x: 84, y: 87, w: 32, h: 1, tile: 5}
+  - {layer: COL, x: 101, y: 98, w: 8, h: 1, tile: 3}
+  - {layer: VIS, x: 101, y: 98, w: 8, h: 1, tile: 5}
+  # Foso de pinchos de superficie cx=2
+  - {layer: COL, x: 88, y: 111, w: 5, h: 1, tile: 0}
+  - {layer: VIS, x: 88, y: 111, w: 5, h: 1, tile: 0}
+  - {layer: META, x: 88, y: 111, w: 5, h: 2, tile: 4}
+  - {layer: VIS, x: 88, y: 112, w: 5, h: 1, tile: 11}
+  - {layer: COL, x: 89, y: 106, w: 3, h: 1, tile: 3}
+  - {layer: VIS, x: 89, y: 106, w: 3, h: 1, tile: 5}
+  # Árbol gigante trepable zona cx=3
+  - {layer: COL, x: 142, y: 20, w: 2, h: 85, tile: 1}
+  - {layer: VIS, x: 142, y: 20, w: 2, h: 85, tile: 9}
+  - {layer: COL, x: 124, y: 18, w: 32, h: 1, tile: 3}
+  - {layer: VIS, x: 124, y: 18, w: 32, h: 1, tile: 5}
+  - {layer: COL, x: 132, y: 29, w: 8, h: 1, tile: 3}
+  - {layer: VIS, x: 132, y: 29, w: 8, h: 1, tile: 5}
+  - {layer: COL, x: 124, y: 41, w: 32, h: 1, tile: 3}
+  - {layer: VIS, x: 124, y: 41, w: 32, h: 1, tile: 5}
+  - {layer: COL, x: 145, y: 52, w: 8, h: 1, tile: 3}
+  - {layer: VIS, x: 145, y: 52, w: 8, h: 1, tile: 5}
+  - {layer: COL, x: 124, y: 64, w: 32, h: 1, tile: 3}
+  - {layer: VIS, x: 124, y: 64, w: 32, h: 1, tile: 5}
+  - {layer: COL, x: 132, y: 75, w: 8, h: 1, tile: 3}
+  - {layer: VIS, x: 132, y: 75, w: 8, h: 1, tile: 5}
+  - {layer: COL, x: 124, y: 87, w: 32, h: 1, tile: 3}
+  - {layer: VIS, x: 124, y: 87, w: 32, h: 1, tile: 5}
+  - {layer: COL, x: 145, y: 98, w: 8, h: 1, tile: 3}
+  - {layer: VIS, x: 145, y: 98, w: 8, h: 1, tile: 5}
+  - {layer: META, x: 130, y: 63, w: 4, h: 1, tile: 4}
+  - {layer: VIS, x: 130, y: 63, w: 4, h: 1, tile: 11}
+  # Árbol gigante trepable zona cx=4
+  - {layer: COL, x: 178, y: 20, w: 2, h: 85, tile: 1}
+  - {layer: VIS, x: 178, y: 20, w: 2, h: 85, tile: 9}
+  - {layer: COL, x: 164, y: 18, w: 32, h: 1, tile: 3}
+  - {layer: VIS, x: 164, y: 18, w: 32, h: 1, tile: 5}
+  - {layer: COL, x: 168, y: 29, w: 8, h: 1, tile: 3}
+  - {layer: VIS, x: 168, y: 29, w: 8, h: 1, tile: 5}
+  - {layer: COL, x: 164, y: 41, w: 32, h: 1, tile: 3}
+  - {layer: VIS, x: 164, y: 41, w: 32, h: 1, tile: 5}
+  - {layer: COL, x: 181, y: 52, w: 8, h: 1, tile: 3}
+  - {layer: VIS, x: 181, y: 52, w: 8, h: 1, tile: 5}
+  - {layer: COL, x: 164, y: 64, w: 32, h: 1, tile: 3}
+  - {layer: VIS, x: 164, y: 64, w: 32, h: 1, tile: 5}
+  - {layer: COL, x: 168, y: 75, w: 8, h: 1, tile: 3}
+  - {layer: VIS, x: 168, y: 75, w: 8, h: 1, tile: 5}
+  - {layer: COL, x: 164, y: 87, w: 32, h: 1, tile: 3}
+  - {layer: VIS, x: 164, y: 87, w: 32, h: 1, tile: 5}
+  - {layer: COL, x: 181, y: 98, w: 8, h: 1, tile: 3}
+  - {layer: VIS, x: 181, y: 98, w: 8, h: 1, tile: 5}
+  # Foso de pinchos de superficie cx=4
+  - {layer: COL, x: 168, y: 111, w: 5, h: 1, tile: 0}
+  - {layer: VIS, x: 168, y: 111, w: 5, h: 1, tile: 0}
+  - {layer: META, x: 168, y: 111, w: 5, h: 2, tile: 4}
+  - {layer: VIS, x: 168, y: 112, w: 5, h: 1, tile: 11}
+  - {layer: COL, x: 169, y: 106, w: 3, h: 1, tile: 3}
+  - {layer: VIS, x: 169, y: 106, w: 3, h: 1, tile: 5}
+  # Árbol gigante trepable zona cx=5
+  - {layer: COL, x: 222, y: 20, w: 2, h: 85, tile: 1}
+  - {layer: VIS, x: 222, y: 20, w: 2, h: 85, tile: 9}
+  - {layer: COL, x: 204, y: 18, w: 32, h: 1, tile: 3}
+  - {layer: VIS, x: 204, y: 18, w: 32, h: 1, tile: 5}
+  - {layer: COL, x: 212, y: 29, w: 8, h: 1, tile: 3}
+  - {layer: VIS, x: 212, y: 29, w: 8, h: 1, tile: 5}
+  - {layer: COL, x: 204, y: 41, w: 32, h: 1, tile: 3}
+  - {layer: VIS, x: 204, y: 41, w: 32, h: 1, tile: 5}
+  - {layer: COL, x: 225, y: 52, w: 8, h: 1, tile: 3}
+  - {layer: VIS, x: 225, y: 52, w: 8, h: 1, tile: 5}
+  - {layer: COL, x: 204, y: 64, w: 32, h: 1, tile: 3}
+  - {layer: VIS, x: 204, y: 64, w: 32, h: 1, tile: 5}
+  - {layer: COL, x: 212, y: 75, w: 8, h: 1, tile: 3}
+  - {layer: VIS, x: 212, y: 75, w: 8, h: 1, tile: 5}
+  - {layer: COL, x: 204, y: 87, w: 32, h: 1, tile: 3}
+  - {layer: VIS, x: 204, y: 87, w: 32, h: 1, tile: 5}
+  - {layer: COL, x: 225, y: 98, w: 8, h: 1, tile: 3}
+  - {layer: VIS, x: 225, y: 98, w: 8, h: 1, tile: 5}
+  # Árbol gigante trepable zona cx=6
+  - {layer: COL, x: 258, y: 20, w: 2, h: 85, tile: 1}
+  - {layer: VIS, x: 258, y: 20, w: 2, h: 85, tile: 9}
+  - {layer: COL, x: 244, y: 18, w: 32, h: 1, tile: 3}
+  - {layer: VIS, x: 244, y: 18, w: 32, h: 1, tile: 5}
+  - {layer: COL, x: 248, y: 29, w: 8, h: 1, tile: 3}
+  - {layer: VIS, x: 248, y: 29, w: 8, h: 1, tile: 5}
+  - {layer: COL, x: 244, y: 41, w: 32, h: 1, tile: 3}
+  - {layer: VIS, x: 244, y: 41, w: 32, h: 1, tile: 5}
+  - {layer: COL, x: 261, y: 52, w: 8, h: 1, tile: 3}
+  - {layer: VIS, x: 261, y: 52, w: 8, h: 1, tile: 5}
+  - {layer: COL, x: 244, y: 64, w: 32, h: 1, tile: 3}
+  - {layer: VIS, x: 244, y: 64, w: 32, h: 1, tile: 5}
+  - {layer: COL, x: 248, y: 75, w: 8, h: 1, tile: 3}
+  - {layer: VIS, x: 248, y: 75, w: 8, h: 1, tile: 5}
+  - {layer: COL, x: 244, y: 87, w: 32, h: 1, tile: 3}
+  - {layer: VIS, x: 244, y: 87, w: 32, h: 1, tile: 5}
+  - {layer: COL, x: 261, y: 98, w: 8, h: 1, tile: 3}
+  - {layer: VIS, x: 261, y: 98, w: 8, h: 1, tile: 5}
+  # Foso de pinchos de superficie cx=6
+  - {layer: COL, x: 248, y: 111, w: 5, h: 1, tile: 0}
+  - {layer: VIS, x: 248, y: 111, w: 5, h: 1, tile: 0}
+  - {layer: META, x: 248, y: 111, w: 5, h: 2, tile: 4}
+  - {layer: VIS, x: 248, y: 112, w: 5, h: 1, tile: 11}
+  - {layer: COL, x: 249, y: 106, w: 3, h: 1, tile: 3}
+  - {layer: VIS, x: 249, y: 106, w: 3, h: 1, tile: 5}
+  - {layer: META, x: 250, y: 63, w: 4, h: 1, tile: 4}
+  - {layer: VIS, x: 250, y: 63, w: 4, h: 1, tile: 11}
+  # Árbol gigante trepable zona cx=7
+  - {layer: COL, x: 302, y: 20, w: 2, h: 85, tile: 1}
+  - {layer: VIS, x: 302, y: 20, w: 2, h: 85, tile: 9}
+  - {layer: COL, x: 284, y: 18, w: 32, h: 1, tile: 3}
+  - {layer: VIS, x: 284, y: 18, w: 32, h: 1, tile: 5}
+  - {layer: COL, x: 292, y: 29, w: 8, h: 1, tile: 3}
+  - {layer: VIS, x: 292, y: 29, w: 8, h: 1, tile: 5}
+  - {layer: COL, x: 284, y: 41, w: 32, h: 1, tile: 3}
+  - {layer: VIS, x: 284, y: 41, w: 32, h: 1, tile: 5}
+  - {layer: COL, x: 305, y: 52, w: 8, h: 1, tile: 3}
+  - {layer: VIS, x: 305, y: 52, w: 8, h: 1, tile: 5}
+  - {layer: COL, x: 284, y: 64, w: 32, h: 1, tile: 3}
+  - {layer: VIS, x: 284, y: 64, w: 32, h: 1, tile: 5}
+  - {layer: COL, x: 292, y: 75, w: 8, h: 1, tile: 3}
+  - {layer: VIS, x: 292, y: 75, w: 8, h: 1, tile: 5}
+  - {layer: COL, x: 284, y: 87, w: 32, h: 1, tile: 3}
+  - {layer: VIS, x: 284, y: 87, w: 32, h: 1, tile: 5}
+  - {layer: COL, x: 305, y: 98, w: 8, h: 1, tile: 3}
+  - {layer: VIS, x: 305, y: 98, w: 8, h: 1, tile: 5}
+  # Árbol gigante trepable zona cx=8
+  - {layer: COL, x: 338, y: 20, w: 2, h: 85, tile: 1}
+  - {layer: VIS, x: 338, y: 20, w: 2, h: 85, tile: 9}
+  - {layer: COL, x: 324, y: 18, w: 32, h: 1, tile: 3}
+  - {layer: VIS, x: 324, y: 18, w: 32, h: 1, tile: 5}
+  - {layer: COL, x: 328, y: 29, w: 8, h: 1, tile: 3}
+  - {layer: VIS, x: 328, y: 29, w: 8, h: 1, tile: 5}
+  - {layer: COL, x: 324, y: 41, w: 32, h: 1, tile: 3}
+  - {layer: VIS, x: 324, y: 41, w: 32, h: 1, tile: 5}
+  - {layer: COL, x: 341, y: 52, w: 8, h: 1, tile: 3}
+  - {layer: VIS, x: 341, y: 52, w: 8, h: 1, tile: 5}
+  - {layer: COL, x: 324, y: 64, w: 32, h: 1, tile: 3}
+  - {layer: VIS, x: 324, y: 64, w: 32, h: 1, tile: 5}
+  - {layer: COL, x: 328, y: 75, w: 8, h: 1, tile: 3}
+  - {layer: VIS, x: 328, y: 75, w: 8, h: 1, tile: 5}
+  - {layer: COL, x: 324, y: 87, w: 32, h: 1, tile: 3}
+  - {layer: VIS, x: 324, y: 87, w: 32, h: 1, tile: 5}
+  - {layer: COL, x: 341, y: 98, w: 8, h: 1, tile: 3}
+  - {layer: VIS, x: 341, y: 98, w: 8, h: 1, tile: 5}
+  # Foso de pinchos de superficie cx=8
+  - {layer: COL, x: 328, y: 111, w: 5, h: 1, tile: 0}
+  - {layer: VIS, x: 328, y: 111, w: 5, h: 1, tile: 0}
+  - {layer: META, x: 328, y: 111, w: 5, h: 2, tile: 4}
+  - {layer: VIS, x: 328, y: 112, w: 5, h: 1, tile: 11}
+  - {layer: COL, x: 329, y: 106, w: 3, h: 1, tile: 3}
+  - {layer: VIS, x: 329, y: 106, w: 3, h: 1, tile: 5}
+  # Árbol gigante trepable zona cx=9
+  - {layer: COL, x: 382, y: 20, w: 2, h: 85, tile: 1}
+  - {layer: VIS, x: 382, y: 20, w: 2, h: 85, tile: 9}
+  - {layer: COL, x: 364, y: 18, w: 32, h: 1, tile: 3}
+  - {layer: VIS, x: 364, y: 18, w: 32, h: 1, tile: 5}
+  - {layer: COL, x: 372, y: 29, w: 8, h: 1, tile: 3}
+  - {layer: VIS, x: 372, y: 29, w: 8, h: 1, tile: 5}
+  - {layer: COL, x: 364, y: 41, w: 32, h: 1, tile: 3}
+  - {layer: VIS, x: 364, y: 41, w: 32, h: 1, tile: 5}
+  - {layer: COL, x: 385, y: 52, w: 8, h: 1, tile: 3}
+  - {layer: VIS, x: 385, y: 52, w: 8, h: 1, tile: 5}
+  - {layer: COL, x: 364, y: 64, w: 32, h: 1, tile: 3}
+  - {layer: VIS, x: 364, y: 64, w: 32, h: 1, tile: 5}
+  - {layer: COL, x: 372, y: 75, w: 8, h: 1, tile: 3}
+  - {layer: VIS, x: 372, y: 75, w: 8, h: 1, tile: 5}
+  - {layer: COL, x: 364, y: 87, w: 32, h: 1, tile: 3}
+  - {layer: VIS, x: 364, y: 87, w: 32, h: 1, tile: 5}
+  - {layer: COL, x: 385, y: 98, w: 8, h: 1, tile: 3}
+  - {layer: VIS, x: 385, y: 98, w: 8, h: 1, tile: 5}
+  - {layer: META, x: 370, y: 63, w: 4, h: 1, tile: 4}
+  - {layer: VIS, x: 370, y: 63, w: 4, h: 1, tile: 11}
+  # Árbol gigante trepable zona cx=10
+  - {layer: COL, x: 418, y: 20, w: 2, h: 85, tile: 1}
+  - {layer: VIS, x: 418, y: 20, w: 2, h: 85, tile: 9}
+  - {layer: COL, x: 404, y: 18, w: 32, h: 1, tile: 3}
+  - {layer: VIS, x: 404, y: 18, w: 32, h: 1, tile: 5}
+  - {layer: COL, x: 408, y: 29, w: 8, h: 1, tile: 3}
+  - {layer: VIS, x: 408, y: 29, w: 8, h: 1, tile: 5}
+  - {layer: COL, x: 404, y: 41, w: 32, h: 1, tile: 3}
+  - {layer: VIS, x: 404, y: 41, w: 32, h: 1, tile: 5}
+  - {layer: COL, x: 421, y: 52, w: 8, h: 1, tile: 3}
+  - {layer: VIS, x: 421, y: 52, w: 8, h: 1, tile: 5}
+  - {layer: COL, x: 404, y: 64, w: 32, h: 1, tile: 3}
+  - {layer: VIS, x: 404, y: 64, w: 32, h: 1, tile: 5}
+  - {layer: COL, x: 408, y: 75, w: 8, h: 1, tile: 3}
+  - {layer: VIS, x: 408, y: 75, w: 8, h: 1, tile: 5}
+  - {layer: COL, x: 404, y: 87, w: 32, h: 1, tile: 3}
+  - {layer: VIS, x: 404, y: 87, w: 32, h: 1, tile: 5}
+  - {layer: COL, x: 421, y: 98, w: 8, h: 1, tile: 3}
+  - {layer: VIS, x: 421, y: 98, w: 8, h: 1, tile: 5}
+  # Foso de pinchos de superficie cx=10
+  - {layer: COL, x: 408, y: 111, w: 6, h: 1, tile: 0}
+  - {layer: VIS, x: 408, y: 111, w: 6, h: 1, tile: 0}
+  - {layer: META, x: 408, y: 111, w: 6, h: 2, tile: 4}
+  - {layer: VIS, x: 408, y: 112, w: 6, h: 1, tile: 11}
+  - {layer: COL, x: 409, y: 106, w: 3, h: 1, tile: 3}
+  - {layer: VIS, x: 409, y: 106, w: 3, h: 1, tile: 5}
+  # Árbol gigante trepable zona cx=11
+  - {layer: COL, x: 462, y: 20, w: 2, h: 85, tile: 1}
+  - {layer: VIS, x: 462, y: 20, w: 2, h: 85, tile: 9}
+  - {layer: COL, x: 444, y: 18, w: 32, h: 1, tile: 3}
+  - {layer: VIS, x: 444, y: 18, w: 32, h: 1, tile: 5}
+  - {layer: COL, x: 452, y: 29, w: 8, h: 1, tile: 3}
+  - {layer: VIS, x: 452, y: 29, w: 8, h: 1, tile: 5}
+  - {layer: COL, x: 444, y: 41, w: 32, h: 1, tile: 3}
+  - {layer: VIS, x: 444, y: 41, w: 32, h: 1, tile: 5}
+  - {layer: COL, x: 465, y: 52, w: 8, h: 1, tile: 3}
+  - {layer: VIS, x: 465, y: 52, w: 8, h: 1, tile: 5}
+  - {layer: COL, x: 444, y: 64, w: 32, h: 1, tile: 3}
+  - {layer: VIS, x: 444, y: 64, w: 32, h: 1, tile: 5}
+  - {layer: COL, x: 452, y: 75, w: 8, h: 1, tile: 3}
+  - {layer: VIS, x: 452, y: 75, w: 8, h: 1, tile: 5}
+  - {layer: COL, x: 444, y: 87, w: 32, h: 1, tile: 3}
+  - {layer: VIS, x: 444, y: 87, w: 32, h: 1, tile: 5}
+  - {layer: COL, x: 465, y: 98, w: 8, h: 1, tile: 3}
+  - {layer: VIS, x: 465, y: 98, w: 8, h: 1, tile: 5}
+  # Árbol gigante trepable zona cx=12
+  - {layer: COL, x: 498, y: 20, w: 2, h: 85, tile: 1}
+  - {layer: VIS, x: 498, y: 20, w: 2, h: 85, tile: 9}
+  - {layer: COL, x: 484, y: 18, w: 32, h: 1, tile: 3}
+  - {layer: VIS, x: 484, y: 18, w: 32, h: 1, tile: 5}
+  - {layer: COL, x: 488, y: 29, w: 8, h: 1, tile: 3}
+  - {layer: VIS, x: 488, y: 29, w: 8, h: 1, tile: 5}
+  - {layer: COL, x: 484, y: 41, w: 32, h: 1, tile: 3}
+  - {layer: VIS, x: 484, y: 41, w: 32, h: 1, tile: 5}
+  - {layer: COL, x: 501, y: 52, w: 8, h: 1, tile: 3}
+  - {layer: VIS, x: 501, y: 52, w: 8, h: 1, tile: 5}
+  - {layer: COL, x: 484, y: 64, w: 32, h: 1, tile: 3}
+  - {layer: VIS, x: 484, y: 64, w: 32, h: 1, tile: 5}
+  - {layer: COL, x: 488, y: 75, w: 8, h: 1, tile: 3}
+  - {layer: VIS, x: 488, y: 75, w: 8, h: 1, tile: 5}
+  - {layer: COL, x: 484, y: 87, w: 32, h: 1, tile: 3}
+  - {layer: VIS, x: 484, y: 87, w: 32, h: 1, tile: 5}
+  - {layer: COL, x: 501, y: 98, w: 8, h: 1, tile: 3}
+  - {layer: VIS, x: 501, y: 98, w: 8, h: 1, tile: 5}
+  # Foso de pinchos de superficie cx=12
+  - {layer: COL, x: 488, y: 111, w: 6, h: 1, tile: 0}
+  - {layer: VIS, x: 488, y: 111, w: 6, h: 1, tile: 0}
+  - {layer: META, x: 488, y: 111, w: 6, h: 2, tile: 4}
+  - {layer: VIS, x: 488, y: 112, w: 6, h: 1, tile: 11}
+  - {layer: COL, x: 489, y: 106, w: 3, h: 1, tile: 3}
+  - {layer: VIS, x: 489, y: 106, w: 3, h: 1, tile: 5}
+  - {layer: META, x: 490, y: 63, w: 4, h: 1, tile: 4}
+  - {layer: VIS, x: 490, y: 63, w: 4, h: 1, tile: 11}
+  # Árbol gigante trepable zona cx=13
+  - {layer: COL, x: 542, y: 20, w: 2, h: 85, tile: 1}
+  - {layer: VIS, x: 542, y: 20, w: 2, h: 85, tile: 9}
+  - {layer: COL, x: 524, y: 18, w: 32, h: 1, tile: 3}
+  - {layer: VIS, x: 524, y: 18, w: 32, h: 1, tile: 5}
+  - {layer: COL, x: 532, y: 29, w: 8, h: 1, tile: 3}
+  - {layer: VIS, x: 532, y: 29, w: 8, h: 1, tile: 5}
+  - {layer: COL, x: 524, y: 41, w: 32, h: 1, tile: 3}
+  - {layer: VIS, x: 524, y: 41, w: 32, h: 1, tile: 5}
+  - {layer: COL, x: 545, y: 52, w: 8, h: 1, tile: 3}
+  - {layer: VIS, x: 545, y: 52, w: 8, h: 1, tile: 5}
+  - {layer: COL, x: 524, y: 64, w: 32, h: 1, tile: 3}
+  - {layer: VIS, x: 524, y: 64, w: 32, h: 1, tile: 5}
+  - {layer: COL, x: 532, y: 75, w: 8, h: 1, tile: 3}
+  - {layer: VIS, x: 532, y: 75, w: 8, h: 1, tile: 5}
+  - {layer: COL, x: 524, y: 87, w: 32, h: 1, tile: 3}
+  - {layer: VIS, x: 524, y: 87, w: 32, h: 1, tile: 5}
+  - {layer: COL, x: 545, y: 98, w: 8, h: 1, tile: 3}
+  - {layer: VIS, x: 545, y: 98, w: 8, h: 1, tile: 5}
+  # Árbol gigante trepable zona cx=14
+  - {layer: COL, x: 578, y: 20, w: 2, h: 85, tile: 1}
+  - {layer: VIS, x: 578, y: 20, w: 2, h: 85, tile: 9}
+  - {layer: COL, x: 564, y: 18, w: 32, h: 1, tile: 3}
+  - {layer: VIS, x: 564, y: 18, w: 32, h: 1, tile: 5}
+  - {layer: COL, x: 568, y: 29, w: 8, h: 1, tile: 3}
+  - {layer: VIS, x: 568, y: 29, w: 8, h: 1, tile: 5}
+  - {layer: COL, x: 564, y: 41, w: 32, h: 1, tile: 3}
+  - {layer: VIS, x: 564, y: 41, w: 32, h: 1, tile: 5}
+  - {layer: COL, x: 581, y: 52, w: 8, h: 1, tile: 3}
+  - {layer: VIS, x: 581, y: 52, w: 8, h: 1, tile: 5}
+  - {layer: COL, x: 564, y: 64, w: 32, h: 1, tile: 3}
+  - {layer: VIS, x: 564, y: 64, w: 32, h: 1, tile: 5}
+  - {layer: COL, x: 568, y: 75, w: 8, h: 1, tile: 3}
+  - {layer: VIS, x: 568, y: 75, w: 8, h: 1, tile: 5}
+  - {layer: COL, x: 564, y: 87, w: 32, h: 1, tile: 3}
+  - {layer: VIS, x: 564, y: 87, w: 32, h: 1, tile: 5}
+  - {layer: COL, x: 581, y: 98, w: 8, h: 1, tile: 3}
+  - {layer: VIS, x: 581, y: 98, w: 8, h: 1, tile: 5}
+  # Foso de pinchos de superficie cx=14
+  - {layer: COL, x: 568, y: 111, w: 6, h: 1, tile: 0}
+  - {layer: VIS, x: 568, y: 111, w: 6, h: 1, tile: 0}
+  - {layer: META, x: 568, y: 111, w: 6, h: 2, tile: 4}
+  - {layer: VIS, x: 568, y: 112, w: 6, h: 1, tile: 11}
+  - {layer: COL, x: 569, y: 106, w: 3, h: 1, tile: 3}
+  - {layer: VIS, x: 569, y: 106, w: 3, h: 1, tile: 5}
+  # Árbol gigante trepable zona cx=15
+  - {layer: COL, x: 622, y: 20, w: 2, h: 85, tile: 1}
+  - {layer: VIS, x: 622, y: 20, w: 2, h: 85, tile: 9}
+  - {layer: COL, x: 604, y: 18, w: 32, h: 1, tile: 3}
+  - {layer: VIS, x: 604, y: 18, w: 32, h: 1, tile: 5}
+  - {layer: COL, x: 612, y: 29, w: 8, h: 1, tile: 3}
+  - {layer: VIS, x: 612, y: 29, w: 8, h: 1, tile: 5}
+  - {layer: COL, x: 604, y: 41, w: 32, h: 1, tile: 3}
+  - {layer: VIS, x: 604, y: 41, w: 32, h: 1, tile: 5}
+  - {layer: COL, x: 625, y: 52, w: 8, h: 1, tile: 3}
+  - {layer: VIS, x: 625, y: 52, w: 8, h: 1, tile: 5}
+  - {layer: COL, x: 604, y: 64, w: 32, h: 1, tile: 3}
+  - {layer: VIS, x: 604, y: 64, w: 32, h: 1, tile: 5}
+  - {layer: COL, x: 612, y: 75, w: 8, h: 1, tile: 3}
+  - {layer: VIS, x: 612, y: 75, w: 8, h: 1, tile: 5}
+  - {layer: COL, x: 604, y: 87, w: 32, h: 1, tile: 3}
+  - {layer: VIS, x: 604, y: 87, w: 32, h: 1, tile: 5}
+  - {layer: COL, x: 625, y: 98, w: 8, h: 1, tile: 3}
+  - {layer: VIS, x: 625, y: 98, w: 8, h: 1, tile: 5}
+  - {layer: META, x: 610, y: 63, w: 4, h: 1, tile: 4}
+  - {layer: VIS, x: 610, y: 63, w: 4, h: 1, tile: 11}
+  # Árbol gigante trepable zona cx=16
+  - {layer: COL, x: 658, y: 20, w: 2, h: 85, tile: 1}
+  - {layer: VIS, x: 658, y: 20, w: 2, h: 85, tile: 9}
+  - {layer: COL, x: 644, y: 18, w: 32, h: 1, tile: 3}
+  - {layer: VIS, x: 644, y: 18, w: 32, h: 1, tile: 5}
+  - {layer: COL, x: 648, y: 29, w: 8, h: 1, tile: 3}
+  - {layer: VIS, x: 648, y: 29, w: 8, h: 1, tile: 5}
+  - {layer: COL, x: 644, y: 41, w: 32, h: 1, tile: 3}
+  - {layer: VIS, x: 644, y: 41, w: 32, h: 1, tile: 5}
+  - {layer: COL, x: 661, y: 52, w: 8, h: 1, tile: 3}
+  - {layer: VIS, x: 661, y: 52, w: 8, h: 1, tile: 5}
+  - {layer: COL, x: 644, y: 64, w: 32, h: 1, tile: 3}
+  - {layer: VIS, x: 644, y: 64, w: 32, h: 1, tile: 5}
+  - {layer: COL, x: 648, y: 75, w: 8, h: 1, tile: 3}
+  - {layer: VIS, x: 648, y: 75, w: 8, h: 1, tile: 5}
+  - {layer: COL, x: 644, y: 87, w: 32, h: 1, tile: 3}
+  - {layer: VIS, x: 644, y: 87, w: 32, h: 1, tile: 5}
+  - {layer: COL, x: 661, y: 98, w: 8, h: 1, tile: 3}
+  - {layer: VIS, x: 661, y: 98, w: 8, h: 1, tile: 5}
+  # Foso de pinchos de superficie cx=16
+  - {layer: COL, x: 648, y: 111, w: 6, h: 1, tile: 0}
+  - {layer: VIS, x: 648, y: 111, w: 6, h: 1, tile: 0}
+  - {layer: META, x: 648, y: 111, w: 6, h: 2, tile: 4}
+  - {layer: VIS, x: 648, y: 112, w: 6, h: 1, tile: 11}
+  - {layer: COL, x: 649, y: 106, w: 3, h: 1, tile: 3}
+  - {layer: VIS, x: 649, y: 106, w: 3, h: 1, tile: 5}
+  # Árbol gigante trepable zona cx=17
+  - {layer: COL, x: 702, y: 20, w: 2, h: 85, tile: 1}
+  - {layer: VIS, x: 702, y: 20, w: 2, h: 85, tile: 9}
+  - {layer: COL, x: 684, y: 18, w: 32, h: 1, tile: 3}
+  - {layer: VIS, x: 684, y: 18, w: 32, h: 1, tile: 5}
+  - {layer: COL, x: 692, y: 29, w: 8, h: 1, tile: 3}
+  - {layer: VIS, x: 692, y: 29, w: 8, h: 1, tile: 5}
+  - {layer: COL, x: 684, y: 41, w: 32, h: 1, tile: 3}
+  - {layer: VIS, x: 684, y: 41, w: 32, h: 1, tile: 5}
+  - {layer: COL, x: 705, y: 52, w: 8, h: 1, tile: 3}
+  - {layer: VIS, x: 705, y: 52, w: 8, h: 1, tile: 5}
+  - {layer: COL, x: 684, y: 64, w: 32, h: 1, tile: 3}
+  - {layer: VIS, x: 684, y: 64, w: 32, h: 1, tile: 5}
+  - {layer: COL, x: 692, y: 75, w: 8, h: 1, tile: 3}
+  - {layer: VIS, x: 692, y: 75, w: 8, h: 1, tile: 5}
+  - {layer: COL, x: 684, y: 87, w: 32, h: 1, tile: 3}
+  - {layer: VIS, x: 684, y: 87, w: 32, h: 1, tile: 5}
+  - {layer: COL, x: 705, y: 98, w: 8, h: 1, tile: 3}
+  - {layer: VIS, x: 705, y: 98, w: 8, h: 1, tile: 5}
+  # Árbol gigante trepable zona cx=18
+  - {layer: COL, x: 738, y: 20, w: 2, h: 85, tile: 1}
+  - {layer: VIS, x: 738, y: 20, w: 2, h: 85, tile: 9}
+  - {layer: COL, x: 724, y: 18, w: 32, h: 1, tile: 3}
+  - {layer: VIS, x: 724, y: 18, w: 32, h: 1, tile: 5}
+  - {layer: COL, x: 728, y: 29, w: 8, h: 1, tile: 3}
+  - {layer: VIS, x: 728, y: 29, w: 8, h: 1, tile: 5}
+  - {layer: COL, x: 724, y: 41, w: 32, h: 1, tile: 3}
+  - {layer: VIS, x: 724, y: 41, w: 32, h: 1, tile: 5}
+  - {layer: COL, x: 741, y: 52, w: 8, h: 1, tile: 3}
+  - {layer: VIS, x: 741, y: 52, w: 8, h: 1, tile: 5}
+  - {layer: COL, x: 724, y: 64, w: 32, h: 1, tile: 3}
+  - {layer: VIS, x: 724, y: 64, w: 32, h: 1, tile: 5}
+  - {layer: COL, x: 728, y: 75, w: 8, h: 1, tile: 3}
+  - {layer: VIS, x: 728, y: 75, w: 8, h: 1, tile: 5}
+  - {layer: COL, x: 724, y: 87, w: 32, h: 1, tile: 3}
+  - {layer: VIS, x: 724, y: 87, w: 32, h: 1, tile: 5}
+  - {layer: COL, x: 741, y: 98, w: 8, h: 1, tile: 3}
+  - {layer: VIS, x: 741, y: 98, w: 8, h: 1, tile: 5}
+  - {layer: COL, x: 766, y: 18, w: 26, h: 1, tile: 3}
+  - {layer: VIS, x: 766, y: 18, w: 26, h: 1, tile: 5}
+  - {layer: COL, x: 766, y: 41, w: 26, h: 1, tile: 3}
+  - {layer: VIS, x: 766, y: 41, w: 26, h: 1, tile: 5}
+  - {layer: COL, x: 766, y: 64, w: 26, h: 1, tile: 3}
+  - {layer: VIS, x: 766, y: 64, w: 26, h: 1, tile: 5}
+  - {layer: COL, x: 766, y: 87, w: 26, h: 1, tile: 3}
+  - {layer: VIS, x: 766, y: 87, w: 26, h: 1, tile: 5}
+  # Muro del santuario final (cx=19, cy=4)
+  - {layer: COL, x: 790, y: 92, w: 1, h: 15, tile: 1}
+  - {layer: VIS, x: 790, y: 92, w: 1, h: 15, tile: 17}
+  - {layer: META, x: 793, y: 109, w: 3, h: 2, tile: 3}
+
+entities:
+  # Claro inicial de la Superficie (cx=0, cy=4): spawn + reliquias de movilidad
+  - {name: spawn, type: player_spawn, x: 48, y: 880}
+  - {name: lore_act3_intro, type: lore, x: 88, y: 880}
+  - {name: rel_a3_dj, type: ability_double_jump, x: 120, y: 880}
+  - {name: rel_a3_dash, type: ability_dash, x: 152, y: 880}
+  - {name: rel_a3_wc, type: ability_wall_climb, x: 184, y: 880}
+  - {name: rel_a3_rev, type: ability_reveal, x: 216, y: 880}
+  - {name: ck_a3_bosque, type: checkpoint, x: 680, y: 880}
+  - {name: ck_a3_copas, type: checkpoint, x: 1660, y: 320}
+  - {name: ck_a3_ruinas, type: checkpoint, x: 3260, y: 880}
+  - {name: ck_a3_torre, type: checkpoint, x: 4860, y: 504}
+  - {name: ck_a3_arena, type: checkpoint, x: 6096, y: 880}
+  # 100 Pepe-lings: 1 monstruo parecido a Pepe en cada zona (20x5)
+  - {name: pepe_z_0_0, type: pepe_ling, x: 112, y: 144}
+  - {name: pepe_z_1_0, type: pepe_ling, x: 449, y: 144}
+  - {name: pepe_z_2_0, type: pepe_ling, x: 786, y: 144}
+  - {name: pepe_z_3_0, type: pepe_ling, x: 1123, y: 144}
+  - {name: pepe_z_4_0, type: pepe_ling, x: 1460, y: 144}
+  - {name: pepe_z_5_0, type: pepe_ling, x: 1725, y: 144}
+  - {name: pepe_z_6_0, type: pepe_ling, x: 2062, y: 144}
+  - {name: pepe_z_7_0, type: pepe_ling, x: 2399, y: 144}
+  - {name: pepe_z_8_0, type: pepe_ling, x: 2736, y: 144}
+  - {name: pepe_z_9_0, type: pepe_ling, x: 3001, y: 144}
+  - {name: pepe_z_10_0, type: pepe_ling, x: 3338, y: 144}
+  - {name: pepe_z_11_0, type: pepe_ling, x: 3675, y: 144}
+  - {name: pepe_z_12_0, type: pepe_ling, x: 4012, y: 144}
+  - {name: pepe_z_13_0, type: pepe_ling, x: 4277, y: 144}
+  - {name: pepe_z_14_0, type: pepe_ling, x: 4614, y: 144}
+  - {name: pepe_z_15_0, type: pepe_ling, x: 4951, y: 144}
+  - {name: pepe_z_16_0, type: pepe_ling, x: 5288, y: 144}
+  - {name: pepe_z_17_0, type: pepe_ling, x: 5553, y: 144}
+  - {name: pepe_z_18_0, type: pepe_ling, x: 5890, y: 144}
+  - {name: pepe_z_19_0, type: pepe_ling, x: 6227, y: 144}
+  - {name: pepe_z_0_1, type: pepe_ling, x: 135, y: 328}
+  - {name: pepe_z_1_1, type: pepe_ling, x: 472, y: 328}
+  - {name: pepe_z_2_1, type: pepe_ling, x: 809, y: 328}
+  - {name: pepe_z_3_1, type: pepe_ling, x: 1074, y: 328}
+  - {name: pepe_z_4_1, type: pepe_ling, x: 1411, y: 328}
+  - {name: pepe_z_5_1, type: pepe_ling, x: 1748, y: 328}
+  - {name: pepe_z_6_1, type: pepe_ling, x: 2085, y: 328}
+  - {name: pepe_z_7_1, type: pepe_ling, x: 2422, y: 328}
+  - {name: pepe_z_8_1, type: pepe_ling, x: 2687, y: 328}
+  - {name: pepe_z_9_1, type: pepe_ling, x: 3024, y: 328}
+  - {name: pepe_z_10_1, type: pepe_ling, x: 3361, y: 328}
+  - {name: pepe_z_11_1, type: pepe_ling, x: 3698, y: 328}
+  - {name: pepe_z_12_1, type: pepe_ling, x: 3963, y: 328}
+  - {name: pepe_z_13_1, type: pepe_ling, x: 4300, y: 328}
+  - {name: pepe_z_14_1, type: pepe_ling, x: 4637, y: 328}
+  - {name: pepe_z_15_1, type: pepe_ling, x: 4974, y: 328}
+  - {name: pepe_z_16_1, type: pepe_ling, x: 5239, y: 328}
+  - {name: pepe_z_17_1, type: pepe_ling, x: 5576, y: 328}
+  - {name: pepe_z_18_1, type: pepe_ling, x: 5913, y: 328}
+  - {name: pepe_z_19_1, type: pepe_ling, x: 6250, y: 328}
+  - {name: pepe_z_0_2, type: pepe_ling, x: 158, y: 512}
+  - {name: pepe_z_1_2, type: pepe_ling, x: 495, y: 512}
+  - {name: pepe_z_2_2, type: pepe_ling, x: 760, y: 512}
+  - {name: pepe_z_3_2, type: pepe_ling, x: 1097, y: 512}
+  - {name: pepe_z_4_2, type: pepe_ling, x: 1434, y: 512}
+  - {name: pepe_z_5_2, type: pepe_ling, x: 1771, y: 512}
+  - {name: pepe_z_6_2, type: pepe_ling, x: 2036, y: 512}
+  - {name: pepe_z_7_2, type: pepe_ling, x: 2373, y: 512}
+  - {name: pepe_z_8_2, type: pepe_ling, x: 2710, y: 512}
+  - {name: pepe_z_9_2, type: pepe_ling, x: 3047, y: 512}
+  - {name: pepe_z_10_2, type: pepe_ling, x: 3312, y: 512}
+  - {name: pepe_z_11_2, type: pepe_ling, x: 3649, y: 512}
+  - {name: pepe_z_12_2, type: pepe_ling, x: 3986, y: 512}
+  - {name: pepe_z_13_2, type: pepe_ling, x: 4323, y: 512}
+  - {name: pepe_z_14_2, type: pepe_ling, x: 4660, y: 512}
+  - {name: pepe_z_15_2, type: pepe_ling, x: 4925, y: 512}
+  - {name: pepe_z_16_2, type: pepe_ling, x: 5262, y: 512}
+  - {name: pepe_z_17_2, type: pepe_ling, x: 5599, y: 512}
+  - {name: pepe_z_18_2, type: pepe_ling, x: 5936, y: 512}
+  - {name: pepe_z_19_2, type: pepe_ling, x: 6201, y: 512}
+  - {name: pepe_z_0_3, type: pepe_ling, x: 181, y: 696}
+  - {name: pepe_z_1_3, type: pepe_ling, x: 446, y: 696}
+  - {name: pepe_z_2_3, type: pepe_ling, x: 783, y: 696}
+  - {name: pepe_z_3_3, type: pepe_ling, x: 1120, y: 696}
+  - {name: pepe_z_4_3, type: pepe_ling, x: 1457, y: 696}
+  - {name: pepe_z_5_3, type: pepe_ling, x: 1722, y: 696}
+  - {name: pepe_z_6_3, type: pepe_ling, x: 2059, y: 696}
+  - {name: pepe_z_7_3, type: pepe_ling, x: 2396, y: 696}
+  - {name: pepe_z_8_3, type: pepe_ling, x: 2733, y: 696}
+  - {name: pepe_z_9_3, type: pepe_ling, x: 2998, y: 696}
+  - {name: pepe_z_10_3, type: pepe_ling, x: 3335, y: 696}
+  - {name: pepe_z_11_3, type: pepe_ling, x: 3672, y: 696}
+  - {name: pepe_z_12_3, type: pepe_ling, x: 4009, y: 696}
+  - {name: pepe_z_13_3, type: pepe_ling, x: 4274, y: 696}
+  - {name: pepe_z_14_3, type: pepe_ling, x: 4611, y: 696}
+  - {name: pepe_z_15_3, type: pepe_ling, x: 4948, y: 696}
+  - {name: pepe_z_16_3, type: pepe_ling, x: 5285, y: 696}
+  - {name: pepe_z_17_3, type: pepe_ling, x: 5622, y: 696}
+  - {name: pepe_z_18_3, type: pepe_ling, x: 5887, y: 696}
+  - {name: pepe_z_19_3, type: pepe_ling, x: 6224, y: 696}
+  - {name: pepe_z_0_4, type: pepe_ling, x: 264, y: 888}
+  - {name: pepe_z_1_4, type: pepe_ling, x: 469, y: 888}
+  - {name: pepe_z_2_4, type: pepe_ling, x: 806, y: 888}
+  - {name: pepe_z_3_4, type: pepe_ling, x: 1143, y: 888}
+  - {name: pepe_z_4_4, type: pepe_ling, x: 1408, y: 888}
+  - {name: pepe_z_5_4, type: pepe_ling, x: 1745, y: 888}
+  - {name: pepe_z_6_4, type: pepe_ling, x: 2082, y: 888}
+  - {name: pepe_z_7_4, type: pepe_ling, x: 2419, y: 888}
+  - {name: pepe_z_8_4, type: pepe_ling, x: 2684, y: 888}
+  - {name: pepe_z_9_4, type: pepe_ling, x: 3021, y: 888}
+  - {name: pepe_z_10_4, type: pepe_ling, x: 3358, y: 888}
+  - {name: pepe_z_11_4, type: pepe_ling, x: 3695, y: 888}
+  - {name: pepe_z_12_4, type: pepe_ling, x: 3960, y: 888}
+  - {name: pepe_z_13_4, type: pepe_ling, x: 4297, y: 888}
+  - {name: pepe_z_14_4, type: pepe_ling, x: 4634, y: 888}
+  - {name: pepe_z_15_4, type: pepe_ling, x: 4971, y: 888}
+  - {name: pepe_z_16_4, type: pepe_ling, x: 5236, y: 888}
+  - {name: pepe_z_17_4, type: pepe_ling, x: 5573, y: 888}
+  - {name: pepe_z_18_4, type: pepe_ling, x: 5910, y: 888}
+  - {name: pepe_z_19_4, type: pepe_ling, x: 6144, y: 888}
+  # Fauna ambiental no hostil en plano trasero (Panteras y Elefantes)
+  - {name: panther_0, type: wildlife_panther, x: 160, y: 888}
+  - {name: panther_1, type: wildlife_panther, x: 800, y: 888}
+  - {name: panther_2, type: wildlife_panther, x: 1440, y: 888}
+  - {name: panther_3, type: wildlife_panther, x: 2080, y: 888}
+  - {name: panther_4, type: wildlife_panther, x: 2720, y: 888}
+  - {name: panther_5, type: wildlife_panther, x: 3360, y: 888}
+  - {name: panther_6, type: wildlife_panther, x: 4000, y: 888}
+  - {name: panther_7, type: wildlife_panther, x: 4640, y: 888}
+  - {name: panther_8, type: wildlife_panther, x: 5280, y: 888}
+  - {name: panther_9, type: wildlife_panther, x: 5920, y: 888}
+  - {name: elephant_0, type: wildlife_elephant, x: 480, y: 888}
+  - {name: elephant_1, type: wildlife_elephant, x: 1120, y: 888}
+  - {name: elephant_2, type: wildlife_elephant, x: 1760, y: 888}
+  - {name: elephant_3, type: wildlife_elephant, x: 2400, y: 888}
+  - {name: elephant_4, type: wildlife_elephant, x: 3040, y: 888}
+  - {name: elephant_5, type: wildlife_elephant, x: 3680, y: 888}
+  - {name: elephant_6, type: wildlife_elephant, x: 4320, y: 888}
+  - {name: elephant_7, type: wildlife_elephant, x: 4960, y: 888}
+  - {name: elephant_8, type: wildlife_elephant, x: 5600, y: 888}
+  # Enemigos aéreos y acorazados en copas y ruinas
+  - {name: bat_a3_3, type: bat, x: 1120, y: 260}
+  - {name: bat_a3_6, type: bat, x: 2080, y: 260}
+  - {name: bat_a3_9, type: bat, x: 3040, y: 260}
+  - {name: bat_a3_12, type: bat, x: 4000, y: 260}
+  - {name: bat_a3_15, type: bat, x: 4960, y: 260}
+  - {name: bat_a3_18, type: bat, x: 5920, y: 260}
+  - {name: crust_a3_4, type: crustacean, x: 1460, y: 696}
+  - {name: crust_a3_8, type: crustacean, x: 2740, y: 696}
+  - {name: crust_a3_12, type: crustacean, x: 4020, y: 696}
+  - {name: crust_a3_16, type: crustacean, x: 5300, y: 696}
+  # Mecanismos de superficie: plataformas móviles, bloques espectrales y muros rompibles
+  - {name: mover_a3_1, type: mover, x: 960, y: 328, w: 4, h: 1, to_x: 1120, to_y: 328, speed: 46, pause: 0.4, tile: 6}
+  - {name: mover_a3_2, type: mover, x: 2560, y: 512, w: 4, h: 1, to_x: 2740, to_y: 512, speed: 52, pause: 0.4, tile: 6}
+  - {name: mover_a3_3, type: mover, x: 4160, y: 328, w: 4, h: 1, to_x: 4360, to_y: 328, speed: 56, pause: 0.4, tile: 6}
+  - {name: rb_a3_1, type: reveal_block, x: 3920, y: 144}
+  - {name: rb_a3_2, type: reveal_block, x: 3960, y: 144}
+  - {name: bw_a3_secret1, type: break_wall, x: 2320, y: 864}
+  - {name: bw_a3_secret2, type: break_wall, x: 4920, y: 672}
+  # Sub-bosses Pepe (3 estocadas -> desbloquean el arma del héroe)
+  - {name: subboss_pepe_claro, type: boss_pepe, x: 460, y: 888}
+  - {name: subboss_pepe_ruinas, type: boss_pepe, x: 3360, y: 512}
+  # 5 Easter Eggs secretos en copas altas y ruinas
+  - {name: egg_ee_copas, type: collectible, x: 1040, y: 136}
+  - {name: lore_ee_copas, type: lore, x: 1072, y: 136}
+  - {name: egg_ee_dragon, type: collectible, x: 2360, y: 880}
+  - {name: lore_ee_dragon, type: lore, x: 2392, y: 880}
+  - {name: egg_ee_elefantes, type: collectible, x: 3992, y: 136}
+  - {name: lore_ee_elefantes, type: lore, x: 4024, y: 136}
+  - {name: egg_ee_pantera, type: collectible, x: 4960, y: 688}
+  - {name: lore_ee_pantera, type: lore, x: 4992, y: 688}
+  - {name: egg_ee_torre, type: collectible, x: 5840, y: 136}
+  - {name: lore_ee_torre, type: lore, x: 5872, y: 136}
+  # Jefe Final del Acto III (6 estocadas) y meta
+  - {name: boss_act3_dragon, type: boss_dragon, x: 6240, y: 888}
+  - {name: door_act3_exit, type: door, x: 6320, y: 864}
+  - {name: goal, type: goal, x: 6360, y: 880}
+
+links:
+  - {from: boss_act3_dragon, to: door_act3_exit}
+
+backdrops:
+  - {cx: 0, cy: 0, theme: superficie, seed: 3001}
+  - {cx: 1, cy: 0, theme: superficie, seed: 3002}
+  - {cx: 2, cy: 0, theme: superficie, seed: 3003}
+  - {cx: 3, cy: 0, theme: superficie, seed: 3004}
+  - {cx: 4, cy: 0, theme: superficie, seed: 3005}
+  - {cx: 5, cy: 0, theme: superficie, seed: 3006}
+  - {cx: 6, cy: 0, theme: superficie, seed: 3007}
+  - {cx: 7, cy: 0, theme: superficie, seed: 3008}
+  - {cx: 8, cy: 0, theme: superficie, seed: 3009}
+  - {cx: 9, cy: 0, theme: superficie, seed: 3010}
+  - {cx: 10, cy: 0, theme: superficie, seed: 3011}
+  - {cx: 11, cy: 0, theme: superficie, seed: 3012}
+  - {cx: 12, cy: 0, theme: superficie, seed: 3013}
+  - {cx: 13, cy: 0, theme: superficie, seed: 3014}
+  - {cx: 14, cy: 0, theme: superficie, seed: 3015}
+  - {cx: 15, cy: 0, theme: superficie, seed: 3016}
+  - {cx: 16, cy: 0, theme: superficie, seed: 3017}
+  - {cx: 17, cy: 0, theme: superficie, seed: 3018}
+  - {cx: 18, cy: 0, theme: superficie, seed: 3019}
+  - {cx: 19, cy: 0, theme: superficie, seed: 3020}
+  - {cx: 0, cy: 1, theme: superficie, seed: 3021}
+  - {cx: 1, cy: 1, theme: superficie, seed: 3022}
+  - {cx: 2, cy: 1, theme: superficie, seed: 3023}
+  - {cx: 3, cy: 1, theme: superficie, seed: 3024}
+  - {cx: 4, cy: 1, theme: superficie, seed: 3025}
+  - {cx: 5, cy: 1, theme: superficie, seed: 3026}
+  - {cx: 6, cy: 1, theme: superficie, seed: 3027}
+  - {cx: 7, cy: 1, theme: superficie, seed: 3028}
+  - {cx: 8, cy: 1, theme: superficie, seed: 3029}
+  - {cx: 9, cy: 1, theme: superficie, seed: 3030}
+  - {cx: 10, cy: 1, theme: superficie, seed: 3031}
+  - {cx: 11, cy: 1, theme: superficie, seed: 3032}
+  - {cx: 12, cy: 1, theme: superficie, seed: 3033}
+  - {cx: 13, cy: 1, theme: superficie, seed: 3034}
+  - {cx: 14, cy: 1, theme: superficie, seed: 3035}
+  - {cx: 15, cy: 1, theme: superficie, seed: 3036}
+  - {cx: 16, cy: 1, theme: superficie, seed: 3037}
+  - {cx: 17, cy: 1, theme: superficie, seed: 3038}
+  - {cx: 18, cy: 1, theme: superficie, seed: 3039}
+  - {cx: 19, cy: 1, theme: superficie, seed: 3040}
+  - {cx: 0, cy: 2, theme: superficie, seed: 3041}
+  - {cx: 1, cy: 2, theme: superficie, seed: 3042}
+  - {cx: 2, cy: 2, theme: superficie, seed: 3043}
+  - {cx: 3, cy: 2, theme: superficie, seed: 3044}
+  - {cx: 4, cy: 2, theme: superficie, seed: 3045}
+  - {cx: 5, cy: 2, theme: superficie, seed: 3046}
+  - {cx: 6, cy: 2, theme: superficie, seed: 3047}
+  - {cx: 7, cy: 2, theme: superficie, seed: 3048}
+  - {cx: 8, cy: 2, theme: superficie, seed: 3049}
+  - {cx: 9, cy: 2, theme: superficie, seed: 3050}
+  - {cx: 10, cy: 2, theme: superficie, seed: 3051}
+  - {cx: 11, cy: 2, theme: superficie, seed: 3052}
+  - {cx: 12, cy: 2, theme: superficie, seed: 3053}
+  - {cx: 13, cy: 2, theme: superficie, seed: 3054}
+  - {cx: 14, cy: 2, theme: superficie, seed: 3055}
+  - {cx: 15, cy: 2, theme: superficie, seed: 3056}
+  - {cx: 16, cy: 2, theme: superficie, seed: 3057}
+  - {cx: 17, cy: 2, theme: superficie, seed: 3058}
+  - {cx: 18, cy: 2, theme: superficie, seed: 3059}
+  - {cx: 19, cy: 2, theme: superficie, seed: 3060}
+  - {cx: 0, cy: 3, theme: superficie, seed: 3061}
+  - {cx: 1, cy: 3, theme: superficie, seed: 3062}
+  - {cx: 2, cy: 3, theme: superficie, seed: 3063}
+  - {cx: 3, cy: 3, theme: superficie, seed: 3064}
+  - {cx: 4, cy: 3, theme: superficie, seed: 3065}
+  - {cx: 5, cy: 3, theme: superficie, seed: 3066}
+  - {cx: 6, cy: 3, theme: superficie, seed: 3067}
+  - {cx: 7, cy: 3, theme: superficie, seed: 3068}
+  - {cx: 8, cy: 3, theme: superficie, seed: 3069}
+  - {cx: 9, cy: 3, theme: superficie, seed: 3070}
+  - {cx: 10, cy: 3, theme: superficie, seed: 3071}
+  - {cx: 11, cy: 3, theme: superficie, seed: 3072}
+  - {cx: 12, cy: 3, theme: superficie, seed: 3073}
+  - {cx: 13, cy: 3, theme: superficie, seed: 3074}
+  - {cx: 14, cy: 3, theme: superficie, seed: 3075}
+  - {cx: 15, cy: 3, theme: superficie, seed: 3076}
+  - {cx: 16, cy: 3, theme: superficie, seed: 3077}
+  - {cx: 17, cy: 3, theme: superficie, seed: 3078}
+  - {cx: 18, cy: 3, theme: superficie, seed: 3079}
+  - {cx: 19, cy: 3, theme: superficie, seed: 3080}
+  - {cx: 0, cy: 4, theme: superficie, seed: 3081}
+  - {cx: 1, cy: 4, theme: superficie, seed: 3082}
+  - {cx: 2, cy: 4, theme: superficie, seed: 3083}
+  - {cx: 3, cy: 4, theme: superficie, seed: 3084}
+  - {cx: 4, cy: 4, theme: superficie, seed: 3085}
+  - {cx: 5, cy: 4, theme: superficie, seed: 3086}
+  - {cx: 6, cy: 4, theme: superficie, seed: 3087}
+  - {cx: 7, cy: 4, theme: superficie, seed: 3088}
+  - {cx: 8, cy: 4, theme: superficie, seed: 3089}
+  - {cx: 9, cy: 4, theme: superficie, seed: 3090}
+  - {cx: 10, cy: 4, theme: superficie, seed: 3091}
+  - {cx: 11, cy: 4, theme: superficie, seed: 3092}
+  - {cx: 12, cy: 4, theme: superficie, seed: 3093}
+  - {cx: 13, cy: 4, theme: superficie, seed: 3094}
+  - {cx: 14, cy: 4, theme: superficie, seed: 3095}
+  - {cx: 15, cy: 4, theme: superficie, seed: 3096}
+  - {cx: 16, cy: 4, theme: superficie, seed: 3097}
+  - {cx: 17, cy: 4, theme: superficie, seed: 3098}
+  - {cx: 18, cy: 4, theme: superficie, seed: 3099}
+  - {cx: 19, cy: 4, theme: superficie, seed: 3100}
+
+dialogs:
+  - {entity: lore_act3_intro,   trigger: interact, speaker: "LA SUPERFICIE",       text: "AL FIN EL CIELO ABIERTO!/TREPA LOS ARBOLES GIGANTES.|VENCE AL SUB-BOSS EN 3 GOLPES/PARA FORJAR TU ARMA."}
+  - {entity: lore_ee_copas,     trigger: interact, speaker: "SECRETO DE LAS COPAS", text: "DESDE AQUI SE VEN LOS CASTILLOS/QUE LOS DRAGONES QUEBRARON.|SOLO QUIEN TREPA HASTA EL CIELO/HALLA ESTE NIDO."}
+  - {entity: lore_ee_dragon,    trigger: interact, speaker: "CRONICA ROTA",        text: "ESTE MURO OCULTABA UNA ESCAMA/DEL PRIMER DRAGON DEL VALLE.|SEIS ESTOCADAS DOBLEGAN/A LOS SENORES DEL CIELO."}
+  - {entity: lore_ee_elefantes, trigger: interact, speaker: "MANADA ANCESTRAL",    text: "LOS ELEFANTES CAMINAN LIBRES/SIN TEMER A LAS SOMBRAS.|EL MUNDO VUELVE A RESPIRAR/BAJO EL SOL."}
+  - {entity: lore_ee_pantera,   trigger: interact, speaker: "SOMBRA SILENCIOSA",   text: "LA PANTERA NO ES ENEMIGA:/SOLO VIGILA EL BOSQUE VIEJO.|SIGUE LAS COPAS HASTA LA TORRE."}
+  - {entity: lore_ee_torre,     trigger: interact, speaker: "CORONA DE LA RUINA",  text: "EASTER EGG DEL VIGIA:/HAS DOMINADO CIELO Y RAICES.|ADELANTE ESPERA EL ULTIMO DRAGON."}

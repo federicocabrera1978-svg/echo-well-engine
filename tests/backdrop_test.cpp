@@ -51,7 +51,8 @@ int main(int argc, char** argv) {
   if (argc < 4) { std::fprintf(stderr, "uso: backdrop_test slice.ewmap hello.ewmap backdrop_ok.ewmap [level2.ewmap] [biomes.ewmap]\n"); return 2; }
 
   // --- tabla de nombres -------------------------------------------------------
-  CHECK(kBackdropCount == 16);
+  CHECK(kBackdropCount == 17);
+  CHECK(backdrop_from_name("superficie") == int(BT::Superficie));
   CHECK(kBackdropNames.size() == kBackdropCount);
   for (uint16_t i = 0; i < kBackdropCount; ++i) {
     CHECK(backdrop_from_name(kBackdropNames[i]) == i);

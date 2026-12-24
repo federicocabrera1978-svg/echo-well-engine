@@ -295,6 +295,8 @@ class Sim {
     float hurt = 0.f;
     bool defeated = false;
     std::size_t ent = 0;
+    bool pepe_ling = false;  // variante tipo Pepe (babosa verde pulsante presente en cada zona del Acto III)
+    float phase = 0.f;
   };
   struct Bat {
     float x = 0, y = 0, home_x = 0, home_y = 0;

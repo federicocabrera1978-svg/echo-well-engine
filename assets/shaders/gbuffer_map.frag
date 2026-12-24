@@ -98,7 +98,12 @@ float wind_sway(vec2 wpos, float seed) {
 
 // Paleta de 3 tonos (root, mid, tip) para pasto y enredaderas según tema del chunk.
 void grass_palette(int theme, out vec3 root, out vec3 mid, out vec3 tip) {
-  if (theme == 14) {
+  if (theme == 16) {
+    // superficie: pasto verde vivo de bosque iluminado por el sol
+    root = vec3(0.06, 0.22, 0.08);
+    mid  = vec3(0.14, 0.46, 0.16);
+    tip  = vec3(0.38, 0.74, 0.26);
+  } else if (theme == 14) {
     // aqueduct: algas subacuáticas verde-azulado profundo
     root = vec3(0.04, 0.14, 0.18);
     mid  = vec3(0.08, 0.34, 0.40);
@@ -708,6 +713,129 @@ vec4 bg_tower(vec2 q, vec2 f, float s, out float emit) {
   return vec4(c, h);
 }
 
+// 16: Superficie abierta (Acto III) — cielo, nubes, antiguos castillos rotos por dragones,
+// colinas arboladas y fauna en segundo plano (elefantes y panteras) con parallax multicapa real.
+vec4 bg_superficie(vec2 screen_p, vec2 cam, float s, out float emit) {
+  emit = 0.0;
+  float sy = screen_p.y;  // 0 arriba .. 180 abajo
+  float sky_t = clamp(sy / 140.0, 0.0, 1.0);
+  float d = bayer4(screen_p);
+  float band = floor(sky_t * 5.0 + d * 0.85) / 5.0;
+  vec3 sky_top = vec3(0.18, 0.34, 0.56);
+  vec3 sky_mid = vec3(0.42, 0.58, 0.76);
+  vec3 sky_hor = vec3(0.84, 0.66, 0.46);
+  vec3 col = mix(mix(sky_top, sky_mid, smoothstep(0.0, 0.55, band)), sky_hor, smoothstep(0.45, 1.0, band));
+  float h = 0.05;
+
+  // Sol distante con halo suave (parallax muy lento 0.04x)
+  vec2 sun_p = vec2(mod(240.0 - cam.x * 0.04, 380.0) - 30.0, 34.0);
+  float sun_d = length(screen_p - sun_p);
+  if (sun_d < 13.0) {
+    col = vec3(0.98, 0.90, 0.62);
+    emit = 0.35;
+  } else if (sun_d < 26.0) {
+    col = mix(col, vec3(0.94, 0.78, 0.52), 0.35 * (1.0 - (sun_d - 13.0) / 13.0));
+  }
+
+  // Capa 0: nubes lentas (parallax 0.09x + deriva temporal)
+  vec2 cl_p = vec2(screen_p.x + cam.x * 0.09 + u_time * 3.5, sy);
+  if (sy > 10.0 && sy < 68.0) {
+    float cn = vnoise(vec2(cl_p.x * 0.035, sy * 0.09 + s * 0.1));
+    if (cn > 0.66) {
+      col = mix(col, vec3(0.94, 0.88, 0.80), cn > 0.75 ? 0.75 : 0.42);
+      h = 0.10;
+    }
+  }
+
+  // Capa 1: Antiguos castillos rotos por dragones (parallax 0.22x de u_cam.x)
+  float cx = screen_p.x + cam.x * 0.22;
+  float cid = floor(cx / 180.0);
+  float lx = mod(cx, 180.0);
+  float chash = hash12(vec2(cid, 17.0));
+  // Muralla base rota con boquete central de fuego de dragón
+  float wall_top = 104.0 + floor(chash * 14.0);
+  float breach = exp(-pow((lx - 90.0) / 22.0, 2.0)) * 22.0;
+  float wall_y = wall_top + breach + floor(vnoise(vec2(lx * 0.18, cid)) * 6.0);
+  // Torre izquierda partida en diagonal (zarpazo de dragón)
+  bool in_t1 = (lx >= 24.0 && lx <= 50.0 && sy >= (64.0 + max(0.0, (lx - 32.0) * 0.85)));
+  // Torre derecha derrumbada con almenas rotas
+  float crenel = mod(floor(lx / 4.0), 2.0) * 4.0;
+  bool in_t2 = (lx >= 122.0 && lx <= 152.0 && sy >= (74.0 + crenel + max(0.0, (134.0 - lx) * 0.75)));
+  // Aguja central quebrada
+  bool in_t3 = (lx >= 70.0 && lx <= 82.0 && sy >= 78.0 + abs(lx - 76.0) * 1.4);
+  bool in_castle = (sy >= wall_y) || in_t1 || in_t2 || in_t3;
+  // Ventanales / grietas de piedra y humo de dragón saliendo de las torres rotas
+  if (in_castle && sy < 156.0) {
+    vec3 br = bricks(vec2(cx, sy), vec2(8.0, 5.0), cid + 3.0);
+    col = mix(vec3(0.24, 0.23, 0.30), vec3(0.34, 0.31, 0.38), br.x * 0.6 + (br.y > 0.5 ? 0.25 : 0.0));
+    h = 0.28;
+    // Arco roto / ventana sombría
+    if ((lx > 34.0 && lx < 41.0 && sy > 86.0 && sy < 100.0) ||
+        (lx > 134.0 && lx < 141.0 && sy > 90.0 && sy < 104.0)) {
+      col = vec3(0.13, 0.13, 0.19);
+    }
+    // Brasas tenues en el boquete de dragón
+    if (abs(lx - 90.0) < 16.0 && abs(sy - wall_y) < 3.0 && hash12(vec2(floor(lx), floor(sy))) > 0.72) {
+      col = vec3(0.92, 0.42, 0.16);
+      emit = 0.45;
+    }
+  } else if (sy < wall_top + 10.0 && sy > 24.0) {
+    // Humo tenue elevándose desde la torre rota izquierda
+    float sx_drift = lx - 38.0 - sin(u_time * 0.7 + sy * 0.08 + cid) * 5.0 - (wall_top - sy) * 0.15;
+    if (abs(sx_drift) < 7.0 + (wall_top - sy) * 0.12 && vnoise(vec2(lx * 0.14, sy * 0.12 + u_time * 1.4)) > 0.58) {
+      col = mix(col, vec3(0.40, 0.38, 0.42), 0.32);
+    }
+  }
+
+  // Capa 2: Colinas y arboleda lejana (parallax 0.42x de u_cam.x)
+  float hx = screen_p.x + cam.x * 0.42;
+  float hill_y = 128.0 + sin(hx * 0.018) * 10.0 + sin(hx * 0.047 + 1.3) * 5.0;
+  float tree_ridge = hill_y - 6.0 - floor(vnoise(vec2(floor(hx / 6.0), 9.0)) * 9.0);
+  if (sy >= tree_ridge) {
+    col = (sy < hill_y) ? vec3(0.14, 0.28, 0.20) : vec3(0.18, 0.34, 0.20);
+    if (sy > hill_y + 12.0) col = vec3(0.12, 0.24, 0.15);
+    h = 0.42;
+  }
+
+  // Capa 3: Fauna lejana en segundo plano (parallax 0.55x) — Elefantes y Panteras pasando por detrás
+  float fx = screen_p.x + cam.x * 0.55;
+  // Elefante caminando lento hacia la derecha cada 260 px
+  float el_x = mod(fx - u_time * 9.0, 260.0);
+  float el_y = 148.0;
+  vec2 ep = vec2(el_x - 120.0, sy - el_y);
+  bool el_body = (abs(ep.x) < 11.0 && ep.y > -12.0 && ep.y < -2.0);
+  bool el_head = (ep.x >= 9.0 && ep.x < 16.0 && ep.y > -11.0 && ep.y < -3.0);
+  bool el_trunk = (ep.x >= 15.0 && ep.x < 19.0 && ep.y > -8.0 && ep.y < 1.0);
+  bool el_tusk = (ep.x >= 13.0 && ep.x < 18.0 && ep.y >= -4.0 && ep.y <= -2.0);
+  float leg_sw = floor(sin(u_time * 3.5) * 2.0);
+  bool el_legs = (ep.y >= -2.0 && ep.y < 6.0) &&
+                 ((abs(ep.x + 7.0 - leg_sw) < 2.2) || (abs(ep.x - 5.0 + leg_sw) < 2.2));
+  if (el_body || el_head || el_trunk || el_legs) {
+    col = el_tusk ? vec3(0.92, 0.90, 0.80) : vec3(0.26, 0.30, 0.34);
+    h = 0.55;
+  }
+  // Pantera trotando ágilmente hacia la izquierda cada 210 px
+  float pa_x = mod(fx + u_time * 22.0 + 95.0, 210.0);
+  float pa_y = 156.0;
+  vec2 pp = vec2(pa_x - 105.0, sy - pa_y);
+  bool pa_body = (abs(pp.x) < 8.0 && pp.y > -5.0 && pp.y < 0.0);
+  bool pa_head = (pp.x <= -7.0 && pp.x > -12.0 && pp.y > -7.0 && pp.y < -2.0);
+  bool pa_tail = (pp.x >= 7.0 && pp.x < 14.0 && abs(pp.y + 4.0 + sin(u_time * 6.0 + pp.x * 0.4) * 1.5) < 1.3);
+  float p_sw = floor(sin(u_time * 8.0) * 2.5);
+  bool pa_legs = (pp.y >= 0.0 && pp.y < 5.0) &&
+                 ((abs(pp.x + 5.0 + p_sw) < 1.5) || (abs(pp.x - 4.0 - p_sw) < 1.5));
+  if (pa_body || pa_head || pa_tail || pa_legs) {
+    col = vec3(0.09, 0.10, 0.14);
+    if (pp.x <= -9.0 && pp.x > -11.0 && pp.y > -6.0 && pp.y < -4.0) {
+      col = vec3(0.96, 0.78, 0.22);  // ojos ámbar de pantera
+      emit = 0.4;
+    }
+    h = 0.58;
+  }
+
+  return vec4(col, h);
+}
+
 vec4 bg_theme_px(int theme, vec2 q, vec2 f, float s, out float emit) {
   emit = 0.0;
   if (theme == 1) return bg_pozo(q, f, s, emit);
@@ -725,6 +853,7 @@ vec4 bg_theme_px(int theme, vec2 q, vec2 f, float s, out float emit) {
   if (theme == 13) return bg_abismo(q, f, s, emit);
   if (theme == 14) return bg_aqueduct(q, f, s, emit);
   if (theme == 15) return bg_tower(q, f, s, emit);
+  if (theme == 16) return bg_superficie(q, u_cam, s, emit);
   return bg_cueva(q, f, s, emit);
 }
 
@@ -739,10 +868,11 @@ vec3 backdrop(vec2 world, vec2 local, out vec3 n, out float emit, out float lr) 
   vec2 corg = u_chunk + vec2(c) * csz;   // origen del chunk en px de mundo
   vec2 q = floor(world - corg);
   vec2 f = floor(q + (u_cam - corg) * 0.35);  // capa lejana: se mueve más lento que el mundo
+  vec2 q_bg = (theme == 16) ? floor(world - u_cam) : q;
   float e1, e2, e3;
-  vec4 a = bg_theme_px(theme, q, f, s, e1);
-  vec4 ax = bg_theme_px(theme, q + vec2(1.0, 0.0), f + vec2(1.0, 0.0), s, e2);
-  vec4 ay = bg_theme_px(theme, q + vec2(0.0, 1.0), f + vec2(0.0, 1.0), s, e3);
+  vec4 a = bg_theme_px(theme, q_bg, f, s, e1);
+  vec4 ax = bg_theme_px(theme, q_bg + vec2(1.0, 0.0), f + vec2(1.0, 0.0), s, e2);
+  vec4 ay = bg_theme_px(theme, q_bg + vec2(0.0, 1.0), f + vec2(0.0, 1.0), s, e3);
   n = normalize(vec3(-(ax.a - a.a) * 1.5, (ay.a - a.a) * 1.5, 1.0));
   emit = e1;
   lr = theme == 9 ? 1.0 : 0.0;

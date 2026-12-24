@@ -28,12 +28,13 @@ enum class BackdropTheme : uint16_t {
   Abismo = 13,     // contrafuertes hacia la penumbra, cadenas y ojos dracónicos
   Aqueduct = 14,   // archivo sumergido: bloques húmedos, caños, burbujas y cristales abisales
   Tower = 15,      // torre de los ecos / campanario: sillares altos, vitrales y campanas
+  Superficie = 16, // superficie abierta (Acto III): cielo, castillos rotos por dragones, colinas y fauna
 };
-inline constexpr uint16_t kBackdropCount = 16;
+inline constexpr uint16_t kBackdropCount = 17;
 
 inline constexpr std::array<std::string_view, kBackdropCount> kBackdropNames{
     "cueva", "pozo", "raices", "grieta", "cisterna", "nido", "engranajes", "invertido", "arena", "vacio",
-    "cripta", "guarida", "santuario", "abismo", "aqueduct", "tower"};
+    "cripta", "guarida", "santuario", "abismo", "aqueduct", "tower", "superficie"};
 
 // Nombre YAML → id (-1 si no existe).
 constexpr int backdrop_from_name(std::string_view n) {
