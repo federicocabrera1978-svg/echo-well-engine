@@ -253,7 +253,7 @@ int main(int argc, char** argv) {
 
     ew::game::Input in;
     in.move_x = float(int(act(ew::game::kBindRight)) - int(act(ew::game::kBindLeft)));
-    const bool hanging = flow.sim().on_rope();
+    const bool hanging = flow.sim().on_rope() || flow.sim().on_trunk() || flow.sim().can_climb_trunk();
     if (hanging) in.climb = float(int(act(ew::game::kBindDown)) - int(act(ew::game::kBindUp)));
     const bool j_key = act(ew::game::kBindJump);
     const bool u_key = !hanging && act(ew::game::kBindUp);

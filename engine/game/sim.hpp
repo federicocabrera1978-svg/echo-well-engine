@@ -57,6 +57,7 @@ class Sim {
   static constexpr float kGrabRange = 10.f;   // px desde el centro del player a un nodo
   static constexpr float kSwingForce = 900.f; // px/s² sobre el nodo agarrado
   static constexpr float kClimbSpeed = 40.f;  // px/s a lo largo de la cuerda
+  static constexpr float kTreeClimbSpeed = 72.f;  // px/s al trepar troncos (META kMetaClimb)
   static constexpr float kHeldInvMass = 0.25f;  // el player "pesa" 4× un nodo
   static constexpr int kGrabFlashFrames = 18;   // ~0.3 s de destello al agarrar
   static constexpr float kGoalReach = 16.f;     // px: distancia al entity "goal"
@@ -64,6 +65,7 @@ class Sim {
   static constexpr float kFinishFadeSec = 0.75f;  // fade de la pantalla de meta
   static constexpr float kCheckpointReach = 20.f; // px: activar checkpoint
   static constexpr uint16_t kMetaHazard = 4;      // META tile = pinchos / peligro
+  static constexpr uint16_t kMetaClimb = 5;       // META tile = tronco / corteza trepable
   static constexpr int kRespawnInvuln = 30;       // pasos sin daño al reaparecer
   static constexpr float kRestartFullHold = 0.8f; // s: R largo → reset total
   static constexpr float kFloodRestY = 72.f;      // superficie objetivo (justo bajo la cornisa)
@@ -213,6 +215,8 @@ class Sim {
   bool player_in_water() const;
   SurfaceKind surface_under_feet() const;
   bool on_rope() const { return held_ > 0; }
+  bool on_trunk() const { return on_trunk_; }
+  bool can_climb_trunk();
   int rope_node() const { return held_; }  // 1..n de held_rope() (0 = no colgado)
   int grab_flash() const { return grab_flash_; }  // frames de destello restantes (0 = nada)
   // Meta: entity "goal" a ≤ kGoalReach, o tile META == kMetaGoal bajo el player.
@@ -488,6 +492,7 @@ class Sim {
   int wall_lock_ticks_ = 0;
   bool wall_sliding_ = false;
   int wall_dir_ = 0;
+  bool on_trunk_ = false;
   int coyote_ticks_ = 0;
   int jump_buf_ = 0;
   float squash_x_ = 1.f;

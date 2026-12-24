@@ -59,6 +59,7 @@ void Sim::build() {
   wall_lock_ticks_ = 0;
   wall_sliding_ = false;
   wall_dir_ = 0;
+  on_trunk_ = false;
   coyote_ticks_ = 0;
   jump_buf_ = 0;
   squash_x_ = 1.f;
@@ -504,7 +505,7 @@ void Sim::set_abilities(uint32_t mask) {
 
 void Sim::set_gravity_flipped(bool f) {
   flip_ = f;
-  if (dash_ticks_ == 0) world_.points()[player_].gscale = f ? -1.f : 1.f;
+  if (dash_ticks_ == 0 && !on_trunk_) world_.points()[player_].gscale = f ? -1.f : 1.f;
 }
 
 // Orbes al alcance quedan desarmados (no disparan al reaparecer encima); el resto, armados.
@@ -634,6 +635,7 @@ void Sim::respawn() {
   wall_lock_ticks_ = 0;
   wall_sliding_ = false;
   wall_dir_ = 0;
+  on_trunk_ = false;
   coyote_ticks_ = 0;
   jump_buf_ = 0;
   squash_x_ = 1.f;
@@ -688,6 +690,7 @@ bool Sim::teleport_to_sanctuary(float x, float y, int ckpt_ent_idx) {
   wall_lock_ticks_ = 0;
   wall_sliding_ = false;
   wall_dir_ = 0;
+  on_trunk_ = false;
   coyote_ticks_ = 0;
   jump_buf_ = 0;
   ridden_ = -1;
@@ -727,6 +730,7 @@ void Sim::take_hit(float src_x, float src_y, bool allow_survive) {
     invuln_ = kHitInvulnFrames;
     sfx_ |= ew::audio::kSfxHit;
     if (held_) release();
+    on_trunk_ = false;
     dash_ticks_ = 0;
     coyote_ticks_ = 0;
     jump_buf_ = 0;
@@ -773,7 +777,20 @@ SurfaceKind Sim::surface_under_feet() const {
   return SurfaceKind::Stone;
 }
 
+bool Sim::can_climb_trunk() {
+  const auto& p = player();
+  const float ts = float(ew::map::kTileSize);
+  auto is_climb = [&](float x, float y) {
+    const int tx = int(std::floor(x / ts));
+    const int ty = int(std::floor(y / ts));
+    return scene_.tile(tx, ty, ew::map::Layer::META) == kMetaClimb;
+  };
+  return is_climb(p.pos.x, p.pos.y) || is_climb(p.pos.x - 3.f, p.pos.y) ||
+         is_climb(p.pos.x + 3.f, p.pos.y) || is_climb(p.pos.x, p.pos.y + kPlayerRadius + 1.f);
+}
+
 void Sim::grab(int rope, int node, bool flash) {
+  on_trunk_ = false;
   held_rope_ = rope;
   held_ = node;
   climb_acc_ = 0;
@@ -928,6 +945,7 @@ void Sim::step(const Input& in) {
       }
     }
     if (in.dash && !interacted && has_ability(kAbilityDash) && dash_ticks_ == 0 && dash_cd_ == 0 && dash_charges_ > 0) {
+      on_trunk_ = false;
       dash_dir_ = std::fabs(in.move_x) > 0.1f ? (in.move_x > 0.f ? 1 : -1) : facing_;
       facing_ = dash_dir_;
       dash_ticks_ = dash_upgraded() ? kDashUpgradedFrames : kDashFrames;
@@ -955,6 +973,54 @@ void Sim::step(const Input& in) {
       pl.gscale = 0.f;
       pl.set_velocity({float(dash_dir_) * kDashSpeed * kDt, 0.f});
     } else {
+      const bool near_trunk = can_climb_trunk();
+      if (on_trunk_ && !near_trunk) {
+        on_trunk_ = false;
+        pl.gscale = flip_ ? -1.f : 1.f;
+      }
+      if (!on_trunk_ && near_trunk &&
+          (in.climb < -0.1f || (in.climb > 0.1f && !pl.grounded))) {
+        on_trunk_ = true;
+        wall_sliding_ = false;
+        wall_coyote_ = 0;
+        wall_dir_ = 0;
+        coyote_ticks_ = 0;
+        jump_buf_ = 0;
+      }
+      if (on_trunk_) {
+        if (has_ability(kAbilityDoubleJump)) air_jumps_ = 1;
+        if (has_ability(kAbilityDash)) dash_charges_ = max_dash_charges();
+        wall_sliding_ = false;
+        wall_coyote_ = 0;
+        wall_dir_ = 0;
+        coyote_ticks_ = 0;
+        jump_buf_ = 0;
+        if (in.jump && !rope_jumped) {
+          on_trunk_ = false;
+          pl.gscale = flip_ ? -1.f : 1.f;
+          Vec2 v = pl.velocity();
+          v.x = std::clamp(in.move_x, -1.f, 1.f) * hero_walk_speed() * kDt;
+          v.y = -down() * kJumpSpeed * kDt;
+          pl.set_velocity(v);
+          squash_x_ = 0.82f;
+          squash_y_ = 1.22f;
+          sfx_ |= 1u;  // kSfxJump
+        } else {
+          const int tx_b = int(std::floor(pl.pos.x / float(ew::map::kTileSize)));
+          const int ty_b = int(std::floor((pl.pos.y + kPlayerRadius + 2.f) / float(ew::map::kTileSize)));
+          const bool trunk_below = scene_.tile(tx_b, ty_b, ew::map::Layer::META) == kMetaClimb;
+          if (pl.grounded && in.climb > 0.1f && !trunk_below) {
+            on_trunk_ = false;
+            pl.gscale = flip_ ? -1.f : 1.f;
+          } else {
+            pl.gscale = 0.f;
+            const float vx = std::clamp(in.move_x, -1.f, 1.f) * (hero_walk_speed() * 0.75f) * kDt;
+            const float vy = std::clamp(in.climb, -1.f, 1.f) * kTreeClimbSpeed * kDt;
+            pl.set_velocity({vx, vy});
+          }
+        }
+      } else {
+      pl.gscale = flip_ ? -1.f : 1.f;
       // Control normal: caminar, salto apoyado, coyote time, jump buffer, wall-jump o doble salto.
       Vec2 v = pl.velocity();
       const float target = std::clamp(in.move_x, -1.f, 1.f) * hero_walk_speed() * kDt;
@@ -1071,6 +1137,7 @@ void Sim::step(const Input& in) {
       }
       if (!set_jump_buf && jump_buf_ > 0) --jump_buf_;
       pl.set_velocity(v);
+      }
     }
   }
   if (scene_.try_open_one_way(pts[player_].pos.x, pts[player_].pos.y, true) >= 0) {
@@ -1311,12 +1378,12 @@ void Sim::update_player_anim(const Input& in) {
   }
 
   const bool gr = player().grounded;
-  air_ticks_ = (gr || on_rope() || player_in_water()) ? 0 : (air_ticks_ + 1);
+  air_ticks_ = (gr || on_rope() || on_trunk_ || player_in_water()) ? 0 : (air_ticks_ + 1);
   const float vy_rel = player().velocity().y * down();
   const bool in_air_anim = !gr && (anim_ == PlayerAnim::Jump || anim_ == PlayerAnim::DoubleJump ||
                                    std::fabs(vy_rel) > 0.35f || air_ticks_ > 4);
 
-  if (on_rope() || wall_sliding_) {
+  if (on_rope() || on_trunk_ || wall_sliding_) {
     if (anim_ != PlayerAnim::Climb) { anim_ = PlayerAnim::Climb; anim_ticks_ = 0; }
     if (wall_sliding_ || std::fabs(in.climb) > 0.05f || std::fabs(in.move_x) > 0.05f) ++anim_ticks_;
     anim_frame_ = (anim_ticks_ / 6) & 3;

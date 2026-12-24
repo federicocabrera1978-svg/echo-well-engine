@@ -372,6 +372,19 @@ inline void push_hazards(FrameData& v, Scene& s) {
 // Implementada en game/lighting.hpp (incluida al final para permitir cualquier orden de #include).
 inline void collect_room_lights(FrameData& v, const Scene& scene, const Sim& sim, float time_s);
 
+// Movimiento unidireccional lento para fauna de fondo: cruza de largo un corredor amplio
+// (`corridor_px`, varias pantallas) sin rebotar ida y vuelta en el lugar.
+inline void eval_wildlife_motion(float base_x, float time_s, uint32_t seed, float speed_px,
+                                 float corridor_px, float& out_x, int& out_dir) {
+  out_dir = (seed & 1u) ? -1 : 1;
+  const float span = std::max(64.f, corridor_px);
+  const float phase = float((seed * 197u) % 1000u) * (span / 1000.f);
+  float u = std::fmod(phase + std::max(0.f, time_s) * std::max(1.f, speed_px), span);
+  if (u < 0.f) u += span;
+  const float offset = u - span * 0.5f;
+  out_x = base_x + float(out_dir) * offset;
+}
+
 // Empaqueta cámara, vecindario 3×3, entidades, física, bosses, protagonista, agua, luz y viento.
 inline void build_world_frame(FrameData& v, Scene& scene, const Sim& sim, float time_s, bool demo,
                               bool overlay_open, bool show_player_guide = false, int preview_hero_sel = -1) {
@@ -488,23 +501,32 @@ inline void build_world_frame(FrameData& v, Scene& scene, const Sim& sim, float 
                   12 + frame, 0, flip, false, 1.f, 1.f, 1.f, 0.28f);
     }
   }
-  // Fauna ambiental no hostil en superficie (panteras y elefantes pasando por detrás del héroe).
+  // Fauna ambiental no hostil en plano trasero (ciervos, elefantes y aves cruzando de largo despacio).
   for (std::size_t ei = 0; ei < scene.entities().size(); ++ei) {
     const auto& e = scene.entities()[ei];
-    const bool is_panther = (e.type == "wildlife_panther");
+    const bool is_deer = (e.type == "wildlife_deer" || e.type == "wildlife_panther");
     const bool is_elephant = (e.type == "wildlife_elephant");
-    if (!is_panther && !is_elephant) continue;
-    const float span = is_panther ? 78.f : 56.f;
-    const float spd = is_panther ? 0.58f : 0.26f;
-    const float ph = time_s * spd + float(ei % 13u) * 0.9f;
-    const float wx = e.x + std::sin(ph) * span;
-    const bool flip = std::cos(ph) < 0.f;
+    const bool is_bird = (e.type == "wildlife_bird");
+    if (!is_deer && !is_elephant && !is_bird) continue;
+    const float speed = is_bird ? 22.f : (is_deer ? 15.f : 9.f);
+    const float corridor = is_bird ? 1440.f : 1280.f;
+    float wx = e.x;
+    int dir = 1;
+    eval_wildlife_motion(e.x, time_s, uint32_t(ei), speed, corridor, wx, dir);
+    const float wy = is_bird ? (e.y + std::sin(time_s * 1.6f + float(ei)) * 5.f) : (e.y - 8.f);
     if (wx < v.cam_x - 24.f || wx > v.cam_x + float(kInternalW) + 24.f) continue;
-    if (e.y < v.cam_y - 24.f || e.y > v.cam_y + float(kInternalH) + 24.f) continue;
-    const int frame = int(time_s * (is_panther ? 7.f : 4.f) + float(ei)) & 3;
-    const int row = is_panther ? 6 : 7;
-    push_sprite(v, std::round(wx), std::round(e.y - 8.f), 8 + frame, row, flip, false,
-                0.86f, 0.90f, 0.96f, 0.04f);
+    if (wy < v.cam_y - 24.f || wy > v.cam_y + float(kInternalH) + 24.f) continue;
+    const float anim_hz = is_bird ? 6.f : (is_deer ? 5.f : 3.5f);
+    const int frame = int(time_s * anim_hz + float(ei)) & 3;
+    const int col = (is_bird ? 12 : 8) + frame;
+    const int row = (is_elephant || is_bird) ? 7 : 6;
+    // El elefante apunta a la izquierda en el atlas; ciervo y ave apuntan a la derecha.
+    const bool flip = is_elephant ? (dir > 0) : (dir < 0);
+    // Tinte suave de plano trasero para separarlos claramente de los enemigos activos.
+    const float tr = is_bird ? 0.78f : 0.62f;
+    const float tg = is_bird ? 0.84f : 0.67f;
+    const float tb = is_bird ? 0.92f : 0.74f;
+    push_sprite(v, std::round(wx), std::round(wy), col, row, flip, false, tr, tg, tb, 0.0f);
   }
 
   for (int ii = 0; ii < sim.imp_count(); ++ii) {  // Trasgo de Ceniza (fila 3) o Pepe-ling (fila 6)
