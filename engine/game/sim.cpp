@@ -151,20 +151,43 @@ void Sim::build() {
   };
   for (std::size_t i = 0; i < es.size(); ++i) {
     if (es[i].type == "imp") {
-      imps_.push_back({es[i].x, es[i].y, es[i].x, es[i].y, 1, 1, kImpMaxHp, kImpMaxHp, 0.f, false, i, false, 0.f});
+      imps_.push_back({es[i].x, es[i].y, es[i].x, es[i].y, 1, 1, kImpMaxHp, kImpMaxHp, 0.f, false, i, false, 0.f,
+                       uint8_t(ImpKind::Imp), 0.f});
       const float x2 = twin_x(es[i].x, es[i].y, 16.f);
-      imps_.push_back({x2, es[i].y, x2, es[i].y, -1, -1, kImpMaxHp, kImpMaxHp, 0.f, false, i, false, 0.f});
+      imps_.push_back({x2, es[i].y, x2, es[i].y, -1, -1, kImpMaxHp, kImpMaxHp, 0.f, false, i, false, 0.f,
+                       uint8_t(ImpKind::Imp), 0.f});
       continue;
     }
     if (es[i].type == "pepe_ling") {
       imps_.push_back({es[i].x, es[i].y, es[i].x, es[i].y, (i & 1u) ? -1 : 1, (i & 1u) ? -1 : 1,
-                       kImpMaxHp, kImpMaxHp, 0.f, false, i, true, float(i % 7) * 0.6f});
+                       kImpMaxHp, kImpMaxHp, 0.f, false, i, true, float(i % 7) * 0.6f,
+                       uint8_t(ImpKind::PepeLing), 0.f});
+      continue;
+    }
+    if (es[i].type == "acid_spitter") {
+      imps_.push_back({es[i].x, es[i].y, es[i].x, es[i].y, (i & 1u) ? -1 : 1, (i & 1u) ? -1 : 1,
+                       kShooterMaxHp, kShooterMaxHp, 0.f, false, i, false, float(i % 5) * 0.5f,
+                       uint8_t(ImpKind::AcidSpitter), 0.9f + float(i % 3) * 0.35f});
+      continue;
+    }
+    if (es[i].type == "gum_thrower") {
+      imps_.push_back({es[i].x, es[i].y, es[i].x, es[i].y, (i & 1u) ? -1 : 1, (i & 1u) ? -1 : 1,
+                       kShooterMaxHp, kShooterMaxHp, 0.f, false, i, false, float(i % 5) * 0.5f,
+                       uint8_t(ImpKind::GumThrower), 1.1f + float(i % 3) * 0.4f});
       continue;
     }
     if (es[i].type == "bat") {
-      bats_.push_back({es[i].x, es[i].y, es[i].x, es[i].y, 1, 1, 0.f, 0.f, kBatMaxHp, kBatMaxHp, 0.f, false, i});
+      bats_.push_back({es[i].x, es[i].y, es[i].x, es[i].y, 1, 1, 0.f, 0.f, kBatMaxHp, kBatMaxHp, 0.f, false, i,
+                       false, 0.f});
       const float x2 = twin_x(es[i].x, es[i].y, 18.f);
-      bats_.push_back({x2, es[i].y, x2, es[i].y, -1, -1, 1.5f, 1.5f, kBatMaxHp, kBatMaxHp, 0.f, false, i});
+      bats_.push_back({x2, es[i].y, x2, es[i].y, -1, -1, 1.5f, 1.5f, kBatMaxHp, kBatMaxHp, 0.f, false, i,
+                       false, 0.f});
+      continue;
+    }
+    if (es[i].type == "pterosaur") {
+      bats_.push_back({es[i].x, es[i].y, es[i].x, es[i].y, (i & 1u) ? -1 : 1, (i & 1u) ? -1 : 1,
+                       float(i % 5) * 0.8f, float(i % 5) * 0.8f, kPterosaurMaxHp, kPterosaurMaxHp, 0.f, false, i,
+                       true, 0.f});
       continue;
     }
     if (es[i].type == "crustacean") {
@@ -193,13 +216,17 @@ void Sim::build() {
 }
 
 void Sim::reset_imps() {
-  for (auto& im : imps_) {
+  for (std::size_t idx = 0; idx < imps_.size(); ++idx) {
+    auto& im = imps_[idx];
     im.x = im.home_x;
     im.y = im.home_y;
     im.dir = im.init_dir;
     im.hp = im.max_hp;
     im.hurt = 0.f;
     im.defeated = false;
+    if (im.kind == uint8_t(ImpKind::AcidSpitter)) im.shoot_cd = 0.9f + float(idx % 3) * 0.35f;
+    else if (im.kind == uint8_t(ImpKind::GumThrower)) im.shoot_cd = 1.1f + float(idx % 3) * 0.4f;
+    else im.shoot_cd = 0.f;
   }
 }
 
@@ -212,6 +239,7 @@ void Sim::reset_bats() {
     b.hp = b.max_hp;
     b.hurt = 0.f;
     b.defeated = false;
+    b.dive = 0.f;
   }
 }
 
@@ -470,10 +498,36 @@ void Sim::advance_bosses() {
   }
   for (std::size_t i = 0; i < fireballs_.size();) {
     auto& fb = fireballs_[i];
-    fb.x += fb.vx * kDt;
-    fb.y += fb.vy * kDt;
     fb.life -= kDt;
-    if (fb.life <= 0.f || scene_.solid_px(fb.x, fb.y)) {
+    bool dead = (fb.life <= 0.f);
+    if (!dead) {
+      if (fb.kind == uint8_t(ProjectileKind::GumBall)) {
+        // Bola gomosa: gravedad + rebote elástico en pisos y paredes hasta agotar `bounces`.
+        fb.vy += 260.f * kDt;
+        const float nx = fb.x + fb.vx * kDt;
+        if (scene_.solid_px(nx, fb.y)) {
+          fb.vx = -fb.vx * 0.85f;
+          --fb.bounces;
+        } else {
+          fb.x = nx;
+        }
+        const float ny = fb.y + fb.vy * kDt;
+        if (scene_.solid_px(fb.x, ny)) {
+          fb.vy = -fb.vy * 0.80f;
+          if (std::fabs(fb.vy) < 76.f) fb.vy = (fb.vy <= 0.f ? -84.f : 84.f);
+          --fb.bounces;
+        } else {
+          fb.y = ny;
+        }
+        if (fb.bounces < 0) dead = true;
+      } else {
+        if (fb.kind == uint8_t(ProjectileKind::Acid)) fb.vy += 170.f * kDt;
+        fb.x += fb.vx * kDt;
+        fb.y += fb.vy * kDt;
+        if (scene_.solid_px(fb.x, fb.y)) dead = true;
+      }
+    }
+    if (dead) {
       fireballs_[i] = fireballs_.back();
       fireballs_.pop_back();
     } else {
@@ -576,6 +630,7 @@ void Sim::load_state(int checkpoint, bool flipped, const std::vector<uint8_t>& a
     if (ents[i].type == "ability_dash") ab |= kAbilityDash;
     if (ents[i].type == "ability_wall_climb") ab |= kAbilityWallClimb;
     if (ents[i].type == "ability_reveal") ab |= kAbilityReveal;
+    if (ents[i].type == "ability_sky_weapon") ab |= kAbilitySkyWeapon;
   }
   abilities_ = ab;
   for (auto& b : bosses_)
@@ -1147,22 +1202,39 @@ void Sim::step(const Input& in) {
   elapsed_sec_ += kDt;
   if (attack_cooldown_ > 0.f) attack_cooldown_ = std::max(0.f, attack_cooldown_ - kDt);
   if (attack_timer_ > 0.f) attack_timer_ = std::max(0.f, attack_timer_ - kDt);
-  if (in.attack && has_ability(kAbilityWeapon) && attack_cooldown_ <= 0.f && !held_) {
+  if (in.attack && (has_ability(kAbilityWeapon) || has_ability(kAbilitySkyWeapon)) &&
+      attack_cooldown_ <= 0.f && !held_) {
     const auto& pl_atk = world_.points()[player_];
+    const bool has_sky = has_ability(kAbilitySkyWeapon);
+    const bool has_base = has_ability(kAbilityWeapon);
     const WeaponKind wk = weapon_kind();
-    if (wk == WeaponKind::Sword) {
-      attack_timer_ = 0.18f;
-      attack_cooldown_ = 0.26f;
-      attack_dir_ = facing_;
-      sfx_ |= 1024u;
-    } else if (wk == WeaponKind::Axe) {
-      attack_timer_ = 0.24f;
-      attack_cooldown_ = 0.44f;
-      attack_dir_ = facing_;
-      sfx_ |= 1024u;
-    } else if (wk == WeaponKind::Bow && arrows_.size() < 4) {
-      arrows_.push_back({pl_atk.pos.x + float(facing_) * 6.f, pl_atk.pos.y - 2.f,
-                         float(facing_) * 240.f, -18.f, 0.65f, facing_});
+    if (has_base) {
+      if (wk == WeaponKind::Sword) {
+        attack_timer_ = 0.18f;
+        attack_cooldown_ = 0.26f;
+        attack_dir_ = facing_;
+        sfx_ |= 1024u;
+      } else if (wk == WeaponKind::Axe) {
+        attack_timer_ = 0.24f;
+        attack_cooldown_ = 0.44f;
+        attack_dir_ = facing_;
+        sfx_ |= 1024u;
+      } else if (wk == WeaponKind::Bow && arrows_.size() < 4) {
+        arrows_.push_back({pl_atk.pos.x + float(facing_) * 6.f, pl_atk.pos.y - 2.f,
+                           float(facing_) * (has_sky ? 265.f : 240.f), has_sky ? -6.f : -18.f,
+                           has_sky ? 0.85f : 0.65f, facing_, has_sky});
+        attack_cooldown_ = 0.28f;
+        sfx_ |= 16u;
+      }
+      // Con Lanza Solar desbloqueada, los héroes melee también disparan un orbe solar al atacar.
+      if (has_sky && wk != WeaponKind::Bow && arrows_.size() < 4) {
+        arrows_.push_back({pl_atk.pos.x + float(facing_) * 8.f, pl_atk.pos.y - 3.f,
+                           float(facing_) * 255.f, 0.f, 0.85f, facing_, true});
+      }
+    } else if (has_sky && arrows_.size() < 4) {
+      // Lanza Solar independiente: dispara orbes energéticos de largo alcance sin requerir sub-boss.
+      arrows_.push_back({pl_atk.pos.x + float(facing_) * 8.f, pl_atk.pos.y - 3.f,
+                         float(facing_) * 260.f, 0.f, 0.85f, facing_, true});
       attack_cooldown_ = 0.30f;
       sfx_ |= 16u;
     }
@@ -1458,6 +1530,7 @@ void Sim::check_abilities() {
     else if (ents[i].type == "ability_dash") grant = kAbilityDash;
     else if (ents[i].type == "ability_wall_climb") grant = kAbilityWallClimb;
     else if (ents[i].type == "ability_reveal") grant = kAbilityReveal;
+    else if (ents[i].type == "ability_sky_weapon") grant = kAbilitySkyWeapon;
     else continue;
     const float dx = ents[i].x - p.pos.x, dy = ents[i].y - p.pos.y;
     if (dx * dx + dy * dy > r2) continue;
@@ -1969,25 +2042,62 @@ void Sim::collide_bosses() {
     take_hit(b.x, b.y - bh * 0.5f);
     return;
   }
-  // Bolas de fuego de los bosses: hacen daño salvo durante invuln o i-frames de embestida (Dash).
+  // Proyectiles enemigos (fuego, escupitajo verde ácido y bola gomosa): sacan 1 vida salvo invuln/Dash.
   if (invuln_ == 0 && dash_ticks_ == 0) {
-    const float hit_r = r + kFireballRadius;
-    for (const auto& fb : fireballs_) {
+    for (std::size_t fi = 0; fi < fireballs_.size(); ++fi) {
+      const auto& fb = fireballs_[fi];
+      const float pr = (fb.kind == uint8_t(ProjectileKind::GumBall))
+                           ? kGumRadius
+                           : ((fb.kind == uint8_t(ProjectileKind::Acid)) ? kAcidRadius : kFireballRadius);
+      const float hit_r = r + pr;
       const float dx = fb.x - pl.pos.x, dy = fb.y - pl.pos.y;
-      if (dx * dx + dy * dy < hit_r * hit_r) { take_hit(fb.x, fb.y); return; }
+      if (dx * dx + dy * dy < hit_r * hit_r) {
+        const float fx = fb.x, fy = fb.y;
+        fireballs_[fi] = fireballs_.back();
+        fireballs_.pop_back();
+        take_hit(fx, fy);
+        return;
+      }
     }
   }
 }
 
 void Sim::advance_imps() {
+  const auto& pl_pos = world_.points()[player_].pos;
   for (auto& im : imps_) {
     if (im.defeated) continue;
     if (im.hurt > 0.f) im.hurt = std::max(0.f, im.hurt - kDt);
     im.phase += kDt * 5.2f;
-    const float spd = im.pepe_ling ? (kImpSpeed * (0.45f + 0.85f * std::max(0.f, std::sin(im.phase)))) : kImpSpeed;
+    float spd = kImpSpeed;
+    if (im.kind == uint8_t(ImpKind::PepeLing))
+      spd = kImpSpeed * (0.45f + 0.85f * std::max(0.f, std::sin(im.phase)));
+    else if (im.kind == uint8_t(ImpKind::AcidSpitter))
+      spd = 24.f;
+    else if (im.kind == uint8_t(ImpKind::GumThrower))
+      spd = 30.f;
     im.x += float(im.dir) * spd * kDt;
     if (im.x > im.home_x + kImpRange) { im.x = im.home_x + kImpRange; im.dir = -1; }
     if (im.x < im.home_x - kImpRange) { im.x = im.home_x - kImpRange; im.dir = 1; }
+
+    if (im.kind == uint8_t(ImpKind::AcidSpitter) || im.kind == uint8_t(ImpKind::GumThrower)) {
+      if (im.shoot_cd > 0.f) im.shoot_cd = std::max(0.f, im.shoot_cd - kDt);
+      const float dx = pl_pos.x - im.x;
+      const float dy = pl_pos.y - (im.y - 6.f);
+      const float max_dx = (im.kind == uint8_t(ImpKind::AcidSpitter)) ? 185.f : 195.f;
+      if (im.shoot_cd <= 0.f && std::fabs(dx) <= max_dx && std::fabs(dy) <= 84.f && fireballs_.size() < 16) {
+        const int aim = (dx >= 0.f) ? 1 : -1;
+        im.dir = aim;
+        if (im.kind == uint8_t(ImpKind::AcidSpitter)) {
+          fireballs_.push_back({im.x + float(aim) * 6.f, im.y - 6.f, float(aim) * 96.f, -54.f, 1.7f,
+                                uint8_t(ProjectileKind::Acid), 0});
+          im.shoot_cd = 2.1f;
+        } else {
+          fireballs_.push_back({im.x + float(aim) * 6.f, im.y - 7.f, float(aim) * 108.f, -88.f, 3.2f,
+                                uint8_t(ProjectileKind::GumBall), 3});
+          im.shoot_cd = 2.5f;
+        }
+      }
+    }
   }
 }
 
@@ -2028,14 +2138,26 @@ void Sim::collide_imps() {
 }
 
 void Sim::advance_bats() {
+  const auto& pl_pos = world_.points()[player_].pos;
   for (auto& b : bats_) {
     if (b.defeated) continue;
     if (b.hurt > 0.f) b.hurt = std::max(0.f, b.hurt - kDt);
     b.t += kDt;
-    b.x += float(b.dir) * kBatSpeed * kDt;
-    b.y = b.home_y + std::sin(b.t * 5.2f) * 6.5f;
-    if (b.x > b.home_x + kBatRange) { b.x = b.home_x + kBatRange; b.dir = -1; }
-    if (b.x < b.home_x - kBatRange) { b.x = b.home_x - kBatRange; b.dir = 1; }
+    if (b.pterosaur) {
+      b.x += float(b.dir) * kPterosaurSpeed * kDt;
+      if (b.x > b.home_x + kPterosaurRange) { b.x = b.home_x + kPterosaurRange; b.dir = -1; }
+      if (b.x < b.home_x - kPterosaurRange) { b.x = b.home_x - kPterosaurRange; b.dir = 1; }
+      const float dx = std::fabs(pl_pos.x - b.x);
+      const float dy = pl_pos.y - b.home_y;
+      const float target_dive = (dx < 76.f && dy > 0.f && dy < 72.f) ? std::min(28.f, dy * 0.65f) : 0.f;
+      b.dive += (target_dive - b.dive) * 3.5f * kDt;
+      b.y = b.home_y + b.dive + std::sin(b.t * 3.4f) * 8.f;
+    } else {
+      b.x += float(b.dir) * kBatSpeed * kDt;
+      b.y = b.home_y + std::sin(b.t * 5.2f) * 6.5f;
+      if (b.x > b.home_x + kBatRange) { b.x = b.home_x + kBatRange; b.dir = -1; }
+      if (b.x < b.home_x - kBatRange) { b.x = b.home_x - kBatRange; b.dir = 1; }
+    }
   }
 }
 
@@ -2046,8 +2168,10 @@ void Sim::collide_bats() {
   const float r = pl.radius, d = down();
   for (auto& b : bats_) {
     if (b.defeated) continue;
-    const float l = b.x - kBatW * 0.5f, rt = b.x + kBatW * 0.5f;
-    const float top = b.y - kBatH * 0.5f, bot = b.y + kBatH * 0.5f;
+    const float bw = b.pterosaur ? kPterosaurW : kBatW;
+    const float bh = b.pterosaur ? kPterosaurH : kBatH;
+    const float l = b.x - bw * 0.5f, rt = b.x + bw * 0.5f;
+    const float top = b.y - bh * 0.5f, bot = b.y + bh * 0.5f;
     const ew::physics::Vec2 c{std::clamp(pl.pos.x, l, rt), std::clamp(pl.pos.y, top, bot)};
     if (ew::physics::length(pl.pos - c) >= r) continue;
     const float vy = pl.velocity().y;
@@ -2184,7 +2308,9 @@ void Sim::advance_weapons() {
     }
     for (auto& bt : bats_) {
       if (bt.defeated || bt.hurt > 0.f) continue;
-      if (box_hit(x0, x1, y0, y1, bt.x - 6.f, bt.x + 6.f, bt.y - 6.f, bt.y + 6.f)) {
+      const float bw = bt.pterosaur ? kPterosaurW * 0.5f : 6.f;
+      const float bh = bt.pterosaur ? kPterosaurH * 0.5f : 6.f;
+      if (box_hit(x0, x1, y0, y1, bt.x - bw, bt.x + bw, bt.y - bh, bt.y + bh)) {
         bt.hp = std::max(0, bt.hp - dmg);
         bt.hurt = kEnemyHurtSec;
         if (bt.hp <= 0) bt.defeated = true;
@@ -2214,15 +2340,16 @@ void Sim::advance_weapons() {
   for (std::size_t i = 0; i < arrows_.size();) {
     auto& a = arrows_[i];
     a.x += a.vx * kDt;
-    a.vy += 65.f * kDt;
+    if (!a.solar) a.vy += 65.f * kDt;
     a.y += a.vy * kDt;
     a.life -= kDt;
+    const int admg = a.solar ? 2 : 1;
     bool hit = (a.life <= 0.f || scene_.solid_px(a.x, a.y));
     if (!hit) {
       for (auto& im : imps_) {
         if (im.defeated || im.hurt > 0.f) continue;
         if (box_hit(a.x - 3.f, a.x + 3.f, a.y - 3.f, a.y + 3.f, im.x - kImpW * 0.5f, im.x + kImpW * 0.5f, im.y - kImpH, im.y)) {
-          im.hp = std::max(0, im.hp - 1);
+          im.hp = std::max(0, im.hp - admg);
           im.hurt = kEnemyHurtSec;
           if (im.hp <= 0) im.defeated = true;
           sfx_ |= 1024u;
@@ -2234,8 +2361,10 @@ void Sim::advance_weapons() {
     if (!hit) {
       for (auto& bt : bats_) {
         if (bt.defeated || bt.hurt > 0.f) continue;
-        if (box_hit(a.x - 3.f, a.x + 3.f, a.y - 3.f, a.y + 3.f, bt.x - 6.f, bt.x + 6.f, bt.y - 6.f, bt.y + 6.f)) {
-          bt.hp = std::max(0, bt.hp - 1);
+        const float bw = bt.pterosaur ? kPterosaurW * 0.5f : 6.f;
+        const float bh = bt.pterosaur ? kPterosaurH * 0.5f : 6.f;
+        if (box_hit(a.x - 3.f, a.x + 3.f, a.y - 3.f, a.y + 3.f, bt.x - bw, bt.x + bw, bt.y - bh, bt.y + bh)) {
+          bt.hp = std::max(0, bt.hp - admg);
           bt.hurt = kEnemyHurtSec;
           if (bt.hp <= 0) bt.defeated = true;
           sfx_ |= 1024u;
@@ -2248,7 +2377,7 @@ void Sim::advance_weapons() {
       for (auto& cr : crustaceans_) {
         if (cr.defeated || cr.hurt > 0.f) continue;
         if (box_hit(a.x - 3.f, a.x + 3.f, a.y - 3.f, a.y + 3.f, cr.x - kCrustaceanW * 0.5f, cr.x + kCrustaceanW * 0.5f, cr.y - kCrustaceanH, cr.y)) {
-          cr.hp = std::max(0, cr.hp - 1);
+          cr.hp = std::max(0, cr.hp - admg);
           cr.hurt = kEnemyHurtSec;
           if (cr.hp <= 0) cr.defeated = true;
           sfx_ |= 512u | 1024u;

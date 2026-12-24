@@ -4,15 +4,16 @@
 Doble de extensión que el Acto II (50 cuartos -> 100 zonas abiertas, 6400x920 px):
 - Cielo abierto sin techos de catacumba, backdrop `superficie` con parallax multicapa y
   antiguos castillos rotos por dragones.
-- Árboles gigantes realmente trepables: troncos pasables con corteza `META 5` (`kMetaClimb`)
-  desde el suelo hasta las copas (trepables con ↑/↓) + ramas escalonadas cada 4-5 tiles
-  (32-40 px) a ambos lados, dejando libre el canal del tronco para subir sin chocar.
-- 1 monstruo tipo Pepe (`pepe_ling`) en cada una de las 100 zonas (20x5).
-- Fauna ambiental no hostil en plano trasero cruzando de largo despacio (`wildlife_deer`,
-  `wildlife_elephant`, `wildlife_bird`).
-- Trampas avanzadas (pinchos, plataformas móviles, bloques espectrales, muros rompibles).
-- Sub-bosses Pepe (3 estocadas -> desbloquean el arma del héroe) y Jefe Final Dragón (6 estocadas).
-- 5 Easter Eggs secretos con lore y huevos ocultos.
+- 5 árboles gigantes icónicos bien espaciados (cx = 2, 6, 10, 14, 18) realmente trepables:
+  troncos pasables (`COL=0`, `VIS=13`, `META=5 = kMetaClimb`) + ramas escalonadas cada 4-5 tiles,
+  con premios en sus copas: arma nueva **Lanza Solar** (`ability_sky_weapon`), **Aves Raras**
+  doradas (`wildlife_rare_bird`), **Pterosaurios / Dinosaurios Voladores** (`pterosaur`) y huevos.
+- Amplios claros abiertos con colinas, ruinas y fosos entre los árboles.
+- Fauna de fondo sobria: pocos **Dragones** (`wildlife_dragon`, 3) cruzando lento el cielo y
+  pocos **Elefantes** (`wildlife_elephant`, 3) en la pradera, sin rebotar ida y vuelta.
+- Monstruos variados: **Escupidores de Ácido** (`acid_spitter`, escupitajo verde ácido),
+  **Lanzadores de Bola Gomosa** (`gum_thrower`, bola fucsia rebotadora), **Pterosaurios**
+  (`pterosaur`), `pepe_ling`, `crustacean`, 2 Sub-bosses Pepe (3 golpes) y Dragón Final (6 golpes).
 
 Uso:
   python3 tools/gen_act3.py -o assets/maps/src/act3.yaml
@@ -32,6 +33,8 @@ TILE = 8
 W_TILES = MAP_W_CHUNKS * CHUNK_W  # 800
 H_TILES = MAP_H_CHUNKS * CHUNK_H  # 115
 
+TREE_CHUNKS = (2, 6, 10, 14, 18)
+
 
 def r(layer: str, x: int, y: int, w: int, h: int, tile: int) -> str:
     return f"  - {{layer: {layer}, x: {x}, y: {y}, w: {w}, h: {h}, tile: {tile}}}"
@@ -43,12 +46,9 @@ def ent(name: str, etype: str, x: int, y: int, extra: str = "") -> str:
 
 
 def trunk_x_for(cx: int) -> int | None:
-    """Columna izquierda (en tiles globales) del tronco trepable del chunk cx."""
-    x0 = cx * CHUNK_W
-    if cx == 0:
-        return x0 + 28
-    if 1 <= cx <= 18:
-        return x0 + (18 if (cx % 2 == 0) else 22)
+    """Columna izquierda (en tiles globales) del tronco trepable en los 5 árboles gigantes."""
+    if cx in TREE_CHUNKS:
+        return cx * CHUNK_W + 20
     return None
 
 
@@ -65,12 +65,11 @@ def build_yaml() -> str:
         r("VIS", 1, 112, W_TILES - 2, 3, 17),
     ]
 
-    # Altura de plataforma por fila de chunk (en tiles, dentro de los 23 tiles del chunk):
     row_plat_ty = {
-        0: 18,   # copas altas / torres de ruinas
-        1: 41,   # copas medias / puentes colgantes
-        2: 64,   # ramas bajas / murallas rotas
-        3: 87,   # laderas y terrazas del bosque
+        0: 18,   # copas altas / premios de árbol
+        1: 41,   # copas medias
+        2: 64,   # ramas bajas / ruinas altas
+        3: 87,   # terrazas / colinas del bosque
         4: 111,  # suelo principal de la superficie
     }
 
@@ -79,76 +78,62 @@ def build_yaml() -> str:
         trunk_x = trunk_x_for(cx)
 
         if trunk_x is not None:
-            rects.append(f"  # Árbol gigante trepable zona cx={cx} (META 5 = kMetaClimb, canal libre)")
-            # Tronco pasable (COL=0) con corteza oscura (VIS=13 -> darkwood) y trepable (META=5)
-            # desde el suelo (ty=110) hasta 1 tile sobre la copa (ty=17) para salir fácil arriba.
+            rects.append(f"  # Árbol gigante trepable #{TREE_CHUNKS.index(cx) + 1} en zona cx={cx}")
+            # Tronco pasable (COL=0), corteza oscura (VIS=13) y trepable (META=5 = kMetaClimb)
             rects.append(r("VIS", trunk_x, 17, 2, 94, 13))
             rects.append(r("META", trunk_x, 17, 2, 94, 5))
-            # Copa decorativa de follaje verde en la cima del árbol (pasable, VIS=3 -> grass)
-            canopy_x = max(2, trunk_x - 4)
-            canopy_w = min(10, W_TILES - 2 - canopy_x)
-            rects.append(r("VIS", canopy_x, 14, canopy_w, 3, 3))
+            # Copa frondosa verde en lo alto del árbol (decorativa, pasable)
+            rects.append(r("VIS", trunk_x - 6, 13, 14, 4, 3))
+            rects.append(r("VIS", trunk_x - 4, 11, 10, 2, 3))
 
-            # Ramas principales en cada nivel de altura (cy=0..3), partidas a ambos lados del
-            # tronco para dejar el canal del tronco 100% abierto de abajo hasta la copa.
+            # Ramas principales en cada nivel de altura, dejando libre el canal del tronco.
             for cy in range(4):
                 py = row_plat_ty[cy]
-                vis_branch = 3 if cy <= 1 else 4  # copas verdes arriba, ramas de madera abajo
-                left_x = max(2, x0 + 4)
+                vis_branch = 3 if cy <= 1 else 4
+                left_x = x0 + 6
                 left_w = trunk_x - left_x
-                if left_w >= 2:
-                    rects.append(r("COL", left_x, py, left_w, 1, 3))
-                    rects.append(r("VIS", left_x, py, left_w, 1, vis_branch))
+                rects.append(r("COL", left_x, py, left_w, 1, 3))
+                rects.append(r("VIS", left_x, py, left_w, 1, vis_branch))
                 right_x = trunk_x + 2
-                right_end = min(W_TILES - 2, x0 + 36)
-                right_w = right_end - right_x
-                if right_w >= 2:
-                    rects.append(r("COL", right_x, py, right_w, 1, 3))
-                    rects.append(r("VIS", right_x, py, right_w, 1, vis_branch))
+                right_w = (x0 + 34) - right_x
+                rects.append(r("COL", right_x, py, right_w, 1, 3))
+                rects.append(r("VIS", right_x, py, right_w, 1, vis_branch))
 
-                # 4 ramas escalonadas alternadas cada 4-5 tiles (32-40 px) entre niveles,
-                # alcanzables con salto simple o doble salto además de trepar el tronco.
+                # 4 escalones alternados cada 4-5 tiles (32-40 px) alcanzables saltando o trepando.
                 step_offsets = (5, 10, 15, 20) if cy == 3 else (5, 10, 15, 19)
                 for idx, off in enumerate(step_offsets):
                     sy = py + off
-                    # En cx pares el foso está a la izquierda (x0+8..x0+13), empezar por la derecha abajo.
-                    on_right = ((idx + (1 if (cx % 2 == 0) else 0)) % 2 == 0)
-                    if on_right:
-                        sx = trunk_x + 2
-                        sw = min(6, W_TILES - 2 - sx)
-                    else:
-                        sx = max(2, trunk_x - 6)
-                        sw = trunk_x - sx
-                    if sw >= 2:
-                        rects.append(r("COL", sx, sy, sw, 1, 3))
-                        rects.append(r("VIS", sx, sy, sw, 1, 4))
-        else:
-            # Columna final (cx=19, arena del Dragón): terrazas abiertas arriba
-            for cy in range(4):
-                py = row_plat_ty[cy]
-                bx = x0 + 6
-                bw = 26
-                rects.append(r("COL", bx, py, bw, 1, 3))
-                rects.append(r("VIS", bx, py, bw, 1, 3 if cy <= 1 else 4))
+                    on_right = (idx % 2 == 0)
+                    sx = (trunk_x + 2) if on_right else (trunk_x - 6)
+                    rects.append(r("COL", sx, sy, 6, 1, 3))
+                    rects.append(r("VIS", sx, sy, 6, 1, 4))
+        elif 1 <= cx <= 17:
+            # Claros abiertos entre árboles: colinas bajas, ruinas y plataformas de salto con cielo libre
+            rects.append(f"  # Claro y ruinas abiertas zona cx={cx}")
+            if cx % 2 == 1:
+                # Terraza de piedra / ruina baja alcanzable con salto simple + escalón
+                rects.append(r("COL", x0 + 6, 105, 8, 1, 3))
+                rects.append(r("VIS", x0 + 6, 105, 8, 1, 1))
+                rects.append(r("COL", x0 + 18, 99, 10, 1, 3))
+                rects.append(r("VIS", x0 + 18, 99, 10, 1, 1))
+            else:
+                # Meseta de ruinas y arco alto opcional
+                rects.append(r("COL", x0 + 12, 104, 12, 1, 3))
+                rects.append(r("VIS", x0 + 12, 104, 12, 1, 1))
+                rects.append(r("COL", x0 + 10, 87, 16, 1, 3))
+                rects.append(r("VIS", x0 + 10, 87, 16, 1, 1))
 
-        # Trampas de pinchos en la superficie (fosos escalonados en claros cx=2..17)
-        if 2 <= cx <= 17 and (cx % 2 == 0):
-            pit_x = x0 + 8
-            pit_w = 5 if cx < 10 else 6
+        # Fosos de pinchos bien espaciados en algunos claros (lejos de troncos y spawn)
+        if cx in (3, 5, 8, 11, 13, 16):
+            pit_x = x0 + 16
+            pit_w = 5
             rects.append(f"  # Foso de pinchos de superficie cx={cx}")
             rects.append(r("COL", pit_x, 111, pit_w, 1, 0))
             rects.append(r("VIS", pit_x, 111, pit_w, 1, 0))
             rects.append(r("META", pit_x, 111, pit_w, 2, 4))
             rects.append(r("VIS", pit_x, 112, pit_w, 1, 11))
-            # Pequeño puente aéreo de apoyo sobre fosos anchos
             rects.append(r("COL", pit_x + 1, 106, 3, 1, 3))
             rects.append(r("VIS", pit_x + 1, 106, 3, 1, 4))
-
-        # Trampas de pinchos en ramas bajas (cy=2) en zonas impares, lejos del tronco
-        if 3 <= cx <= 17 and (cx % 3 == 0):
-            spy = row_plat_ty[2] - 1
-            rects.append(r("META", x0 + 8, spy, 4, 1, 4))
-            rects.append(r("VIS", x0 + 8, spy, 4, 1, 11))
 
     # Muro de cierre de la arena final (cx=19, cy=4) hasta derrotar al Dragón de la Superficie
     rects.append("  # Muro del santuario final (cx=19, cy=4)")
@@ -166,86 +151,103 @@ def build_yaml() -> str:
         ent("rel_a3_rev", "ability_reveal", 216, 880),
     ]
 
-    # Checkpoints distribuidos a lo largo de la superficie abierta (todos sobre plataforma firme)
+    # Checkpoints distribuidos a lo largo de la superficie abierta
     checkpoints = [
         ("ck_a3_bosque", 680, 880),
-        ("ck_a3_copas", 1660, 320),
-        ("ck_a3_ruinas", 3260, 880),
-        ("ck_a3_torre", 4860, 504),
+        ("ck_a3_copa2", 1984, 136),   # arriba en la copa del Árbol #2 (cx=6)
+        ("ck_a3_ruinas", 3240, 880),
+        ("ck_a3_copa4", 4544, 136),   # arriba en la copa del Árbol #4 (cx=14)
         ("ck_a3_arena", 6096, 880),
     ]
     for name, x, y in checkpoints:
         entities.append(ent(name, "checkpoint", x, y))
 
-    # 100 monstruos tipo Pepe (pepe_ling): exactamente 1 en cada una de las 100 zonas (cx=0..19, cy=0..4)
-    entities.append("  # 100 Pepe-lings: 1 monstruo parecido a Pepe en cada zona (20x5)")
-    for cy in range(MAP_H_CHUNKS):
-        py_px = row_plat_ty[cy] * TILE
-        for cx in range(MAP_W_CHUNKS):
-            if cx == 0 and cy == 4:
-                px = 264
-            elif cx == 19 and cy == 4:
-                px = 6144
-            else:
-                tx_trunk = trunk_x_for(cx)
-                if tx_trunk is not None and cy < 4:
-                    # Ubicar sobre la rama izquierda o derecha, siempre lejos del hueco del tronco
-                    left_side = ((cx + cy) % 2 == 0)
-                    if left_side:
-                        px = cx * CHUNK_W * TILE + 88 + ((cx * 11 + cy * 7) % 24)
-                    else:
-                        px = (tx_trunk + 4) * TILE + ((cx * 13 + cy * 5) % 40)
-                else:
-                    px = cx * CHUNK_W * TILE + 112 + ((cx * 17 + cy * 23) % 72)
-            entities.append(ent(f"pepe_z_{cx}_{cy}", "pepe_ling", px, py_px))
+    # Variedad de monstruos en claros, ruinas y árboles (escupidores ácidos, lanzadores gomosos,
+    # pterosaurios, Pepe-lings y escarabajos acorazados)
+    entities.append("  # Escupidores de Ácido (disparan escupitajo verde ácido que saca 1 vida)")
+    for cx in [1, 3, 5, 7, 9, 11, 13, 15, 17, 18]:
+        # Mantener siempre sobre suelo firme, lejos de fosos de pinchos (pit_x = x0+16 -> +128..+168)
+        local_x = 76 if cx in (3, 5, 11, 13) else 120
+        px = cx * CHUNK_W * TILE + local_x
+        entities.append(ent(f"acid_{cx}", "acid_spitter", px, 888))
 
-    # Fauna ambiental no hostil en plano trasero cruzando de largo despacio (sin ir y venir)
-    entities.append("  # Fauna ambiental no hostil en plano trasero (Ciervos, Elefantes y Aves)")
-    for i, cx in enumerate([1, 4, 7, 10, 13, 16]):
-        px = cx * CHUNK_W * TILE + 160
-        entities.append(ent(f"deer_{i}", "wildlife_deer", px, 888))
-    for i, cx in enumerate([2, 5, 8, 11, 14, 17]):
-        px = cx * CHUNK_W * TILE + 160
-        entities.append(ent(f"elephant_{i}", "wildlife_elephant", px, 888))
-    for i, cx in enumerate([0, 3, 6, 9, 12, 15, 18]):
-        px = cx * CHUNK_W * TILE + 160
-        py = 112 + (i % 3) * 140
-        entities.append(ent(f"bird_{i}", "wildlife_bird", px, py))
+    entities.append("  # Lanzadores de Bola Gomosa (bola fucsia que rebota y saca 1 vida)")
+    for cx in [2, 4, 6, 8, 10, 12, 14, 16]:
+        px = cx * CHUNK_W * TILE + 236
+        entities.append(ent(f"gum_{cx}", "gum_thrower", px, 888))
+    # Algunos lanzadores en ruinas elevadas para variar alturas
+    entities.append(ent("gum_ruina_4", "gum_thrower", 4 * CHUNK_W * TILE + 144, 696))
+    entities.append(ent("gum_ruina_12", "gum_thrower", 12 * CHUNK_W * TILE + 144, 696))
 
-    # Enemigos adicionales de variedad en copas y ruinas (murciélagos y escarabajos)
-    entities.append("  # Enemigos aéreos y acorazados en copas y ruinas")
-    for cx in [3, 6, 9, 12, 15, 18]:
-        entities.append(ent(f"bat_a3_{cx}", "bat", cx * CHUNK_W * TILE + 160, 260))
+    entities.append("  # Pterosaurios / Dinosaurios Voladores en copas altas y cielos abiertos")
+    pterosaurs = [
+        ("pterosaur_arbol1", 2 * CHUNK_W * TILE + 160, 260),
+        ("pterosaur_arbol2", 6 * CHUNK_W * TILE + 160, 220),
+        ("pterosaur_arbol3", 10 * CHUNK_W * TILE + 160, 116),
+        ("pterosaur_cielo12", 12 * CHUNK_W * TILE + 160, 560),
+        ("pterosaur_arbol4", 14 * CHUNK_W * TILE + 160, 240),
+        ("pterosaur_arbol5", 18 * CHUNK_W * TILE + 160, 116),
+    ]
+    for name, x, y in pterosaurs:
+        entities.append(ent(name, "pterosaur", x, y))
+
+    entities.append("  # Pepe-lings repartidos en algunos claros y ramas")
+    for cx in [0, 3, 5, 7, 9, 11, 13, 15, 17, 19]:
+        px = 264 if cx == 0 else (6144 if cx == 19 else cx * CHUNK_W * TILE + 220)
+        entities.append(ent(f"pepe_z_{cx}", "pepe_ling", px, 888))
+    # Un par en ramas bajas de los árboles gigantes
+    entities.append(ent("pepe_rama_6", "pepe_ling", 6 * CHUNK_W * TILE + 104, 512))
+    entities.append(ent("pepe_rama_14", "pepe_ling", 14 * CHUNK_W * TILE + 224, 512))
+
+    entities.append("  # Escarabajos acorazados en terrazas y ruinas")
     for cx in [4, 8, 12, 16]:
-        entities.append(ent(f"crust_a3_{cx}", "crustacean", cx * CHUNK_W * TILE + 216, 696))
+        entities.append(ent(f"crust_a3_{cx}", "crustacean", cx * CHUNK_W * TILE + 144, 832))
 
-    # Plataformas móviles, bloques espectrales y muros rompibles (trampas y exploración)
-    entities.append("  # Mecanismos de superficie: plataformas móviles, bloques espectrales y muros rompibles")
-    entities.append(ent("mover_a3_1", "mover", 960, 328, "w: 4, h: 1, to_x: 1120, to_y: 328, speed: 46, pause: 0.4, tile: 6"))
-    entities.append(ent("mover_a3_2", "mover", 2560, 512, "w: 4, h: 1, to_x: 2740, to_y: 512, speed: 52, pause: 0.4, tile: 6"))
-    entities.append(ent("mover_a3_3", "mover", 4160, 328, "w: 4, h: 1, to_x: 4360, to_y: 328, speed: 56, pause: 0.4, tile: 6"))
-    entities.append(ent("rb_a3_1", "reveal_block", 3920, 144))
-    entities.append(ent("rb_a3_2", "reveal_block", 3960, 144))
+    # Fauna ambiental sobria en plano trasero: pocos Dragones en el cielo, pocos Elefantes abajo
+    # y 2 Aves Raras doradas sobrevolando las copas de los árboles #2 y #4.
+    entities.append("  # Fauna ambiental: 3 Dragones en el cielo, 3 Elefantes en pradera, 2 Aves Raras en copas")
+    entities.append(ent("dragon_bg_0", "wildlife_dragon", 3 * CHUNK_W * TILE + 160, 220))
+    entities.append(ent("dragon_bg_1", "wildlife_dragon", 10 * CHUNK_W * TILE + 160, 180))
+    entities.append(ent("dragon_bg_2", "wildlife_dragon", 17 * CHUNK_W * TILE + 160, 240))
+    entities.append(ent("elephant_0", "wildlife_elephant", 4 * CHUNK_W * TILE + 160, 888))
+    entities.append(ent("elephant_1", "wildlife_elephant", 11 * CHUNK_W * TILE + 160, 888))
+    entities.append(ent("elephant_2", "wildlife_elephant", 16 * CHUNK_W * TILE + 160, 888))
+    entities.append(ent("rare_bird_0", "wildlife_rare_bird", 6 * CHUNK_W * TILE + 168, 126))
+    entities.append(ent("rare_bird_1", "wildlife_rare_bird", 14 * CHUNK_W * TILE + 168, 126))
+
+    # Mecanismos de superficie: plataformas móviles, bloques espectrales y muros rompibles
+    entities.append("  # Mecanismos de superficie")
+    entities.append(ent("mover_a3_1", "mover", 920, 760, "w: 4, h: 1, to_x: 1120, to_y: 760, speed: 46, pause: 0.4, tile: 6"))
+    entities.append(ent("mover_a3_2", "mover", 2560, 760, "w: 4, h: 1, to_x: 2740, to_y: 760, speed: 52, pause: 0.4, tile: 6"))
+    entities.append(ent("rb_a3_1", "reveal_block", 4480, 184))
+    entities.append(ent("rb_a3_2", "reveal_block", 4520, 184))
     entities.append(ent("bw_a3_secret1", "break_wall", 2320, 864))
-    entities.append(ent("bw_a3_secret2", "break_wall", 4920, 672))
 
     # 2 Sub-bosses Pepe (3 estocadas -> desbloquean el arma del héroe)
     entities.append("  # Sub-bosses Pepe (3 estocadas -> desbloquean el arma del héroe)")
     entities.append(ent("subboss_pepe_claro", "boss_pepe", 460, 888))
     entities.append(ent("subboss_pepe_ruinas", "boss_pepe", 3424, 512))
 
-    # 5 Easter Eggs secretos (huevos dorados + estelas ocultas, todos sobre rama firme)
-    entities.append("  # 5 Easter Eggs secretos en copas altas y ruinas")
-    entities.append(ent("egg_ee_copas", "collectible", 1040, 136))
-    entities.append(ent("lore_ee_copas", "lore", 1072, 136))
+    # Premios en las copas de los 5 árboles gigantes + 5 Easter Eggs secretos
+    entities.append("  # Premios en las copas de los 5 árboles (Lanza Solar + Ave Rara + Pterosaurios + 5 huevos)")
+    # Árbol #1 (cx=2): Arma nueva Lanza Solar en la copa alta
+    entities.append(ent("rel_a3_sky_weapon", "ability_sky_weapon", 2 * CHUNK_W * TILE + 224, 136))
+    entities.append(ent("lore_ee_arma", "lore", 2 * CHUNK_W * TILE + 104, 136))
+    # Árbol #2 (cx=6): Ave Rara dorada + huevo secreto en la copa
+    entities.append(ent("egg_ee_ave_rara", "collectible", 6 * CHUNK_W * TILE + 224, 136))
+    entities.append(ent("lore_ee_ave_rara", "lore", 6 * CHUNK_W * TILE + 256, 136))
+    # Ruinas del suelo (cx=7): huevo oculto tras muro rompible
     entities.append(ent("egg_ee_dragon", "collectible", 2360, 880))
     entities.append(ent("lore_ee_dragon", "lore", 2392, 880))
-    entities.append(ent("egg_ee_elefantes", "collectible", 4032, 136))
-    entities.append(ent("lore_ee_elefantes", "lore", 4064, 136))
-    entities.append(ent("egg_ee_ciervo", "collectible", 4928, 688))
-    entities.append(ent("lore_ee_ciervo", "lore", 4960, 688))
-    entities.append(ent("egg_ee_torre", "collectible", 5840, 136))
-    entities.append(ent("lore_ee_torre", "lore", 5872, 136))
+    # Árbol #3 (cx=10): Pterosaurio custodiando huevo secreto en la copa
+    entities.append(ent("egg_ee_dino", "collectible", 10 * CHUNK_W * TILE + 224, 136))
+    entities.append(ent("lore_ee_dino", "lore", 10 * CHUNK_W * TILE + 256, 136))
+    # Árbol #4 (cx=14): Ave Rara dorada + huevo secreto en la copa
+    entities.append(ent("egg_ee_nido", "collectible", 14 * CHUNK_W * TILE + 224, 136))
+    entities.append(ent("lore_ee_nido", "lore", 14 * CHUNK_W * TILE + 256, 136))
+    # Árbol #5 (cx=18): Pterosaurio custodiando último huevo secreto
+    entities.append(ent("egg_ee_torre", "collectible", 18 * CHUNK_W * TILE + 104, 136))
+    entities.append(ent("lore_ee_torre", "lore", 18 * CHUNK_W * TILE + 224, 136))
 
     # Jefe Final del Acto III (Dragón de la Superficie, 6 estocadas) -> puerta -> meta
     entities.append("  # Jefe Final del Acto III (6 estocadas) y meta")
@@ -264,12 +266,13 @@ def build_yaml() -> str:
     ]
 
     dialogs = [
-        '  - {entity: lore_act3_intro,   trigger: interact, speaker: "LA SUPERFICIE",       text: "AL FIN EL CIELO ABIERTO!/TREPA LOS TRONCOS CON ARRIBA.|VENCE AL SUB-BOSS EN 3 GOLPES/PARA FORJAR TU ARMA."}',
-        '  - {entity: lore_ee_copas,     trigger: interact, speaker: "SECRETO DE LAS COPAS", text: "DESDE AQUI SE VEN LOS CASTILLOS/QUE LOS DRAGONES QUEBRARON.|SOLO QUIEN TREPA HASTA EL CIELO/HALLA ESTE NIDO."}',
-        '  - {entity: lore_ee_dragon,    trigger: interact, speaker: "CRONICA ROTA",        text: "ESTE MURO OCULTABA UNA ESCAMA/DEL PRIMER DRAGON DEL VALLE.|SEIS ESTOCADAS DOBLEGAN/A LOS SENORES DEL CIELO."}',
-        '  - {entity: lore_ee_elefantes, trigger: interact, speaker: "MANADA ANCESTRAL",    text: "LOS ELEFANTES CAMINAN LIBRES/SIN TEMER A LAS SOMBRAS.|EL MUNDO VUELVE A RESPIRAR/BAJO EL SOL."}',
-        '  - {entity: lore_ee_ciervo,    trigger: interact, speaker: "SENDERO DEL CIERVO",  text: "LOS CIERVOS CRUZAN EL BOSQUE/SIN MIRAR ATRAS.|SIGUE LAS COPAS HASTA LA TORRE."}',
-        '  - {entity: lore_ee_torre,     trigger: interact, speaker: "CORONA DE LA RUINA",  text: "EASTER EGG DEL VIGIA:/HAS DOMINADO CIELO Y RAICES.|ADELANTE ESPERA EL ULTIMO DRAGON."}',
+        '  - {entity: lore_act3_intro,   trigger: interact, speaker: "LA SUPERFICIE",       text: "EL CIELO ABIERTO! TREPA LOS 5 ARBOLES/CON ARRIBA PARA HALLAR PREMIOS.|ESQUIVA ACIDO Y BOLAS GOMOSAS."}',
+        '  - {entity: lore_ee_arma,      trigger: interact, speaker: "LANZA SOLAR",         text: "EN ESTA COPA REPOSA LA LANZA SOLAR:/DISPARA ORBES DE LUZ CON F O J.|ATRAVIESA LAS ALTURAS Y DERRIBA DINOS."}',
+        '  - {entity: lore_ee_ave_rara,  trigger: interact, speaker: "AVE RARA DORADA",     text: "SOLO QUIEN TREPA HASTA LAS NUBES/VE VOLAR AL AVE RARA DEL VALLE.|SU PLUMA CUSTODIA ESTE HUEVO."}',
+        '  - {entity: lore_ee_dragon,    trigger: interact, speaker: "DRAGONES DEL CIELO",  text: "POCOS DRAGONES SURCAN EL HORIZONTE/SOBRE LOS CASTILLOS QUEBRADOS.|SEIS ESTOCADAS DOBLEGAN AL ULTIMO."}',
+        '  - {entity: lore_ee_dino,      trigger: interact, speaker: "REINO ALADO",         text: "UN DINOSAURIO VOLADOR VIGILA/LAS COPAS MAS ALTAS DEL BOSQUE.|GOLPEALO EN PICADA O CON TU LANZA."}',
+        '  - {entity: lore_ee_nido,      trigger: interact, speaker: "NIDO DE LAS NUBES",   text: "OTRA AVE RARA ANIDA SOBRE/LAS RUINAS QUE TOCAN EL SOL.|EL MUNDO VUELVE A RESPIRAR."}',
+        '  - {entity: lore_ee_torre,     trigger: interact, speaker: "CORONA DE LA RUINA",  text: "HAS DOMINADO CIELO Y RAICES:/CINCO ARBOLES, CINCO SECRETOS.|ADELANTE ESPERA EL ULTIMO DRAGON."}',
     ]
 
     lines = [
@@ -311,12 +314,12 @@ def main() -> int:
         if actual != content:
             print(f"gen_act3: {args.check} no coincide con tools/gen_act3.py", file=sys.stderr)
             return 1
-        print(f"gen_act3: {args.check} OK (100 zonas abiertas)")
+        print(f"gen_act3: {args.check} OK (100 zonas abiertas, 5 arboles)")
         return 0
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(content, encoding="utf-8", newline="\n")
-        print(f"gen_act3: {args.output} ({len(content)} bytes, 100 zonas abiertas)")
+        print(f"gen_act3: {args.output} ({len(content)} bytes, 100 zonas abiertas, 5 arboles)")
         return 0
     sys.stdout.write(content)
     return 0

@@ -283,6 +283,13 @@ inline void push_entities(FrameData& v, const Scene& s, float time_s, const Sim*
         push_sprite(v, std::round(e.x), std::round(e.y + bob), 4 + (int(time_s * 6.5f) & 3), 6, false, false,
                     1.6f, 0.72f, 0.20f, 0.30f);
       }
+    } else if (e.type == "ability_sky_weapon") {  // Lanza Solar (premio de copa de árbol, aura dorada-celeste)
+      if (!e.active) {
+        const float bob = std::round(std::sin(time_s * 4.6f) * 2.0f);
+        push_marker(v, e.x, e.y + bob, 6.f, 0, 1.0f, 0.88f, 0.28f);
+        push_sprite(v, std::round(e.x), std::round(e.y + bob), 12 + (int(time_s * 8.f) & 3), 0, false, false,
+                    1.35f, 1.15f, 0.45f, 0.38f);
+      }
     } else if (e.type == "reveal_block") {  // bloque espectral 3×1 tiles: fantasma -> sólido al revelarlo
       const float alpha = e.active ? 0.95f : 0.28f;
       for (int k = 0; k < kRevealWTiles; ++k)
@@ -474,12 +481,28 @@ inline void build_world_frame(FrameData& v, Scene& scene, const Sim& sim, float 
     push_marker(v, pt.x, pt.y, pt.radius * (0.4f + 0.6f * f), 1, pt.r * f, pt.g * f, pt.b * f);
   }
   for (const auto& fb : sim.fireballs()) {
-    push_marker(v, fb.x, fb.y, Sim::kFireballRadius + 1.f, 0, 0.96f, 0.34f, 0.08f);
-    push_marker(v, fb.x, fb.y, 1.8f, 0, 1.0f, 0.92f, 0.45f);
+    if (fb.kind == uint8_t(Sim::ProjectileKind::Acid)) {
+      // Escupitajo verde ácido brillante con núcleo fosforescente.
+      push_marker(v, fb.x, fb.y, Sim::kAcidRadius + 0.8f, 0, 0.18f, 0.92f, 0.16f);
+      push_marker(v, fb.x, fb.y, 1.9f, 0, 0.78f, 1.0f, 0.36f);
+    } else if (fb.kind == uint8_t(Sim::ProjectileKind::GumBall)) {
+      // Bola gomosa fucsia-magenta rebotadora con brillo elástico.
+      push_marker(v, fb.x, fb.y, Sim::kGumRadius + 0.6f, 0, 0.96f, 0.20f, 0.70f);
+      push_marker(v, fb.x - 1.f, fb.y - 1.f, 1.8f, 0, 1.0f, 0.76f, 0.92f);
+    } else {
+      push_marker(v, fb.x, fb.y, Sim::kFireballRadius + 1.f, 0, 0.96f, 0.34f, 0.08f);
+      push_marker(v, fb.x, fb.y, 1.8f, 0, 1.0f, 0.92f, 0.45f);
+    }
   }
   for (const auto& ar : sim.arrows()) {
     const int aframe = int(time_s * 16.f) & 3;
-    push_sprite(v, std::round(ar.x), std::round(ar.y), 12 + aframe, 2, ar.dir < 0, false, 1.f, 1.f, 1.f, 0.22f);
+    if (ar.solar) {
+      push_marker(v, ar.x, ar.y, 3.6f, 0, 1.0f, 0.86f, 0.26f);
+      push_sprite(v, std::round(ar.x), std::round(ar.y), 12 + aframe, 2, ar.dir < 0, false,
+                  1.3f, 1.15f, 0.55f, 0.40f);
+    } else {
+      push_sprite(v, std::round(ar.x), std::round(ar.y), 12 + aframe, 2, ar.dir < 0, false, 1.f, 1.f, 1.f, 0.22f);
+    }
   }
   if (sim.attack_timer() > 0.f) {
     const auto ppos = sim.player().pos;
@@ -501,50 +524,78 @@ inline void build_world_frame(FrameData& v, Scene& scene, const Sim& sim, float 
                   12 + frame, 0, flip, false, 1.f, 1.f, 1.f, 0.28f);
     }
   }
-  // Fauna ambiental no hostil en plano trasero (ciervos, elefantes y aves cruzando de largo despacio).
+  // Fauna ambiental no hostil en plano trasero: pocos Dragones cruzando el cielo, pocos Elefantes
+  // en la pradera y Aves Raras doradas sobrevolando las copas de los árboles.
   for (std::size_t ei = 0; ei < scene.entities().size(); ++ei) {
     const auto& e = scene.entities()[ei];
-    const bool is_deer = (e.type == "wildlife_deer" || e.type == "wildlife_panther");
+    const bool is_dragon = (e.type == "wildlife_dragon" || e.type == "wildlife_deer" || e.type == "wildlife_panther");
     const bool is_elephant = (e.type == "wildlife_elephant");
-    const bool is_bird = (e.type == "wildlife_bird");
-    if (!is_deer && !is_elephant && !is_bird) continue;
-    const float speed = is_bird ? 22.f : (is_deer ? 15.f : 9.f);
-    const float corridor = is_bird ? 1440.f : 1280.f;
+    const bool is_rare_bird = (e.type == "wildlife_rare_bird" || e.type == "wildlife_bird");
+    if (!is_dragon && !is_elephant && !is_rare_bird) continue;
     float wx = e.x;
+    float wy = e.y - 8.f;
     int dir = 1;
-    eval_wildlife_motion(e.x, time_s, uint32_t(ei), speed, corridor, wx, dir);
-    const float wy = is_bird ? (e.y + std::sin(time_s * 1.6f + float(ei)) * 5.f) : (e.y - 8.f);
+    if (is_rare_bird && e.type == "wildlife_rare_bird") {
+      // Ave Rara dorada planeando majestuosamente sobre la copa de su árbol gigante.
+      const float ph = time_s * 0.75f + float(ei) * 1.1f;
+      wx = e.x + std::sin(ph) * 44.f;
+      wy = e.y - 16.f + std::cos(ph * 2.f) * 6.f;
+      dir = (std::cos(ph) >= 0.f) ? 1 : -1;
+    } else {
+      const float speed = is_dragon ? 18.f : (is_rare_bird ? 22.f : 9.f);
+      const float corridor = is_dragon ? 1920.f : 1440.f;
+      eval_wildlife_motion(e.x, time_s, uint32_t(ei), speed, corridor, wx, dir);
+      wy = is_dragon ? (e.y + std::sin(time_s * 1.1f + float(ei)) * 8.f)
+                     : (is_rare_bird ? (e.y + std::sin(time_s * 1.6f + float(ei)) * 5.f) : (e.y - 8.f));
+    }
     if (wx < v.cam_x - 24.f || wx > v.cam_x + float(kInternalW) + 24.f) continue;
     if (wy < v.cam_y - 24.f || wy > v.cam_y + float(kInternalH) + 24.f) continue;
-    const float anim_hz = is_bird ? 6.f : (is_deer ? 5.f : 3.5f);
+    const float anim_hz = is_dragon ? 4.5f : (is_rare_bird ? 6.5f : 3.5f);
     const int frame = int(time_s * anim_hz + float(ei)) & 3;
-    const int col = (is_bird ? 12 : 8) + frame;
-    const int row = (is_elephant || is_bird) ? 7 : 6;
-    // El elefante apunta a la izquierda en el atlas; ciervo y ave apuntan a la derecha.
+    const int col = (is_rare_bird ? 12 : 8) + frame;
+    const int row = (is_elephant || is_rare_bird) ? 7 : 6;
     const bool flip = is_elephant ? (dir > 0) : (dir < 0);
-    // Tinte suave de plano trasero para separarlos claramente de los enemigos activos.
-    const float tr = is_bird ? 0.78f : 0.62f;
-    const float tg = is_bird ? 0.84f : 0.67f;
-    const float tb = is_bird ? 0.92f : 0.74f;
-    push_sprite(v, std::round(wx), std::round(wy), col, row, flip, false, tr, tg, tb, 0.0f);
+    const bool golden = (e.type == "wildlife_rare_bird");
+    const float tr = golden ? 1.35f : (is_dragon ? 0.56f : 0.62f);
+    const float tg = golden ? 1.12f : (is_dragon ? 0.60f : 0.67f);
+    const float tb = golden ? 0.42f : (is_dragon ? 0.72f : 0.74f);
+    const float emit = golden ? 0.34f : 0.0f;
+    push_sprite(v, std::round(wx), std::round(wy), col, row, flip, false, tr, tg, tb, emit);
   }
 
-  for (int ii = 0; ii < sim.imp_count(); ++ii) {  // Trasgo de Ceniza (fila 3) o Pepe-ling (fila 6)
+  for (int ii = 0; ii < sim.imp_count(); ++ii) {  // Trasgo, Pepe-ling, Escupidor Ácido o Lanzador Gomoso
     const auto& im = sim.imp(ii);
     if (im.defeated) continue;
-    const int frame = (int(time_s * (im.pepe_ling ? 6.f : 8.f)) + ii) & 3;
+    const bool is_acid = (im.kind == uint8_t(Sim::ImpKind::AcidSpitter));
+    const bool is_gum = (im.kind == uint8_t(Sim::ImpKind::GumThrower));
+    const int frame = (int(time_s * ((im.pepe_ling || is_acid) ? 6.f : 8.f)) + ii) & 3;
     const bool flash = (im.hurt > 0.f);
-    const int row = im.pepe_ling ? 6 : 3;
-    push_sprite(v, std::round(im.x), std::round(im.y - 7.f), 12 + frame, row, im.dir < 0, false,
-                flash ? 1.6f : 1.f, flash ? 0.55f : 1.f, flash ? 0.55f : 1.f, flash ? 0.35f : 0.08f);
+    const int row = (im.pepe_ling || is_acid) ? 6 : 3;
+    float tr = 1.f, tg = 1.f, tb = 1.f, em = 0.08f;
+    if (flash) {
+      tr = 1.6f; tg = 0.55f; tb = 0.55f; em = 0.35f;
+    } else if (is_acid) {
+      tr = 0.42f; tg = 1.45f; tb = 0.32f; em = 0.22f;
+    } else if (is_gum) {
+      tr = 1.40f; tg = 0.48f; tb = 1.25f; em = 0.20f;
+    }
+    push_sprite(v, std::round(im.x), std::round(im.y - 7.f), 12 + frame, row, im.dir < 0, false, tr, tg, tb, em);
+    if (is_acid && im.shoot_cd < 0.35f)
+      push_marker(v, im.x + float(im.dir) * 5.f, im.y - 7.f, 2.0f, 0, 0.35f, 1.0f, 0.25f);
+    else if (is_gum && im.shoot_cd < 0.35f)
+      push_marker(v, im.x + float(im.dir) * 5.f, im.y - 8.f, 2.3f, 0, 1.0f, 0.28f, 0.78f);
   }
-  for (int bi = 0; bi < sim.bat_count(); ++bi) {  // Murciélago Espectral (fila 4, cols 12..15)
+  for (int bi = 0; bi < sim.bat_count(); ++bi) {  // Murciélago Espectral (f4) o Pterosaurio / Dino Volador (f7)
     const auto& b = sim.bat(bi);
     if (b.defeated) continue;
-    const int frame = (int(time_s * 12.f) + bi) & 3;
+    const int frame = (int(time_s * (b.pterosaur ? 8.f : 12.f)) + bi) & 3;
     const bool flash = (b.hurt > 0.f);
-    push_sprite(v, std::round(b.x), std::round(b.y), 12 + frame, 4, b.dir < 0, false,
-                flash ? 1.6f : 1.f, flash ? 0.55f : 1.f, flash ? 0.55f : 1.f, flash ? 0.35f : 0.10f);
+    const int row = b.pterosaur ? 7 : 4;
+    const float tr = flash ? 1.6f : (b.pterosaur ? 1.15f : 1.f);
+    const float tg = flash ? 0.55f : (b.pterosaur ? 0.72f : 1.f);
+    const float tb = flash ? 0.55f : (b.pterosaur ? 0.46f : 1.f);
+    push_sprite(v, std::round(b.x), std::round(b.y), 12 + frame, row, b.dir < 0, false,
+                tr, tg, tb, flash ? 0.35f : 0.14f);
   }
   for (int ci = 0; ci < sim.crustacean_count(); ++ci) {  // Escarabajo Acorazado (fila 5, cols 12..15)
     const auto& cr = sim.crustacean(ci);

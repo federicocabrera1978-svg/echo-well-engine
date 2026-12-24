@@ -797,40 +797,49 @@ vec4 bg_superficie(vec2 screen_p, vec2 cam, float s, out float emit) {
     h = 0.42;
   }
 
-  // Capa 3: Fauna lejana en segundo plano (parallax 0.55x) — Elefantes y Panteras pasando por detrás
-  float fx = screen_p.x + cam.x * 0.55;
-  // Elefante caminando lento hacia la derecha cada 260 px
-  float el_x = mod(fx - u_time * 9.0, 260.0);
-  float el_y = 148.0;
-  vec2 ep = vec2(el_x - 120.0, sy - el_y);
-  bool el_body = (abs(ep.x) < 11.0 && ep.y > -12.0 && ep.y < -2.0);
-  bool el_head = (ep.x >= 9.0 && ep.x < 16.0 && ep.y > -11.0 && ep.y < -3.0);
-  bool el_trunk = (ep.x >= 15.0 && ep.x < 19.0 && ep.y > -8.0 && ep.y < 1.0);
-  bool el_tusk = (ep.x >= 13.0 && ep.x < 18.0 && ep.y >= -4.0 && ep.y <= -2.0);
-  float leg_sw = floor(sin(u_time * 3.5) * 2.0);
-  bool el_legs = (ep.y >= -2.0 && ep.y < 6.0) &&
-                 ((abs(ep.x + 7.0 - leg_sw) < 2.2) || (abs(ep.x - 5.0 + leg_sw) < 2.2));
-  if (el_body || el_head || el_trunk || el_legs) {
-    col = el_tusk ? vec3(0.92, 0.90, 0.80) : vec3(0.26, 0.30, 0.34);
-    h = 0.55;
-  }
-  // Pantera trotando ágilmente hacia la izquierda cada 210 px
-  float pa_x = mod(fx + u_time * 22.0 + 95.0, 210.0);
-  float pa_y = 156.0;
-  vec2 pp = vec2(pa_x - 105.0, sy - pa_y);
-  bool pa_body = (abs(pp.x) < 8.0 && pp.y > -5.0 && pp.y < 0.0);
-  bool pa_head = (pp.x <= -7.0 && pp.x > -12.0 && pp.y > -7.0 && pp.y < -2.0);
-  bool pa_tail = (pp.x >= 7.0 && pp.x < 14.0 && abs(pp.y + 4.0 + sin(u_time * 6.0 + pp.x * 0.4) * 1.5) < 1.3);
-  float p_sw = floor(sin(u_time * 8.0) * 2.5);
-  bool pa_legs = (pp.y >= 0.0 && pp.y < 5.0) &&
-                 ((abs(pp.x + 5.0 + p_sw) < 1.5) || (abs(pp.x - 4.0 - p_sw) < 1.5));
-  if (pa_body || pa_head || pa_tail || pa_legs) {
-    col = vec3(0.09, 0.10, 0.14);
-    if (pp.x <= -9.0 && pp.x > -11.0 && pp.y > -6.0 && pp.y < -4.0) {
-      col = vec3(0.96, 0.78, 0.22);  // ojos ámbar de pantera
-      emit = 0.4;
+  // Capa 3: Fauna lejana sobria en segundo plano:
+  // - Pocos Dragones voladores cruzando el cielo alto (cada 680 px, parallax 0.30x)
+  // - Pocos Elefantes caminando lento por la pradera (cada 560 px, solo cerca del suelo)
+  float dx_bg = screen_p.x + cam.x * 0.30;
+  float dr_x = mod(dx_bg - u_time * 14.0 + 180.0, 680.0);
+  float dr_y = 44.0 + sin(u_time * 1.1 + floor((dx_bg - u_time * 14.0 + 180.0) / 680.0) * 2.1) * 7.0;
+  vec2 dp = vec2(dr_x - 340.0, sy - dr_y);
+  float wing_flap = sin(u_time * 4.2 + dp.x * 0.08);
+  bool dr_body = (abs(dp.x) < 9.0 && abs(dp.y) < 2.2);
+  bool dr_neck = (dp.x >= 8.0 && dp.x < 14.0 && abs(dp.y + 1.5 - (dp.x - 8.0) * 0.25) < 1.6);
+  bool dr_head = (dp.x >= 13.0 && dp.x < 18.0 && dp.y > -4.5 && dp.y < 0.0);
+  bool dr_tail = (dp.x <= -8.0 && dp.x > -20.0 && abs(dp.y - sin(u_time * 5.0 + dp.x * 0.35) * 1.8) < 1.2);
+  float w_span = clamp(1.0 - abs(dp.x + 1.0) / 11.0, 0.0, 1.0);
+  float w_y = -wing_flap * 8.0 * w_span;
+  bool dr_wing = (dp.x > -9.0 && dp.x < 7.0 && w_span > 0.15 &&
+                  ((w_y <= 0.0 && dp.y >= w_y - 2.0 && dp.y <= 0.5) ||
+                   (w_y > 0.0 && dp.y >= -0.5 && dp.y <= w_y + 2.0)));
+  if (dr_body || dr_neck || dr_head || dr_tail || dr_wing) {
+    col = dr_wing ? vec3(0.24, 0.18, 0.28) : vec3(0.18, 0.14, 0.22);
+    if (dp.x >= 15.0 && dp.x < 17.0 && dp.y > -3.2 && dp.y < -1.5) {
+      col = vec3(1.0, 0.56, 0.18);  // ojo brasa del dragón lejano
+      emit = 0.45;
     }
-    h = 0.58;
+    h = 0.34;
+  }
+
+  if (cam.y > 540.0) {
+    float fx = screen_p.x + cam.x * 0.55;
+    // Elefante lejano caminando lento hacia la derecha cada 560 px (pocos, solo en la pradera)
+    float el_x = mod(fx - u_time * 8.0, 560.0);
+    float el_y = 148.0;
+    vec2 ep = vec2(el_x - 280.0, sy - el_y);
+    bool el_body = (abs(ep.x) < 11.0 && ep.y > -12.0 && ep.y < -2.0);
+    bool el_head = (ep.x >= 9.0 && ep.x < 16.0 && ep.y > -11.0 && ep.y < -3.0);
+    bool el_trunk = (ep.x >= 15.0 && ep.x < 19.0 && ep.y > -8.0 && ep.y < 1.0);
+    bool el_tusk = (ep.x >= 13.0 && ep.x < 18.0 && ep.y >= -4.0 && ep.y <= -2.0);
+    float leg_sw = floor(sin(u_time * 3.5) * 2.0);
+    bool el_legs = (ep.y >= -2.0 && ep.y < 6.0) &&
+                   ((abs(ep.x + 7.0 - leg_sw) < 2.2) || (abs(ep.x - 5.0 + leg_sw) < 2.2));
+    if (el_body || el_head || el_trunk || el_legs) {
+      col = el_tusk ? vec3(0.92, 0.90, 0.80) : vec3(0.26, 0.30, 0.34);
+      h = 0.55;
+    }
   }
 
   return vec4(col, h);
