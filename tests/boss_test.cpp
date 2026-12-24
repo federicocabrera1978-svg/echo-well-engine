@@ -150,18 +150,24 @@ int main(int argc, char** argv) {
     if (!s.load(argv[1], err)) return 1;
     Sim sim(s);
     int steps = 0;
-    for (; steps < 6000 && !sim.boss(0).defeated && sim.deaths() == 0; ++steps) {
+    for (; steps < 14000 && !sim.boss(0).defeated && sim.deaths() == 0; ++steps) {
       const auto& b = sim.boss(0);
       const float x = sim.player().pos.x;
       Input in;
       const bool air = !sim.player().grounded;
       if (!air) {
-        // En el piso: quedarse a ~40 px a la izquierda del boss; saltar cuando camina hacia el player.
-        const float want = b.x - 44.f;
+        const bool attack_win = (b.hurt <= 0.f && b.phase == 0 && b.dir < 0 && b.t < Sim::kBossWalkSec - 0.85f);
+        const float want = std::max(24.f, b.x - (attack_win ? 42.f : 64.f));
         in.move_x = std::clamp((want - x) / 6.f, -1.f, 1.f);
-        if (b.hurt <= 0.f && b.phase == 0 && b.dir < 0 && std::fabs(x - want) < 6.f) in.jump = true;
+        if ((attack_win && (b.x - x) > 30.f && (b.x - x) < 46.f) ||
+            (b.hurt <= 0.f && b.phase == 0 && b.dir < 0 && (b.x - x) > 16.f && (b.x - x) < 32.f)) {
+          in.jump = true;
+        }
+      } else if (b.hurt <= 0.f) {
+        const float aim = (sim.player().pos.y < b.y - Sim::kBossH - 2.f) ? b.x : (b.x - 28.f);
+        in.move_x = std::clamp((aim - x) / 4.f, -1.f, 1.f);
       } else {
-        in.move_x = std::clamp((b.x - x) / 4.f, -1.f, 1.f);  // en el aire, apuntar a la cabeza
+        in.move_x = -1.f;
       }
       sim.step(in);
     }

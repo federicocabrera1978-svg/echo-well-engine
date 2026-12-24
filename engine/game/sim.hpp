@@ -18,7 +18,9 @@ inline constexpr uint32_t kAbilityDoubleJump = 1u << 0;
 inline constexpr uint32_t kAbilityDash = 1u << 1;
 inline constexpr uint32_t kAbilityWallClimb = 1u << 2;
 inline constexpr uint32_t kAbilityReveal = 1u << 3;  // Farol Revelador: solidifica reveal_block cercano
+inline constexpr uint32_t kAbilityWeapon = 1u << 4;  // Arma del héroe (desbloqueada al derrotar un sub-boss)
 inline constexpr uint32_t kAbilityAll = kAbilityDoubleJump | kAbilityDash | kAbilityWallClimb | kAbilityReveal;
+inline constexpr uint32_t kAbilitySaveMask = kAbilityAll | kAbilityWeapon;
 
 // Estado de animación del protagonista (mapea a filas 0..5 de assets/atlas/sprites.png).
 enum class PlayerAnim : uint8_t {
@@ -51,7 +53,7 @@ class Sim {
   static constexpr float kPlayerRadius = 4.f;
   static constexpr float kRopeRadius = 1.5f;  // nodos de cuerda (el agarrado usa kPlayerRadius)
   static constexpr float kWalkSpeed = 90.f;   // px/s
-  static constexpr float kJumpSpeed = 230.f;  // px/s
+  static constexpr float kJumpSpeed = 216.f;  // px/s (salto contenido: pinchos, escalada y monstruos exigen precisión)
   static constexpr float kGrabRange = 10.f;   // px desde el centro del player a un nodo
   static constexpr float kSwingForce = 900.f; // px/s² sobre el nodo agarrado
   static constexpr float kClimbSpeed = 40.f;  // px/s a lo largo de la cuerda
@@ -70,7 +72,7 @@ class Sim {
   static constexpr int kPickupFlashFrames = 40;   // ~0.66 s de destello del HUD al agarrar
   static constexpr float kFlipReach = 10.f;       // px: tocar un orbe gravity_flip lo dispara
   static constexpr float kFlipRearm = 18.f;       // px: alejarse para que el orbe vuelva a armarse
-  static constexpr float kDoubleJumpSpeed = 245.f;  // px/s (segundo salto en el aire)
+  static constexpr float kDoubleJumpSpeed = 222.f;  // px/s (segundo salto en el aire)
   static constexpr float kAbilityReach = 12.f;      // px: agarrar una reliquia de habilidad
   static constexpr float kRevealReach = 96.f;       // px: revelar un reveal_block cercano
   static constexpr float kTimedSwitchSec = 6.f;     // s: puertas abiertas por un timed_switch
@@ -96,13 +98,13 @@ class Sim {
   static constexpr float kLanternRevealReach = 128.f;
   static constexpr float kOpossumWalkSpeed = 98.f;
   static constexpr int kOpossumCoyoteFrames = 8;
-  static constexpr float kBeaverWaterJumpFactor = 0.94f;
-  static constexpr float kBaseWaterJumpFactor = 0.80f;
+  static constexpr float kBeaverWaterJumpFactor = 0.95f;
+  static constexpr float kBaseWaterJumpFactor = 0.84f;
   static constexpr float kBeaverWallSlideSpeed = 26.f;
   static constexpr int kWallBreakFlashFrames = 18;  // frames de escombros al romper break_wall
   static constexpr float kWallSlideSpeed = 36.f;    // px/s caída máxima al deslizar en pared
-  static constexpr float kWallJumpVx = 138.f;       // px/s impulso horizontal al saltar de pared
-  static constexpr float kWallJumpVy = 232.f;       // px/s impulso vertical al saltar de pared
+  static constexpr float kWallJumpVx = 134.f;       // px/s impulso horizontal al saltar de pared
+  static constexpr float kWallJumpVy = 214.f;       // px/s impulso vertical al saltar de pared
   static constexpr int kWallCoyoteFrames = 6;       // frames de coyote lateral tras soltar pared
   static constexpr int kWallLockFrames = 8;         // frames de mezcla horizontal suave tras wall-jump
   static constexpr int kCoyoteFrames = 6;           // frames de coyote time al dejar el suelo
@@ -116,37 +118,37 @@ class Sim {
   static constexpr int kBossBurstFrames = 180;      // ~3.0 s de rayos catódicos al vencer un boss
   // Boss (type "boss"): (x, y) del YAML = centro de los pies. Caja de kBossW×kBossH px.
   static constexpr float kBossW = 24.f, kBossH = 16.f;
-  static constexpr int kBossHits = 3;              // pisotones para vencerlo
+  static constexpr int kBossHits = 6;              // estocadas/pisotones para vencerlo
   static constexpr float kBossRange = 64.f;        // px a cada lado de su posición inicial
   static constexpr float kBossSpeed = 36.f;        // px/s caminando (+kBossSpeedPerHit por golpe)
-  static constexpr float kBossSpeedPerHit = 14.f;
+  static constexpr float kBossSpeedPerHit = 7.f;
   static constexpr float kBossWalkSec = 1.6f;      // camina, después avisa y salta
   static constexpr float kBossTellSec = 0.5f;      // quieto (aviso) antes del salto
   static constexpr float kBossHopSpeed = 200.f;    // px/s inicial del salto (gravedad 600)
   static constexpr float kBossHurtSec = 1.0f;      // tras un golpe: no daña ni recibe daño
-  // Boss dragón multipatrón (type "boss_dragon"): 4 golpes, vuelo + brasas + embestida.
+  // Boss dragón multipatrón (type "boss_dragon"): 6 estocadas/golpes, vuelo + brasas + embestida.
   static constexpr float kDragonW = 32.f, kDragonH = 22.f;
-  static constexpr int kDragonHits = 4;
+  static constexpr int kDragonHits = 6;
   static constexpr float kDragonRange = 84.f;
   static constexpr float kDragonWalkSec = 1.3f;
   static constexpr float kDragonTellSec = 0.55f;
   static constexpr float kDragonHopSpeed = 240.f;
   static constexpr float kDragonChargeSpeed = 145.f;
   static constexpr float kDragonChargeSec = 0.70f;
-  // Boss centinela intermedio (type "boss_sentinel"): guardián del archivo, 3 golpes, salto con abanico triple y carga.
+  // Boss centinela intermedio (type "boss_sentinel"): guardián del archivo, 6 estocadas/golpes, abanico triple y carga.
   static constexpr float kSentinelW = 26.f, kSentinelH = 18.f;
-  static constexpr int kSentinelHits = 3;
+  static constexpr int kSentinelHits = 6;
   static constexpr float kSentinelRange = 72.f;
   static constexpr float kSentinelSpeed = 40.f;
-  static constexpr float kSentinelSpeedPerHit = 12.f;
+  static constexpr float kSentinelSpeedPerHit = 6.f;
   static constexpr float kSentinelWalkSec = 1.4f;
   static constexpr float kSentinelTellSec = 0.50f;
   static constexpr float kSentinelHopSpeed = 220.f;
   static constexpr float kSentinelChargeSpeed = 125.f;
   static constexpr float kSentinelChargeSec = 0.55f;
-  // Sub-boss Pepe (type "boss_pepe"): gorda/panzona, rueda girando en plano inclinado y salta para pisar.
+  // Sub-boss Pepe (type "boss_pepe"): bola verde con avance de babosa; cae en 3 estocadas y desbloquea el arma.
   static constexpr float kPepeW = 28.f, kPepeH = 22.f;
-  static constexpr int kPepeHits = 6;
+  static constexpr int kPepeHits = 3;
   static constexpr float kPepeRange = 88.f;
   static constexpr float kPepeSpeed = 58.f;
   static constexpr float kPepeSpeedPerHit = 12.f;
@@ -268,7 +270,7 @@ class Sim {
     bool subboss = false;    // sub-boss opcional: abre puertas linkeadas sin bloquear meta principal
     float angle = 0.f;       // ángulo acumulado (rad) para giro visual de Pepe
     int cycle = 0;
-    int max_hits() const { return dragon ? kDragonHits : (sentinel ? kSentinelHits : (pepe ? kPepeHits : kBossHits)); }
+    int max_hits() const { return subboss ? kPepeHits : (dragon ? kDragonHits : (sentinel ? kSentinelHits : kBossHits)); }
     float width() const { return dragon ? kDragonW : (sentinel ? kSentinelW : (pepe ? kPepeW : kBossW)); }
     float height() const { return dragon ? kDragonH : (sentinel ? kSentinelH : (pepe ? kPepeH : kBossH)); }
     float speed() const {

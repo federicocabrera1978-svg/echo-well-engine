@@ -153,7 +153,7 @@ int main(int argc, char** argv) {
       auto& p = sim.world().points()[sim.player_index()];
       p.pos = p.prev = {b0.x - 40.f, b0.y};
       auto ev0 = game::populate_hud_and_overlays(v, sc3, sim, menu, end_screen, dialogue, hud, "0.1.0");
-      CHECK(v.boss_max_hp == 4 && v.boss_hp == 4 && v.boss_kind == 2);
+      CHECK(v.boss_max_hp == Sim::kDragonHits && v.boss_hp == Sim::kDragonHits && v.boss_kind == 2);
       CHECK(v.boss_hurt_flash == 0.f && !ev0.boss_hit);
 
       // Golpear al Wyrm por encima reduce boss_hp a 3, activa boss_hurt_flash > 0 y dispara ev.boss_hit.
@@ -161,7 +161,7 @@ int main(int argc, char** argv) {
       p.prev = {b0.x, p.pos.y - 2.f};
       sim.step({});
       auto ev1 = game::populate_hud_and_overlays(v, sc3, sim, menu, end_screen, dialogue, hud, "0.1.0");
-      CHECK(v.boss_max_hp == 4 && v.boss_hp == 3 && v.boss_kind == 2);
+      CHECK(v.boss_max_hp == Sim::kDragonHits && v.boss_hp == Sim::kDragonHits - 1 && v.boss_kind == 2);
       CHECK(v.boss_hurt_flash > 0.f && ev1.boss_hit);
     }
   }

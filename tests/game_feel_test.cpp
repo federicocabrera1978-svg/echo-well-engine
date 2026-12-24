@@ -252,10 +252,13 @@ int main(int argc, char** argv) {
       CHECK(std::fabs(fd.cam_y - std::round(boss_scene.cam_y())) < 1e-4f);
     }
 
-    // Re-activar para verificar derrota del boss: kHitstopDefeatFrames y mayor amplitud de shake.
+    // Re-activar para verificar derrota del boss (Sim::kBossHits): kHitstopDefeatFrames y mayor amplitud de shake.
     sim.set_impact_fx_enabled(true);
-    for (int i = 0; i < 70; ++i) sim.step({});
-    {
+    while (!sim.boss(0).defeated) {
+      for (int i = 0; i < 70; ++i) {
+        place(sim, 32.f, 152.f);
+        sim.step({});
+      }
       const auto& b = sim.boss(0);
       place(sim, b.x, b.y - Sim::kBossH - Sim::kPlayerRadius + 1.5f, 2.f);
       sim.step({});

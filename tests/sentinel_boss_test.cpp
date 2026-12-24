@@ -196,15 +196,15 @@ int main(int argc, char** argv) {
     CHECK(!sim.boss(0).defeated);
     CHECK(sim.boss(0).speed() > speed_after_hit1);
 
-    // Esperar a que pase la invulnerabilidad
-    while (sim.boss(0).hurt > 0.f || sim.boss(0).phase == 2 || sim.boss(0).phase == 3) {
-      place(sim, ck->x, ck->y);
-      sim.step({});
+    // Golpes restantes hasta Sim::kSentinelHits (6)
+    for (int expected = 3; expected <= Sim::kSentinelHits; ++expected) {
+      while (sim.boss(0).hurt > 0.f || sim.boss(0).phase == 2 || sim.boss(0).phase == 3) {
+        place(sim, ck->x, ck->y);
+        sim.step({});
+      }
+      stomp_boss(sim);
+      CHECK(sim.boss(0).hits == expected);
     }
-
-    // Golpe 3 (definitivo)
-    stomp_boss(sim);
-    CHECK(sim.boss(0).hits == 3);
     CHECK(sim.boss(0).defeated);
     CHECK(sim.bosses_defeated());
     CHECK(boss_ent->active);
