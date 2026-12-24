@@ -1,6 +1,7 @@
 // Test E2E sin GL del Acto III: La Superficie (mundo abierto 20x5 = 100 zonas).
-// Valida: 100 zonas con tema `superficie`, 100 Pepe-lings (1 por zona), fauna ambiental
-// (panteras y elefantes), sub-boss Pepe de 3 estocadas que desbloquea el arma, jefe final
+// Valida: 100 zonas con tema `superficie`, árboles trepables (META 5 = kMetaClimb) del suelo
+// a las copas, 100 Pepe-lings (1 por zona), fauna ambiental cruzando de largo sin rebotar
+// (ciervos, elefantes y aves), sub-boss Pepe de 3 estocadas que desbloquea el arma, jefe final
 // Dragón de 6 estocadas, 5 easter eggs secretos y cierre en meta.
 #include "game/campaign.hpp"
 #include "game/frame_view.hpp"
@@ -65,12 +66,52 @@ int main(int argc, char** argv) {
   CHECK(pepe_lings == 100);
   CHECK(sim.collectible_total() == 5);
 
-  int panthers = 0, elephants = 0;
+  int deers = 0, elephants = 0, birds = 0, panthers = 0;
   for (const auto& e : scene.entities()) {
-    if (e.type == "wildlife_panther") ++panthers;
+    if (e.type == "wildlife_deer") ++deers;
     if (e.type == "wildlife_elephant") ++elephants;
+    if (e.type == "wildlife_bird") ++birds;
+    if (e.type == "wildlife_panther") ++panthers;
   }
-  CHECK(panthers >= 8 && elephants >= 8);
+  CHECK(panthers == 0);
+  CHECK(deers >= 5 && elephants >= 5 && birds >= 5);
+
+  // Verificar que la fauna de fondo cruza de largo en una sola dirección sin oscilar ida y vuelta.
+  {
+    float prev_x = 0.f;
+    int prev_dir = 0;
+    game::eval_wildlife_motion(1000.f, 0.f, 2u, 15.f, 1280.f, prev_x, prev_dir);
+    CHECK(prev_dir == 1);
+    for (int step = 1; step <= 20; ++step) {
+      float x = 0.f;
+      int d = 0;
+      game::eval_wildlife_motion(1000.f, float(step) * 1.0f, 2u, 15.f, 1280.f, x, d);
+      CHECK(d == prev_dir);
+      CHECK(x > prev_x + 14.f);  // avance constante hacia la derecha, sin rebotar
+      prev_x = x;
+    }
+  }
+
+  // Árboles realmente trepables: frente al tronco del claro inicial (cx=0, trunk_x=28 -> x=232 px)
+  // el héroe sube de corrido desde el suelo (y=880) hasta las copas altas (y<160) con in.climb=-1.
+  {
+    place(sim, 232.f, 880.f);
+    CHECK(sim.can_climb_trunk());
+    for (int f = 0; f < 660; ++f) {
+      sim.step({.climb = -1.f});
+      if (f == 10) CHECK(sim.on_trunk());
+      if (sim.player().pos.y < 156.f) break;
+    }
+    CHECK(sim.player().pos.y < 160.f);
+    // Saltar desde el tronco suelta el agarre y da impulso hacia arriba.
+    const float y_before_jump = sim.player().pos.y;
+    sim.step({.jump = true});
+    CHECK(!sim.on_trunk());
+    for (int f = 0; f < 6; ++f) sim.step({});
+    CHECK(sim.player().pos.y < y_before_jump);
+    // Volver al claro inicial para continuar las pruebas de combate.
+    place(sim, 48.f, 880.f);
+  }
 
   // Fauna ambiental visible en FrameData sin dañar al jugador.
   FrameData fv;
@@ -123,6 +164,7 @@ int main(int argc, char** argv) {
   sim.step({});
   CHECK(sim.finished());
 
-  std::printf("act3_e2e_test OK (100 zonas, 100 Pepe-lings, %d panteras, %d elefantes)\n", panthers, elephants);
+  std::printf("act3_e2e_test OK (100 zonas, arboles trepables, 100 Pepe-lings, %d ciervos, %d elefantes, %d aves)\n",
+              deers, elephants, birds);
   return 0;
 }

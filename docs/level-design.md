@@ -74,6 +74,7 @@ Solo estos ids tienen significado en el runtime (o en un editor). No inventes ot
 | 2 | Agua (solo documentación / edición; el runtime usa la sección `WATER`) |
 | 3 | Zona de meta (`Sim::kMetaGoal`), además de la entidad `goal` (alcance 16 px) |
 | 4 | Peligro / pinchos (`Sim::kMetaHazard`): muerte y reaparición en el checkpoint; el renderer los dibuja como púas metálicas pixel-art con punta carmesí |
+| 5 | Tronco / corteza trepable (`Sim::kMetaClimb`): permite trepar hacia arriba y abajo con ↑/↓ (`Sim::kTreeClimbSpeed = 72 px/s`) y saltar desde el tronco; usado en los árboles gigantes del Acto III |
 
 Al diseñar un foso de pinchos, hacé la zona **más ancha** que el hueco: al caer, el player
 sigue avanzando en horizontal (~50 px en una caída de un piso). Si la zona es estrecha,
