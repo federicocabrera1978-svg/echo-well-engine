@@ -1325,40 +1325,108 @@ void main() {
     float fx = floor(world.x - br.x) * dir;
     float fy = floor(world.y - (br.y - br.w));
     if (kind == 4) {
-      // Sub-boss Pepe: cuerpo gordo/panzón giratorio sobre plano inclinado.
-      vec2 center = vec2(br.x, br.y - br.w * 0.48);
-      vec2 rel = floor(world - center);
-      if (abs(rel.x) <= 15.0 && abs(rel.y) <= 15.0) {
-        float spin = max(0.0, abs(bs.y) - 1.0) * dir;
-        float cs = cos(spin), sn = sin(spin);
-        vec2 pr = vec2(rel.x * cs + rel.y * sn, -rel.x * sn + rel.y * cs);
-        float rx = pr.x * dir;
-        float ry = pr.y;
-        float body_d = (rx * rx) / 121.0 + (ry * ry) / 90.25;
-        float belly_d = ((rx - 3.6) * (rx - 3.6)) / 56.25 + ((ry - 2.0) * (ry - 2.0)) / 42.25;
-        bool crown = (ry <= -8.0 && ry >= -11.5 && abs(rx) <= 3.5);
-        if (body_d <= 1.0 || belly_d <= 1.0 || crown) {
-          bool edge = (body_d > 0.78 && belly_d > 0.85) || (belly_d > 0.82 && body_d > 0.85);
-          bool eye = (abs(rx - 3.2) <= 1.1 && abs(ry + 3.2) <= 1.1);
-          bool navel = (abs(rx - 5.2) <= 0.8 && abs(ry - 2.5) <= 0.8);
-          vec3 col = vec3(0.46, 0.24, 0.42);
+      // Sub-boss Pepe: bola panzona/embarazada de vestido verde que se arrastra como babosa.
+      float slug_phase = max(0.0, abs(bs.y) - 1.0);
+      float enraged_f = step(3.0, hits);
+      float pulse = sin(slug_phase);
+      float stretch_x = (phase == 2) ? 0.86 : ((phase == 1) ? 1.18 : (1.0 + 0.16 * pulse));
+      float stretch_y = (phase == 2) ? 1.16 : ((phase == 1) ? 0.80 : (1.0 - 0.11 * pulse));
+      float jitter_x = (phase == 1) ? sin(u_time * 42.0) * 0.6 : 0.0;
+      vec2 base = vec2(br.x + jitter_x, br.y);
+      vec2 rel = floor(world - base);
+      float lx = rel.x * dir;
+      float ly = rel.y;  // 0 en el suelo, negativo hacia arriba
+      if (abs(lx) <= 18.0 && ly >= -27.0 && ly <= 2.0) {
+        // 1) Estela húmeda de baba verde pegada al piso detrás de Pepe.
+        bool slime_trail = (phase != 2 && ly >= -1.0 && ly <= 1.0 && lx >= -17.0 && lx <= -7.0 &&
+                            sin(lx * 0.75 - slug_phase * 1.3) > -0.35);
+        // Coordenadas deformadas por la contracción/estiramiento peristáltico de babosa.
+        float sx = lx / stretch_x;
+        float sy = ly / stretch_y;
+        float foot_wave = (phase != 2 && sy >= -4.5) ? sin(sx * 0.55 - slug_phase * 1.5) * 0.9 : 0.0;
+        float sy_w = sy + foot_wave;
+
+        // 2) Cuerpo de bola embarazada (elipse regordeta + gran panza prominente al frente) cubierta por vestido verde.
+        float body_d = ((sx + 1.2) * (sx + 1.2)) / 100.0 + ((sy_w + 9.5) * (sy_w + 9.5)) / 78.0;
+        float belly_d = ((sx - 4.4) * (sx - 4.4)) / 66.0 + ((sy_w + 8.0) * (sy_w + 8.0)) / 56.0;
+        bool dress_skirt = (sy_w >= -4.5 && sy_w <= -0.5 && sx >= -11.5 && sx <= 11.2);
+        bool in_dress = (body_d <= 1.0 || belly_d <= 1.0 || dress_skirt) && sy_w <= -0.5 && sy_w >= -18.5;
+
+        // 3) Pie de babosa pegado al suelo debajo del ruedo del vestido.
+        bool slug_foot = (sy_w > -1.2 && sy_w <= 1.0 && sx >= -12.5 && sx <= 11.5);
+
+        // 4) Cabeza expresiva sobre el escote + dos antenitas de babosa que oscilan.
+        float head_d = ((sx - 1.2) * (sx - 1.2)) / 26.0 + ((sy + 19.6) * (sy + 19.6)) / 19.0;
+        bool in_head = (head_d <= 1.0);
+        float sway = sin(slug_phase * 1.15) * 1.2;
+        bool ant_l = (abs(sx - (-0.8 + sway * 0.4)) <= 0.7 && sy >= -25.0 && sy <= -22.5);
+        bool ant_r = (abs(sx - (3.4 + sway * 0.6)) <= 0.7 && sy >= -25.5 && sy <= -22.5);
+        bool ant_tip = (length(vec2(sx - (-0.8 + sway * 0.4), sy + 25.2)) <= 1.15) ||
+                       (length(vec2(sx - (3.4 + sway * 0.6), sy + 25.7)) <= 1.15);
+
+        if (in_dress || in_head || slug_foot || ant_l || ant_r || ant_tip || slime_trail) {
+          vec3 col = vec3(0.18, 0.58, 0.28);
           float e = 0.0;
-          if (crown) {
-            col = vec3(0.98, 0.82, 0.24);
-            e = 0.65;
-          } else if (eye) {
-            col = tell > 0.5 ? vec3(1.0, 0.94, 0.35) : vec3(1.0, 0.45, 0.22);
-            e = 0.90;
-          } else if (belly_d <= 0.85) {
-            col = navel ? vec3(0.58, 0.32, 0.36) : vec3(0.86, 0.66, 0.56);
-            if (tell > 0.5) col += vec3(0.14, 0.10, 0.06);
-          } else if (edge) {
-            col = vec3(0.18, 0.09, 0.18);
-          } else if (tell > 0.5) {
-            col += vec3(0.20, 0.10, 0.08);
+          if (ant_tip) {
+            col = (tell > 0.5 || enraged_f > 0.5) ? vec3(0.98, 0.92, 0.32) : vec3(0.58, 0.96, 0.42);
+            e = 0.68;
+          } else if (ant_l || ant_r) {
+            col = vec3(0.32, 0.62, 0.30);
+          } else if (in_head) {
+            bool head_edge = (head_d > 0.74);
+            bool eye_w = (abs(sx - 3.3) <= 1.3 && abs(sy + 20.1) <= 1.2);
+            bool pupil = (abs(sx - 3.9) <= 0.6 && abs(sy + 20.0) <= 0.7);
+            bool cheek = (abs(sx - 1.4) <= 1.0 && abs(sy + 18.2) <= 0.7);
+            bool mouth = (sx >= 2.2 && sx <= 4.4 && abs(sy + 17.6) <= 0.5);
+            if (pupil) {
+              col = (tell > 0.5 || enraged_f > 0.5) ? vec3(1.0, 0.25, 0.16) : vec3(0.08, 0.14, 0.10);
+              e = (tell > 0.5 || enraged_f > 0.5) ? 0.90 : 0.0;
+            } else if (eye_w) {
+              col = tell > 0.5 ? vec3(1.0, 0.96, 0.55) : vec3(0.95, 0.98, 0.88);
+              e = 0.35;
+            } else if (mouth) {
+              col = vec3(0.24, 0.14, 0.18);
+            } else if (cheek) {
+              col = vec3(0.88, 0.54, 0.58);
+            } else if (head_edge) {
+              col = vec3(0.18, 0.32, 0.18);
+            } else {
+              col = vec3(0.70, 0.84, 0.58);  // piel verdosa pálida de babosa
+            }
+          } else if (in_dress) {
+            bool outer_edge = ((body_d > 0.80 && belly_d > 0.84) || (belly_d > 0.84 && body_d > 0.84)) && !dress_skirt;
+            bool collar = (sy_w <= -16.2 && sy_w >= -18.2 && abs(sx - 1.0) <= 5.2);
+            bool ribbon = (abs(sy_w + 13.0 + (sx - 2.0) * 0.08) <= 0.95 && sx >= -7.5 && sx <= 10.0);
+            bool ruffle = (sy_w >= -2.6 && sy_w <= -0.5);
+            float pleat = sin(sx * 0.95 + (sy_w + 10.0) * 0.15);
+            // Sombreado de bola embarazada: panza iluminada arriba/adelante, sombra profunda atrás/abajo.
+            bool belly_hi = (belly_d <= 0.58 && sy_w < -6.5 && sx > 1.5);
+            if (ribbon) {
+              col = (enraged_f > 0.5) ? vec3(1.0, 0.86, 0.30) : vec3(0.86, 0.94, 0.44);
+              e = 0.25;
+            } else if (collar || ruffle) {
+              col = vec3(0.44, 0.84, 0.46);
+            } else if (outer_edge) {
+              col = vec3(0.06, 0.22, 0.11);
+            } else if (belly_hi) {
+              col = vec3(0.36, 0.78, 0.38);  // brillo sobre la panza redonda del vestido verde
+            } else if (pleat < -0.35 || sx < -5.0) {
+              col = vec3(0.10, 0.38, 0.18);  // pliegues en sombra verde bosque
+            } else {
+              col = vec3(0.18, 0.58, 0.28);  // verde esmeralda base del vestido
+            }
+            if (tell > 0.5) col += vec3(0.14, 0.18, 0.06);
+          } else if (slug_foot) {
+            bool sheen = (sin(sx * 0.9 - slug_phase * 2.0) > 0.25);
+            col = sheen ? vec3(0.56, 0.92, 0.46) : vec3(0.34, 0.66, 0.32);
+            e = sheen ? 0.30 : 0.10;
+          } else {
+            // Estela de baba brillante en el piso.
+            col = vec3(0.46, 0.88, 0.40);
+            e = 0.32;
           }
           albedo = col;
-          n = normalize(vec3(rel.x * 0.08, rel.y * 0.08, 1.0));
+          n = normalize(vec3(lx * 0.06, (ly + 10.0) * 0.07, 1.0));
           depth = 0.25;
           emit = e;
           lr = 1.0;

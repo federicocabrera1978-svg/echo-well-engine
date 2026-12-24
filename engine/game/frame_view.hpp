@@ -431,6 +431,16 @@ inline void build_world_frame(FrameData& v, Scene& scene, const Sim& sim, float 
       constexpr float kTwoPi = 6.2831853f;
       const float wrapped = std::fmod(std::fabs(b.angle), kTwoPi);
       v.boss_state[std::size_t(k * 4 + 1)] = (b.dir >= 0 ? 1.f : -1.f) * (1.f + wrapped);
+      // Estela de baba verdosa detrás de Pepe mientras se arrastra como babosa.
+      if (!b.defeated && b.phase == 0) {
+        const float back = -float(b.dir >= 0 ? 1 : -1);
+        for (int s = 0; s < 3; ++s) {
+          const float dist = 12.f + float(s) * 4.5f + std::fmod(wrapped * 2.5f + float(s) * 1.7f, 3.f);
+          const float fade = 1.f - float(s) * 0.25f;
+          push_marker(v, b.x + back * dist, b.y - 1.f, 1.5f - float(s) * 0.25f, 0,
+                      0.32f * fade, 0.86f * fade, 0.36f * fade);
+        }
+      }
     } else {
       v.boss_state[std::size_t(k * 4 + 1)] = float(b.dir);
     }

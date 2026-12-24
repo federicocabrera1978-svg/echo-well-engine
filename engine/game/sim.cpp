@@ -289,21 +289,23 @@ void Sim::advance_bosses() {
       };
 
       if (b.phase == 0) {
+        // Arrastre peristáltico de babosa: alterna contracción lenta e impulso hacia adelante.
+        b.angle += (enraged ? 7.8f : 5.6f) * kDt;
+        const float slug_pulse = 0.72f + 0.42f * std::sin(b.angle);
         const float old_y = b.y;
         const float probe_y = slope_floor_y(b.x + float(b.dir) * 5.f, old_y);
         const float slope_factor = (probe_y > old_y + 0.5f) ? 1.38f : ((probe_y < old_y - 0.5f) ? 0.88f : 1.0f);
         const float fury_mult = enraged ? 1.25f : 1.0f;
-        const float v = b.speed() * slope_factor * fury_mult;
+        const float v = b.speed() * slope_factor * fury_mult * slug_pulse;
         walk_pepe(v);
         b.y = slope_floor_y(b.x, old_y);
-        b.angle += float(b.dir) * (v / 9.f) * kDt;
         if (b.t >= roll_sec) {
           b.phase = 1;
           b.t = 0.f;
           b.dir = (player().pos.x >= b.x) ? 1 : -1;
         }
       } else if (b.phase == 1) {
-        b.angle += float(b.dir) * (enraged ? 13.f : 9.5f) * kDt;
+        b.angle += (enraged ? 12.f : 8.5f) * kDt;
         if (b.t >= tell_sec) {
           b.phase = 2;
           b.t = 0.f;
@@ -320,7 +322,7 @@ void Sim::advance_bosses() {
         if (b.vy < 0.f && scene_.solid_px(b.x, b.y - kPepeH)) {
           b.vy = 0.f;
         }
-        b.angle += float(b.dir) * (enraged ? 18.f : 14.5f) * kDt;
+        b.angle += (enraged ? 10.f : 7.5f) * kDt;
         const float floor_y = slope_floor_y(b.x, b.y);
         if (b.vy > 0.f && b.y >= floor_y) {
           b.y = floor_y;
