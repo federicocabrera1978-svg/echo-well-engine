@@ -121,7 +121,7 @@ int main(int argc, char** argv) {
   CHECK(verify_episode(argv[1], "ep4", "ep5", 6, 1, 2, 1, 1632.f, 152.f) == 0);
   CHECK(verify_episode(argv[2], "ep5", "ep6", 6, 1, 2, 1, 1632.f, 64.f) == 0);
   CHECK(verify_episode(argv[3], "ep6", "ep7", 6, 1, 3, 1, 1632.f, 152.f) == 0);
-  CHECK(verify_episode(argv[4], "ep7", "ep8", 2, 4, 3, 2, 592.f, 176.f) == 0);
+  CHECK(verify_episode(argv[4], "ep7", "ep8", 2, 4, 3, 2, 592.f, 160.f) == 0);
   std::printf("act2_ep4_to_ep7 OK (ep4, ep5, ep6, ep7)\n");
   return 0;
 }

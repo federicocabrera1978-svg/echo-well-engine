@@ -43,7 +43,7 @@ int main(int argc, char** argv) {
   CHECK(game::hero_weapon(HeroKind::Opossum) == WeaponKind::Bow);
   CHECK(game::hero_weapon(HeroKind::Beaver) == WeaponKind::Axe);
 
-  // 1) Sr. del Farol — Espada (melee rápido, 1 de daño).
+  // 1) Sin vencer a un sub-boss el arma está bloqueada; al otorgar kAbilityWeapon (o vencer sub-boss), funciona.
   {
     Scene scene;
     std::string err;
@@ -52,7 +52,12 @@ int main(int argc, char** argv) {
     sim.set_hero(HeroKind::Lantern);
     const auto& b = sim.boss(0);
     place(sim, b.x - 18.f, b.y - 8.f);
-    sim.step({.move_x = 1.f});  // mirar a la derecha
+    sim.step({.move_x = 1.f});
+    place(sim, b.x - 18.f, b.y - 8.f);
+    sim.step({.attack = true});
+    CHECK(sim.attack_timer() == 0.f && sim.boss(0).hits == 0);  // bloqueada hasta derrotar sub-boss
+
+    sim.grant_ability(game::kAbilityWeapon);
     place(sim, b.x - 18.f, b.y - 8.f);
     sim.step({.attack = true});
     CHECK(sim.attack_timer() > 0.f);
@@ -63,20 +68,21 @@ int main(int argc, char** argv) {
     CHECK(fv.sprite_count >= 2);
   }
 
-  // 2) El Castor — Hacha Pesada (melee pesado, 2 de daño al boss y movimiento de arriba hacia abajo).
+  // 2) El Castor — Hacha Pesada (melee pesado: 1 estocada al boss y movimiento de arriba hacia abajo).
   {
     Scene scene;
     std::string err;
     CHECK(scene.load(path, err));
     Sim sim(scene);
     sim.set_hero(HeroKind::Beaver);
+    sim.grant_ability(game::kAbilityWeapon);
     const auto& b = sim.boss(0);
     place(sim, b.x - 20.f, b.y - 8.f);
     sim.step({.move_x = 1.f});
     place(sim, b.x - 20.f, b.y - 8.f);
     sim.step({.attack = true});
     CHECK(sim.attack_timer() > 0.f);
-    CHECK(sim.boss(0).hits == 2);
+    CHECK(sim.boss(0).hits == 1);
 
     // Verificar que el sprite del hacha (fila 1, cols 12..15) baja de arriba hacia abajo en Y.
     auto find_axe_y = [](const FrameData& f) -> float {
@@ -106,6 +112,7 @@ int main(int argc, char** argv) {
     CHECK(scene.load(path, err));
     Sim sim(scene);
     sim.set_hero(HeroKind::Opossum);
+    sim.grant_ability(game::kAbilityWeapon);
     const auto& b = sim.boss(0);
     place(sim, b.x - 64.f, b.y - 10.f);
     sim.step({.move_x = 1.f});

@@ -58,10 +58,13 @@ static void perform_double_jump_to_ledge(Sim& sim, float dir, int first_frames =
   }
 }
 
-// Vence al boss con 3 pisotones limpios sobre su cabeza.
+// Vence al boss con Sim::kBossHits pisotones limpios sobre su cabeza.
 static void defeat_boss(Sim& sim) {
   for (int k = 0; k < Sim::kBossHits && !sim.bosses_defeated(); ++k) {
-    for (int i = 0; i < 70; ++i) sim.step({});
+    for (int i = 0; i < 80 && (sim.boss(0).hurt > 0.f || i < 65); ++i) {
+      place(sim, 976.f, 152.f);
+      sim.step({});
+    }
     const auto& b = sim.boss(0);
     auto& p = sim.world().points()[sim.player_index()];
     p.pos = {b.x, b.y - Sim::kBossH - Sim::kPlayerRadius + 1.5f};

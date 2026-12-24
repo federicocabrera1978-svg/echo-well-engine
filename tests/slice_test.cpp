@@ -105,7 +105,7 @@ static int solve_room5(game::Sim& sim, int max_steps = 3000) {
 
 // Sala 6: en el piso, quedarse ~44 px a la izquierda del boss y saltar cuando camina hacia
 // el player; en el aire, apuntar a su cabeza. Vencido, caminar por la puerta a la meta.
-static int solve_room6(game::Sim& sim, int max_steps = 8000) {
+static int solve_room6(game::Sim& sim, int max_steps = 16000) {
   const int d0 = sim.deaths();
   int steps = 0;
   for (; steps < max_steps && !sim.finished() && sim.deaths() == d0; ++steps) {
@@ -116,14 +116,16 @@ static int solve_room6(game::Sim& sim, int max_steps = 8000) {
     } else {
       const auto& b = sim.boss(0);
       if (sim.player().grounded) {
-        const float want = b.x - 44.f;
+        const bool attack_win = (b.hurt <= 0.f && b.phase == 0 && b.dir < 0 && b.t < game::Sim::kBossWalkSec - 0.85f);
+        const float want = std::max(2256.f, b.x - (attack_win ? 42.f : 64.f));
         in.move_x = steer(x, want);
-        // Saltar solo si el boss sigue caminando durante todo el salto (~0.8 s).
-        if (b.hurt <= 0.f && b.phase == 0 && b.dir < 0 && b.t < game::Sim::kBossWalkSec - 0.85f &&
-            std::fabs(x - want) < 6.f)
+        if ((attack_win && (b.x - x) > 30.f && (b.x - x) < 46.f) ||
+            (b.hurt <= 0.f && b.phase == 0 && b.dir < 0 && (b.x - x) > 16.f && (b.x - x) < 32.f)) {
           in.jump = true;
+        }
       } else if (b.hurt <= 0.f) {
-        in.move_x = std::clamp((b.x - x) / 4.f, -1.f, 1.f);  // en el aire, a la cabeza
+        const float aim = (sim.player().pos.y < b.y - game::Sim::kBossH - 2.f) ? b.x : (b.x - 28.f);
+        in.move_x = std::clamp((aim - x) / 4.f, -1.f, 1.f);
       } else {
         in.move_x = -1.f;  // rebote tras un golpe: alejarse antes de que se le pase
       }

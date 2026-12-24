@@ -479,7 +479,7 @@ void Sim::advance_bosses() {
 void Sim::grant_ability(uint32_t mask) { set_abilities(abilities_ | mask); }
 
 void Sim::set_abilities(uint32_t mask) {
-  const uint32_t next = mask & kAbilityAll;
+  const uint32_t next = mask & kAbilitySaveMask;
   const bool had_dj = has_ability(kAbilityDoubleJump);
   const bool has_dj = (next & kAbilityDoubleJump) != 0;
   const bool had_dash = has_ability(kAbilityDash);
@@ -561,7 +561,7 @@ void Sim::reset() {
 void Sim::load_state(int checkpoint, bool flipped, const std::vector<uint8_t>& active, uint32_t abilities) {
   reset();
   const auto& ents = scene_.entities();
-  uint32_t ab = abilities & kAbilityAll;
+  uint32_t ab = abilities & kAbilitySaveMask;
   for (std::size_t i = 0; i < ents.size() && i < active.size(); ++i) {
     if (!active[i]) continue;
     scene_.set_active(i, true);
@@ -1075,7 +1075,7 @@ void Sim::step(const Input& in) {
   elapsed_sec_ += kDt;
   if (attack_cooldown_ > 0.f) attack_cooldown_ = std::max(0.f, attack_cooldown_ - kDt);
   if (attack_timer_ > 0.f) attack_timer_ = std::max(0.f, attack_timer_ - kDt);
-  if (in.attack && attack_cooldown_ <= 0.f && !held_) {
+  if (in.attack && has_ability(kAbilityWeapon) && attack_cooldown_ <= 0.f && !held_) {
     const auto& pl_atk = world_.points()[player_];
     const WeaponKind wk = weapon_kind();
     if (wk == WeaponKind::Sword) {
@@ -1878,6 +1878,7 @@ void Sim::collide_bosses() {
         b.defeated = true;
         fireballs_.clear();
         scene_.set_linked(b.ent, true);  // abre las puertas linkeadas
+        if (b.subboss) grant_ability(kAbilityWeapon);  // vencer un sub-boss desbloquea el arma del héroe
         const float cy = b.y - bh * 0.5f;
         const BossKind kind = b.dragon ? BossKind::Wyrm : (b.sentinel ? BossKind::Sentinel : (b.pepe ? BossKind::Pepe : (b.guardian2 ? BossKind::Guardian2 : BossKind::Watcher)));
         victory_.start(b.x, cy, kind);
@@ -2078,6 +2079,7 @@ void Sim::advance_weapons() {
       b.defeated = true;
       fireballs_.clear();
       scene_.set_linked(b.ent, true);
+      if (b.subboss) grant_ability(kAbilityWeapon);  // vencer un sub-boss desbloquea el arma del héroe
       const float cy = b.y - b.height() * 0.5f;
       const BossKind kind = b.dragon ? BossKind::Wyrm : (b.sentinel ? BossKind::Sentinel : (b.pepe ? BossKind::Pepe : (b.guardian2 ? BossKind::Guardian2 : BossKind::Watcher)));
       victory_.start(b.x, cy, kind);
@@ -2130,7 +2132,7 @@ void Sim::advance_weapons() {
       if (b.defeated || b.hurt > 0.f) continue;
       const float bw = b.width(), bh = b.height();
       if (box_hit(x0, x1, y0, y1, b.x - bw * 0.5f, b.x + bw * 0.5f, b.y - bh, b.y)) {
-        hit_boss(b, dmg);
+        hit_boss(b, 1);  // 3 estocadas al sub-boss, 6 estocadas a los bosses principales
       }
     }
   }

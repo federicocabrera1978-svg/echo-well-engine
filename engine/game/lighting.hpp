@@ -24,7 +24,7 @@ inline float biome_darkness(ew::map::BackdropTheme t) {
     case ew::map::BackdropTheme::Abismo:
     case ew::map::BackdropTheme::Guarida:
     case ew::map::BackdropTheme::Cripta:
-      return 0.85f;
+      return 0.80f;
     case ew::map::BackdropTheme::Pozo:
     case ew::map::BackdropTheme::Raices:
     case ew::map::BackdropTheme::Grieta:

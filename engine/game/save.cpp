@@ -79,7 +79,7 @@ std::vector<uint8_t> encode_save(const SaveData& d) {
     for (int16_t k : b.key[std::size_t(a)]) put_u16(pl, uint16_t(k));
     for (int8_t p : b.pad[std::size_t(a)]) put_u8(pl, uint8_t(p));
   }
-  put_u32(pl, d.abilities & kAbilityAll);
+  put_u32(pl, d.abilities & kAbilitySaveMask);
   put_u8(pl, uint8_t(sanitize_hero(uint8_t(d.hero))));
   put_u32(pl, uint32_t(d.visited_chunks & 0xFFFFFFFFu));
   put_u32(pl, uint32_t((d.visited_chunks >> 32) & 0xFFFFFFFFu));
@@ -166,7 +166,7 @@ SaveError decode_save(const uint8_t* data, std::size_t size, SaveData& out) {
   if (ver >= 3) {
     d.abilities = r.u32();
     if (!r.ok) return SaveError::BadSize;
-    if (d.abilities & ~kAbilityAll) return SaveError::BadField;
+    if (d.abilities & ~kAbilitySaveMask) return SaveError::BadField;
   }
   if (ver >= 4) {
     const uint8_t hv = r.u8();
@@ -223,7 +223,7 @@ SaveData capture_save(const Sim& sim) {
 SaveError apply_save(Sim& sim, const SaveData& d) {
   auto& sc = sim.scene();
   const auto& ents = sc.entities();
-  if (d.abilities & ~kAbilityAll) return SaveError::BadField;
+  if (d.abilities & ~kAbilitySaveMask) return SaveError::BadField;
   if (uint8_t(d.hero) >= uint8_t(kHeroCount)) return SaveError::BadField;
   if (!std::isfinite(d.elapsed_sec) || std::signbit(d.elapsed_sec)) return SaveError::BadField;
   // Política append-only: un save con MENOS entidades que el mapa actual (mapa ampliado después de guardar)

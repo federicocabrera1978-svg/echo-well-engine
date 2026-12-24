@@ -110,7 +110,7 @@ links:
 
 backdrops:
   - {cx: 0, cy: 0, theme: raices,    seed: 211}
-  - {cx: 1, cy: 0, theme: abismo,    seed: 212}
+  - {cx: 1, cy: 0, theme: pozo,      seed: 212}
   - {cx: 2, cy: 0, theme: pozo,      seed: 213}
   - {cx: 3, cy: 0, theme: grieta,    seed: 214}
   - {cx: 4, cy: 0, theme: tower,     seed: 215}

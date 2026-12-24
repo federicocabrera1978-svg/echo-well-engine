@@ -96,7 +96,7 @@ links:
 
 backdrops:
   - {cx: 0, cy: 0, theme: pozo,      seed: 111}
-  - {cx: 1, cy: 0, theme: abismo,    seed: 112}
+  - {cx: 1, cy: 0, theme: tower,     seed: 112}
   - {cx: 2, cy: 0, theme: tower,     seed: 113}
   - {cx: 3, cy: 0, theme: santuario, seed: 114}
   - {cx: 4, cy: 0, theme: aqueduct,  seed: 115}

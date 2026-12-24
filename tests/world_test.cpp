@@ -409,11 +409,11 @@ int main(int argc, char** argv) {
   CHECK(wet_after_drop);
   CHECK(scene.chunk_x() == 7 && scene.chunk_y() == 1);
   CHECK(sim.deaths() == 0);
-  // Salir de la pileta hacia la izquierda hasta activar ck_cat_drop.
-  for (int i = 0; i < 200 && !(sim.checkpoint() && sim.checkpoint()->name == "ck_cat_drop"); ++i) {
+  // Salir de la pileta hacia la izquierda hasta activar ck_cat_drop (frenando sobre x=2456).
+  for (int i = 0; i < 420 && !(sim.checkpoint() && sim.checkpoint()->name == "ck_cat_drop"); ++i) {
     Input in;
-    in.move_x = -1.f;
-    if (sim.player_in_water() || (sim.player().grounded && sim.player().pos.x > 2468.f)) in.jump = true;
+    in.move_x = (sim.player().pos.x > 2456.f) ? -1.f : (sim.player().pos.x < 2450.f ? 1.f : 0.f);
+    if ((sim.player_in_water() && (i % 6 == 0)) || (sim.player().grounded && sim.player().pos.x > 2468.f)) in.jump = true;
     sim.step(in);
   }
   CHECK(sim.checkpoint() && sim.checkpoint()->name == "ck_cat_drop");
@@ -538,10 +538,11 @@ int main(int argc, char** argv) {
     sim.grant_ability(game::kAbilityDoubleJump | game::kAbilityDash);
     place(sim, 336.f, 520.f);
     for (int i = 0; i < 15; ++i) sim.step({});
-    for (int i = 0; i < 280 && !sim.has_ability(game::kAbilityWallClimb); ++i) {
+    for (int i = 0; i < 420 && !sim.has_ability(game::kAbilityWallClimb); ++i) {
       Input in;
       in.move_x = -1.f;
-      if (sim.player().grounded && (sim.player().pos.x < 244.f && sim.player().pos.x > 218.f)) in.jump = true;
+      if (sim.player().grounded && (sim.player().pos.x < 234.f && sim.player().pos.x > 220.f)) in.jump = true;
+      else if (!sim.player().grounded && sim.air_jumps() > 0 && sim.player().velocity().y >= 0.f) in.jump = true;
       sim.step(in);
     }
     CHECK(sim.has_ability(game::kAbilityWallClimb) && rel_wc->active && sim.deaths() == 0);

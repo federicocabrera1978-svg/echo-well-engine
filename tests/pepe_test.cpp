@@ -93,8 +93,9 @@ int main(int argc, char** argv) {
   CHECK(std::fabs(fv.boss_state[0] - 4.f) < 1e-4f);
   CHECK(std::fabs(fv.boss_state[1]) >= 1.f);
 
-  // Derrotar a Pepe con kPepeHits (6) pisotones desde arriba (incluye fase 2 furia a mitad de vida).
-  CHECK(Sim::kPepeHits == 6);
+  // Derrotar a Pepe con kPepeHits (3) golpes desde arriba desbloquea el arma del héroe (kAbilityWeapon).
+  CHECK(Sim::kPepeHits == 3);
+  CHECK(!sim.has_ability(game::kAbilityWeapon));
   for (int hit = 0; hit < Sim::kPepeHits; ++hit) {
     for (int w = 0; w < 300 && (sim.boss(0).hurt > 0.f || sim.boss(0).phase != 0); ++w) {
       place(sim, 296.f, 24.f);
@@ -108,6 +109,7 @@ int main(int argc, char** argv) {
     CHECK(sim.boss(0).hits == hit + 1);
   }
   CHECK(sim.boss(0).defeated);
+  CHECK(sim.has_ability(game::kAbilityWeapon));
   CHECK(sim.victory_seq().active());
 
   // La secuencia CRT termina y dispara el diálogo de Pepe.
