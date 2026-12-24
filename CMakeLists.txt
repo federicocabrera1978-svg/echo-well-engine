@@ -227,6 +227,7 @@ set(EW_EP5_MAP ${CMAKE_CURRENT_BINARY_DIR}/maps/ep5.ewmap)
 set(EW_EP6_MAP ${CMAKE_CURRENT_BINARY_DIR}/maps/ep6.ewmap)
 set(EW_EP7_MAP ${CMAKE_CURRENT_BINARY_DIR}/maps/ep7.ewmap)
 set(EW_EP8_MAP ${CMAKE_CURRENT_BINARY_DIR}/maps/ep8.ewmap)
+set(EW_ACT3_MAP ${CMAKE_CURRENT_BINARY_DIR}/maps/act3.ewmap)
 add_custom_command(OUTPUT ${EW_HELLO_MAP}
   COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_CURRENT_BINARY_DIR}/maps
   COMMAND ewmapc --crc ${CMAKE_CURRENT_SOURCE_DIR}/assets/maps/src/hello.yaml -o ${EW_HELLO_MAP}
@@ -331,7 +332,11 @@ add_custom_command(OUTPUT ${EW_EP8_MAP}
   COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_CURRENT_BINARY_DIR}/maps
   COMMAND ewmapc --crc ${CMAKE_CURRENT_SOURCE_DIR}/assets/maps/src/ep8.yaml -o ${EW_EP8_MAP}
   DEPENDS ewmapc ${CMAKE_CURRENT_SOURCE_DIR}/assets/maps/src/ep8.yaml)
-add_custom_target(ew_maps ALL DEPENDS ${EW_HELLO_MAP} ${EW_SLICE_MAP} ${EW_ROOM_MAP} ${EW_MOVER_MAP} ${EW_GRAVITY_MAP} ${EW_BOSS_MAP} ${EW_ABILITY_MAP} ${EW_DASH_MAP} ${EW_WALLCLIMB_MAP} ${EW_LEVEL2_MAP} ${EW_LEVEL3_MAP} ${EW_WORLD_MAP} ${EW_BIOMES_MAP} ${EW_REVEAL_MAP} ${EW_MECHANISMS_MAP} ${EW_ENEMIES_MAP} ${EW_SENTINEL_MAP} ${EW_PEPE_MAP} ${EW_EP1_MAP} ${EW_EP2_MAP} ${EW_EP3_MAP} ${EW_EP4_MAP} ${EW_EP5_MAP} ${EW_EP6_MAP} ${EW_EP7_MAP} ${EW_EP8_MAP})
+add_custom_command(OUTPUT ${EW_ACT3_MAP}
+  COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_CURRENT_BINARY_DIR}/maps
+  COMMAND ewmapc --crc ${CMAKE_CURRENT_SOURCE_DIR}/assets/maps/src/act3.yaml -o ${EW_ACT3_MAP}
+  DEPENDS ewmapc ${CMAKE_CURRENT_SOURCE_DIR}/assets/maps/src/act3.yaml)
+add_custom_target(ew_maps ALL DEPENDS ${EW_HELLO_MAP} ${EW_SLICE_MAP} ${EW_ROOM_MAP} ${EW_MOVER_MAP} ${EW_GRAVITY_MAP} ${EW_BOSS_MAP} ${EW_ABILITY_MAP} ${EW_DASH_MAP} ${EW_WALLCLIMB_MAP} ${EW_LEVEL2_MAP} ${EW_LEVEL3_MAP} ${EW_WORLD_MAP} ${EW_BIOMES_MAP} ${EW_REVEAL_MAP} ${EW_MECHANISMS_MAP} ${EW_ENEMIES_MAP} ${EW_SENTINEL_MAP} ${EW_PEPE_MAP} ${EW_EP1_MAP} ${EW_EP2_MAP} ${EW_EP3_MAP} ${EW_EP4_MAP} ${EW_EP5_MAP} ${EW_EP6_MAP} ${EW_EP7_MAP} ${EW_EP8_MAP} ${EW_ACT3_MAP})
 
 add_executable(scene_test tests/scene_test.cpp)
 target_link_libraries(scene_test PRIVATE echo_game)
@@ -405,6 +410,10 @@ add_executable(ep8_test tests/ep8_test.cpp)
 target_link_libraries(ep8_test PRIVATE echo_game)
 add_dependencies(ep8_test ew_maps)
 add_test(NAME ep8_path COMMAND ep8_test ${EW_EP8_MAP})
+add_executable(act3_e2e_test tests/act3_e2e_test.cpp)
+target_link_libraries(act3_e2e_test PRIVATE echo_game)
+add_dependencies(act3_e2e_test ew_maps)
+add_test(NAME act3_e2e COMMAND act3_e2e_test ${EW_ACT3_MAP})
 add_executable(hero_weapons_test tests/hero_weapons_test.cpp)
 target_link_libraries(hero_weapons_test PRIVATE echo_game)
 add_dependencies(hero_weapons_test ew_maps)

@@ -50,7 +50,7 @@ int main(int argc, char** argv) {
   CHECK(scene.load(path, err));
   CHECK(scene.map().header().map_w_chunks == 6 && scene.map().header().map_h_chunks == 1);
   CHECK(scene.map().string_at(1) == "ep8");
-  CHECK(game::next_campaign_map("ep8").empty());
+  CHECK(game::next_campaign_map("ep8") == "act3");
   CHECK(game::campaign_presence_level("ep8") == 3);
   CHECK(scene.dialogs().size() == 4);
 

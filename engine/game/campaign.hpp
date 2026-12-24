@@ -16,7 +16,7 @@ struct LevelInfo {
   uint8_t presence = 0;  // 0 = inframundo (Acto I), 1..3 = presencia evolutiva (Acto II)
 };
 
-inline constexpr std::array<LevelInfo, 12> kCampaignLevels{{
+inline constexpr std::array<LevelInfo, 13> kCampaignLevels{{
     {"world", kWorldTitle, "ep1", 0},
     {"slice", "NIVEL 1: EL POZO", "level2", 0},
     {"level2", "NIVEL 2: LAS CATACUMBAS", "level3", 0},
@@ -28,7 +28,8 @@ inline constexpr std::array<LevelInfo, 12> kCampaignLevels{{
     {"ep5", "EP 5: VIADUCTO DE LOS ECOS", "ep6", 2},
     {"ep6", "EP 6: CLAUSTROS DE LA ORDEN", "ep7", 3},
     {"ep7", "EP 7: AGUJA DEL INVIERNO", "ep8", 3},
-    {"ep8", "EP 8: RELICARIO DEL SOL", "", 3},
+    {"ep8", "EP 8: RELICARIO DEL SOL", "act3", 3},
+    {"act3", "ACTO III: LA SUPERFICIE", "", 3},
 }};
 
 // Valida nombre lógico de mapa (evita traversal o separadores cuando viene de save.ewsv).
@@ -52,14 +53,15 @@ inline std::string_view next_campaign_map(std::string_view map_name) {
   return lvl ? lvl->next_map : std::string_view{};
 }
 
-// True en mapas que cierran un acto completo (Acto I: world/level3; Acto II: ep8).
+// True en mapas que cierran un acto completo (Acto I: world/level3; Acto II: ep8; Acto III: act3).
 inline bool is_act_finale(std::string_view map_name) {
-  return map_name == "world" || map_name == "level3" || map_name == "ep8";
+  return map_name == "world" || map_name == "level3" || map_name == "ep8" || map_name == "act3";
 }
 
 // Etiqueta de la opción kNext en EndScreen (<= kTxtCols).
 inline std::string next_level_label(std::string_view /*map_name*/, std::string_view next_map) {
   if (next_map == "ep1") return "INICIAR ACTO II";
+  if (next_map == "act3") return "INICIAR ACTO III";
   if (!next_map.empty()) return "SIGUIENTE NIVEL";
   return {};
 }

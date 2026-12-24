@@ -488,12 +488,32 @@ inline void build_world_frame(FrameData& v, Scene& scene, const Sim& sim, float 
                   12 + frame, 0, flip, false, 1.f, 1.f, 1.f, 0.28f);
     }
   }
-  for (int ii = 0; ii < sim.imp_count(); ++ii) {  // Trasgo de Ceniza (fila 3, cols 12..15)
+  // Fauna ambiental no hostil en superficie (panteras y elefantes pasando por detrás del héroe).
+  for (std::size_t ei = 0; ei < scene.entities().size(); ++ei) {
+    const auto& e = scene.entities()[ei];
+    const bool is_panther = (e.type == "wildlife_panther");
+    const bool is_elephant = (e.type == "wildlife_elephant");
+    if (!is_panther && !is_elephant) continue;
+    const float span = is_panther ? 78.f : 56.f;
+    const float spd = is_panther ? 0.58f : 0.26f;
+    const float ph = time_s * spd + float(ei % 13u) * 0.9f;
+    const float wx = e.x + std::sin(ph) * span;
+    const bool flip = std::cos(ph) < 0.f;
+    if (wx < v.cam_x - 24.f || wx > v.cam_x + float(kInternalW) + 24.f) continue;
+    if (e.y < v.cam_y - 24.f || e.y > v.cam_y + float(kInternalH) + 24.f) continue;
+    const int frame = int(time_s * (is_panther ? 7.f : 4.f) + float(ei)) & 3;
+    const int row = is_panther ? 6 : 7;
+    push_sprite(v, std::round(wx), std::round(e.y - 8.f), 8 + frame, row, flip, false,
+                0.86f, 0.90f, 0.96f, 0.04f);
+  }
+
+  for (int ii = 0; ii < sim.imp_count(); ++ii) {  // Trasgo de Ceniza (fila 3) o Pepe-ling (fila 6)
     const auto& im = sim.imp(ii);
     if (im.defeated) continue;
-    const int frame = (int(time_s * 8.f) + ii) & 3;
+    const int frame = (int(time_s * (im.pepe_ling ? 6.f : 8.f)) + ii) & 3;
     const bool flash = (im.hurt > 0.f);
-    push_sprite(v, std::round(im.x), std::round(im.y - 7.f), 12 + frame, 3, im.dir < 0, false,
+    const int row = im.pepe_ling ? 6 : 3;
+    push_sprite(v, std::round(im.x), std::round(im.y - 7.f), 12 + frame, row, im.dir < 0, false,
                 flash ? 1.6f : 1.f, flash ? 0.55f : 1.f, flash ? 0.55f : 1.f, flash ? 0.35f : 0.08f);
   }
   for (int bi = 0; bi < sim.bat_count(); ++bi) {  // Murciélago Espectral (fila 4, cols 12..15)
