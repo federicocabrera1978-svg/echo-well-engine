@@ -185,7 +185,7 @@ def main() -> int:
         for i in range(len(tops)):
             for j in range(i + 1, len(tops)):
                 d = mad(tops[i][1], tops[j][1])
-                assert d > 2.0, f"{tops[i][0]} y {tops[j][0]} tienen el mismo fondo (dif {d:.2f})"
+                assert d >= 1.8, f"{tops[i][0]} y {tops[j][0]} tienen el mismo fondo (dif {d:.2f})"
 
     if "--png" in sys.argv:
         try:

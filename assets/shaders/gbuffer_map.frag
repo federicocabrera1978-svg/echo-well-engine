@@ -715,6 +715,23 @@ vec4 bg_tower(vec2 q, vec2 f, float s, out float emit) {
 
 // 16: Superficie abierta (Acto III) — cielo, nubes, antiguos castillos rotos por dragones,
 // colinas arboladas y fauna en segundo plano (elefantes y panteras) con parallax multicapa real.
+float sd_seg(vec2 p, vec2 a, vec2 b, out float t_out) {
+  vec2 pa = p - a, ba = b - a;
+  float h = clamp(dot(pa, ba) / max(dot(ba, ba), 1e-4), 0.0, 1.0);
+  t_out = h;
+  return length(pa - ba * h);
+}
+
+bool in_tri(vec2 p, vec2 a, vec2 b, vec2 c) {
+  vec2 v0 = c - a, v1 = b - a, v2 = p - a;
+  float d00 = dot(v0, v0), d01 = dot(v0, v1), d02 = dot(v0, v2);
+  float d11 = dot(v1, v1), d12 = dot(v1, v2);
+  float inv = 1.0 / max(d00 * d11 - d01 * d01, 1e-4);
+  float u = (d11 * d02 - d01 * d12) * inv;
+  float v = (d00 * d12 - d01 * d02) * inv;
+  return u >= 0.0 && v >= 0.0 && (u + v) <= 1.0;
+}
+
 vec4 bg_superficie(vec2 screen_p, vec2 cam, float s, out float emit) {
   emit = 0.0;
   float sy = screen_p.y;  // 0 arriba .. 180 abajo
@@ -798,29 +815,95 @@ vec4 bg_superficie(vec2 screen_p, vec2 cam, float s, out float emit) {
   }
 
   // Capa 3: Fauna lejana sobria en segundo plano:
-  // - Pocos Dragones voladores cruzando el cielo alto (cada 680 px, parallax 0.30x)
+  // - Pocos Dragones majestuosos en vuelo planeado (cada 680 px, parallax 0.30x)
   // - Pocos Elefantes caminando lento por la pradera (cada 560 px, solo cerca del suelo)
   float dx_bg = screen_p.x + cam.x * 0.30;
-  float dr_x = mod(dx_bg - u_time * 14.0 + 180.0, 680.0);
-  float dr_y = 44.0 + sin(u_time * 1.1 + floor((dx_bg - u_time * 14.0 + 180.0) / 680.0) * 2.1) * 7.0;
+  float dr_scroll = dx_bg - u_time * 13.0 + 180.0;
+  float dr_id = floor(dr_scroll / 680.0);
+  float dr_x = mod(dr_scroll, 680.0);
+  float dr_y = 46.0 + sin(u_time * 1.0 + dr_id * 2.1) * 6.0;
   vec2 dp = vec2(dr_x - 340.0, sy - dr_y);
-  float wing_flap = sin(u_time * 4.2 + dp.x * 0.08);
-  bool dr_body = (abs(dp.x) < 9.0 && abs(dp.y) < 2.2);
-  bool dr_neck = (dp.x >= 8.0 && dp.x < 14.0 && abs(dp.y + 1.5 - (dp.x - 8.0) * 0.25) < 1.6);
-  bool dr_head = (dp.x >= 13.0 && dp.x < 18.0 && dp.y > -4.5 && dp.y < 0.0);
-  bool dr_tail = (dp.x <= -8.0 && dp.x > -20.0 && abs(dp.y - sin(u_time * 5.0 + dp.x * 0.35) * 1.8) < 1.2);
-  float w_span = clamp(1.0 - abs(dp.x + 1.0) / 11.0, 0.0, 1.0);
-  float w_y = -wing_flap * 8.0 * w_span;
-  bool dr_wing = (dp.x > -9.0 && dp.x < 7.0 && w_span > 0.15 &&
-                  ((w_y <= 0.0 && dp.y >= w_y - 2.0 && dp.y <= 0.5) ||
-                   (w_y > 0.0 && dp.y >= -0.5 && dp.y <= w_y + 2.0)));
-  if (dr_body || dr_neck || dr_head || dr_tail || dr_wing) {
-    col = dr_wing ? vec3(0.24, 0.18, 0.28) : vec3(0.18, 0.14, 0.22);
-    if (dp.x >= 15.0 && dp.x < 17.0 && dp.y > -3.2 && dp.y < -1.5) {
-      col = vec3(1.0, 0.56, 0.18);  // ojo brasa del dragón lejano
-      emit = 0.45;
+  if (abs(dp.x) <= 34.0 && abs(dp.y) <= 28.0) {
+    float flap = sin(u_time * 2.8 + dr_id * 1.7);
+    float t0 = 0.0;
+    int part = 0;  // 0=nada, 1=membrana trasera, 2=cuerpo/cola/hueso, 3=membrana delantera, 4=brillo lomo/hueso, 5=ojo
+
+    // 1) Ala trasera arqueada arriba-derecha (con festones inferiores)
+    vec2 bw0 = vec2(2.0, -5.0);
+    vec2 bw1 = vec2(14.0, -15.0 + flap * 2.5);
+    vec2 bw2 = vec2(26.0, -4.0 + flap * 4.0);
+    vec2 bw3 = vec2(17.0, 2.0 + flap * 2.0);
+    vec2 bw4 = vec2(8.0, -2.0 + flap * 1.0);
+    bool bmem = in_tri(dp, bw0, bw1, bw2) || in_tri(dp, bw0, bw2, bw3) || in_tri(dp, bw0, bw3, bw4);
+    // Recortes festoneados en el borde inferior del ala trasera
+    if (length(dp - vec2(22.0, 2.5 + flap * 3.0)) < 5.2 ||
+        length(dp - vec2(12.5, 2.0 + flap * 1.5)) < 4.5) bmem = false;
+    if (bmem) part = 1;
+    if (sd_seg(dp, bw0, bw1, t0) < 1.5 || sd_seg(dp, bw1, bw2, t0) < 1.2 ||
+        sd_seg(dp, bw1, bw3, t0) < 0.9) part = 2;
+
+    // 2) Cola larga y ondulante hacia atrás-izquierda con púas dorsales
+    float tail_w = sin(u_time * 3.2 + dp.x * 0.22 + dr_id) * 1.3;
+    vec2 ta = vec2(-4.0, -5.5), tb = vec2(-18.0, -7.5 + tail_w * 0.5), tc = vec2(-31.0, -6.0 + tail_w);
+    float dt1 = sd_seg(dp, ta, tb, t0);
+    if (dt1 < mix(2.4, 1.3, t0)) part = (dp.y < mix(ta.y, tb.y, t0) - 0.8) ? 4 : 2;
+    float dt2 = sd_seg(dp, tb, tc, t0);
+    if (dt2 < mix(1.3, 0.65, t0)) part = 2;
+    // Púas dorsales sobre la espalda y cola
+    if (dp.x > -22.0 && dp.x < 5.0 && mod(floor(dp.x), 2.0) < 0.5) {
+      float spine_y = (dp.x > -4.0) ? mix(-6.5, -5.5, (dp.x + 4.0) / 9.0)
+                                    : mix(-8.5 + tail_w * 0.4, -6.8, (dp.x + 22.0) / 18.0);
+      if (dp.y >= spine_y - 2.2 && dp.y <= spine_y) part = 4;
     }
-    h = 0.34;
+
+    // 3) Pata trasera recogida con garras
+    if (sd_seg(dp, vec2(-4.0, -4.0), vec2(-7.5, 0.5), t0) < 1.9 ||
+        sd_seg(dp, vec2(-7.5, 0.5), vec2(-13.5, -0.5), t0) < 1.1 ||
+        sd_seg(dp, vec2(-13.5, -0.5), vec2(-16.0, 1.0), t0) < 0.7) part = 2;
+
+    // 4) Torso, cuello largo arqueado y cabeza afilada con cuernos (mirando abajo-derecha)
+    if (sd_seg(dp, vec2(-4.0, -5.0), vec2(5.5, -3.0), t0) < mix(3.2, 3.6, t0))
+      part = (dp.y < -5.8) ? 4 : 2;
+    vec2 n0 = vec2(5.0, -3.5), n1 = vec2(14.5, 0.5), n2 = vec2(20.5, 8.0), n3 = vec2(23.5, 11.5);
+    if (sd_seg(dp, n0, n1, t0) < mix(2.6, 1.9, t0)) part = (dp.y < mix(n0.y, n1.y, t0) - 0.8) ? 4 : 2;
+    if (sd_seg(dp, n1, n2, t0) < mix(1.9, 1.6, t0)) part = 2;
+    if (sd_seg(dp, n2, n3, t0) < mix(1.9, 0.9, t0)) part = 2;
+    // Cuernos hacia atrás desde la nuca
+    if (sd_seg(dp, vec2(19.5, 6.0), vec2(16.0, 2.0), t0) < 0.85 ||
+        sd_seg(dp, vec2(20.5, 7.0), vec2(18.5, 3.0), t0) < 0.80) part = 4;
+    // Ojo sutil
+    if (length(dp - vec2(21.5, 8.8)) < 0.9) part = 5;
+
+    // 5) Ala delantera GIGANTE desplegada abajo-izquierda con 4 costillas y arcos festoneados
+    vec2 w_sh = vec2(1.0, -2.5);
+    vec2 w_el = vec2(11.5, 8.5 + flap * 2.5);
+    vec2 w_claw = vec2(13.5, 14.5 + flap * 3.0);
+    vec2 w_t1 = vec2(-22.5, 5.5 - flap * 4.0);
+    vec2 w_t2 = vec2(-21.0, 17.5 - flap * 3.0);
+    vec2 w_t3 = vec2(-7.5, 22.5 - flap * 2.0);
+    vec2 w_t4 = vec2(6.5, 17.5 - flap * 1.0);
+    bool fmem = in_tri(dp, w_sh, w_el, w_t1) || in_tri(dp, w_el, w_t1, w_t2) ||
+                in_tri(dp, w_el, w_t2, w_t3) || in_tri(dp, w_el, w_t3, w_t4) ||
+                in_tri(dp, w_sh, w_el, w_t4);
+    // 3 arcos festoneados cóncavos en el borde de la membrana (forma de murciélago/dragón)
+    if (length(dp - mix(w_t1, w_t2, 0.5) - vec2(-2.2, 0.0)) < 5.6 ||
+        length(dp - mix(w_t2, w_t3, 0.5) - vec2(-1.5, 2.2)) < 6.4 ||
+        length(dp - mix(w_t3, w_t4, 0.5) - vec2(0.8, 3.2)) < 6.2) fmem = false;
+    if (fmem) part = 3;
+    // Borde óseo principal + espolón/garra del codo + 4 costillas radiales
+    if (sd_seg(dp, w_sh, w_el, t0) < 1.8 || sd_seg(dp, w_el, w_claw, t0) < 0.95) part = 4;
+    if (sd_seg(dp, w_el, w_t1, t0) < 1.0 || sd_seg(dp, w_el, w_t2, t0) < 0.95 ||
+        sd_seg(dp, w_el, w_t3, t0) < 0.90 || sd_seg(dp, w_el, w_t4, t0) < 0.85) part = 2;
+
+    if (part > 0) {
+      float tex = vnoise(vec2(dp.x * 0.45, dp.y * 0.45 + dr_id));
+      if (part == 1) col = mix(vec3(0.20, 0.11, 0.16), vec3(0.28, 0.16, 0.21), tex);
+      else if (part == 2) col = mix(vec3(0.13, 0.11, 0.16), vec3(0.21, 0.18, 0.23), tex);
+      else if (part == 3) col = mix(vec3(0.24, 0.15, 0.21), vec3(0.34, 0.23, 0.28), tex);
+      else if (part == 4) col = vec3(0.40, 0.34, 0.38);
+      else { col = vec3(0.98, 0.62, 0.22); emit = 0.45; }
+      h = (part == 3 || part == 4) ? 0.42 : 0.34;
+    }
   }
 
   if (cam.y > 540.0) {
