@@ -804,6 +804,158 @@ vec4 bg_superficie(vec2 screen_p, vec2 cam, float s, out float emit) {
     }
   }
 
+  // Escena legendaria animada arriba del castillo central (duel_cx = 758, torre izq de cid=4, claro cx=8..9):
+  // Dos dragones (carmesí arriba-izq y azul zafiro abajo-der) sobre un arco de piedra en duelo de fuego.
+  // Se evalúa en coordenada continua `cx` (sin cortes en los bordes de 180 px).
+  if (abs(cx - 758.0) <= 68.0 && sy < 134.0) {
+    vec2 p = vec2(cx - 758.0, sy - 48.0);
+    // Estrellas suaves titilando en el cielo nocturno alrededor del duelo
+    if (sy < 72.0) {
+      vec2 sc = floor(vec2(cx, sy) / 2.0);
+      float sh = hash12(sc + vec2(41.0, 19.0));
+      if (sh > 0.987) {
+        float tw = 0.45 + 0.55 * sin(u_time * (2.5 + fract(sh * 37.0) * 3.0) + sh * 90.0);
+        float mask = 1.0 - smoothstep(48.0, 68.0, abs(p.x));
+        col = mix(col, vec3(0.88, 0.95, 1.0), tw * 0.78 * mask);
+        emit = max(emit, tw * 0.35 * mask);
+      }
+    }
+    if (abs(p.x) <= 60.0 && p.y >= -42.0 && p.y <= 84.0) {
+      float breath = 0.74 + 0.26 * sin(u_time * 2.4);
+      float fl_r = sin(u_time * 2.2) * 3.2;
+      float fl_b = sin(u_time * 2.2 + 1.55) * 3.2;
+      float t0 = 0.0;
+      vec2 m_red = vec2(5.5, -10.0);
+      vec2 m_blu = vec2(21.5, 1.5);
+      vec2 glow_c = mix(m_red, m_blu, 0.45);
+      // Halo luminoso celeste-dorado suave (sin corte de caja)
+      float gdist = length(p - glow_c);
+      float edge_fade = 1.0 - smoothstep(38.0, 58.0, abs(p.x));
+      float halo = exp(-gdist / 16.0) * (0.45 * breath) * edge_fade;
+      col = mix(col, vec3(0.58, 0.84, 0.98), halo * 0.68);
+      col += vec3(0.38, 0.28, 0.10) * exp(-gdist / 9.5) * breath * edge_fade;
+      emit = max(emit, exp(-gdist / 11.0) * 0.34 * breath * edge_fade);
+
+      // 1) Pináculo / arco de piedra con hueco central naciendo de la torre del castillo
+      bool in_arch = (p.y >= -6.0 && p.y <= 82.0) &&
+                     (p.x >= -10.5 - max(0.0, p.y - 16.0) * 0.10) &&
+                     (p.x <= 7.5 + max(0.0, p.y - 14.0) * 0.12);
+      // Contorno rocoso irregular arriba
+      if (p.y < -2.0 && (p.x < -8.0 || p.x > 5.0)) in_arch = false;
+      if (p.y < -5.0 && abs(p.x + 1.5) > 5.5) in_arch = false;
+      // Ventana / hueco ovalado en el centro del arco de roca
+      vec2 hole = vec2((p.x + 1.0) / 3.6, (p.y - 11.5) / 7.2);
+      if (dot(hole, hole) < 1.0) in_arch = false;
+      if (in_arch) {
+        float rn = vnoise(vec2(p.x * 0.35, p.y * 0.30 + 7.0));
+        vec3 rock = mix(vec3(0.18, 0.21, 0.30), vec3(0.32, 0.36, 0.46), rn);
+        float rim = exp(-length(p - glow_c) / 18.0) * breath;
+        rock += vec3(0.36, 0.28, 0.16) * rim * (p.x > 1.0 || p.y < -1.0 ? 1.0 : 0.35);
+        col = rock;
+        h = 0.36;
+      }
+
+      // 2) Dragón superior izquierdo (carmesí / púrpura-borravino) posado sobre el arco
+      int rpart = 0;  // 1=ala tras, 2=ala del mem, 3=cuerpo/hueso, 4=brillo fuego, 5=ojo
+      vec2 rbw0 = vec2(-8.0, -18.0), rbw1 = vec2(6.0, -25.0 + fl_r * 0.5), rbw2 = vec2(-14.0, -24.0 + fl_r * 0.4);
+      if (in_tri(p, rbw0, rbw1, rbw2)) rpart = 1;
+      vec2 rw_sh = vec2(-10.0, -14.0);
+      vec2 rw_el = vec2(-22.0, -33.0 + fl_r);
+      vec2 rw_t1 = vec2(-42.0, -33.0 + fl_r * 1.1);
+      vec2 rw_t2 = vec2(-46.0, -18.0 + fl_r * 0.8);
+      vec2 rw_t3 = vec2(-36.0, -6.0 + fl_r * 0.5);
+      vec2 rw_t4 = vec2(-22.0, -8.0 + fl_r * 0.3);
+      bool rmem = in_tri(p, rw_sh, rw_el, rw_t1) || in_tri(p, rw_el, rw_t1, rw_t2) ||
+                  in_tri(p, rw_el, rw_t2, rw_t3) || in_tri(p, rw_el, rw_t3, rw_t4) ||
+                  in_tri(p, rw_sh, rw_el, rw_t4);
+      if (length(p - mix(rw_t1, rw_t2, 0.5) - vec2(-2.0, 0.5)) < 5.2 ||
+          length(p - mix(rw_t2, rw_t3, 0.5) - vec2(-2.0, 1.8)) < 5.5 ||
+          length(p - mix(rw_t3, rw_t4, 0.5) - vec2(0.0, 2.5)) < 4.8) rmem = false;
+      if (rmem) rpart = 2;
+      if (sd_seg(p, rw_sh, rw_el, t0) < 1.5 || sd_seg(p, rw_el, rw_t1, t0) < 0.9 ||
+          sd_seg(p, rw_el, rw_t2, t0) < 0.85 || sd_seg(p, rw_el, rw_t3, t0) < 0.8) rpart = 3;
+      float rtw = sin(u_time * 2.5) * 1.2;
+      if (sd_seg(p, vec2(-11.0, -7.0), vec2(-27.0, -2.5), t0) < mix(2.2, 1.3, t0) ||
+          sd_seg(p, vec2(-27.0, -2.5), vec2(-32.0, 2.5), t0) < 1.2 ||
+          sd_seg(p, vec2(-32.0, 2.5), vec2(-18.0, 6.5 + rtw), t0) < mix(1.1, 0.65, t0)) rpart = 3;
+      if (sd_seg(p, vec2(-11.0, -14.0), vec2(-8.0, -6.5), t0) < mix(3.4, 2.6, t0) ||
+          sd_seg(p, vec2(-8.0, -7.0), vec2(-4.5, -5.0), t0) < 1.6 ||
+          sd_seg(p, vec2(-10.0, -15.0), vec2(-1.0, -16.5), t0) < mix(2.4, 1.8, t0) ||
+          sd_seg(p, vec2(-1.0, -16.5), vec2(5.5, -10.5), t0) < mix(1.9, 1.5, t0)) rpart = 3;
+      if (sd_seg(p, vec2(4.0, -11.5), vec2(8.0, -9.5), t0) < 1.6) rpart = 4;
+      if (length(p - vec2(6.0, -11.2)) < 0.85) rpart = 5;
+      if (rpart > 0) {
+        float tex = vnoise(vec2(p.x * 0.4, p.y * 0.4 + 2.0));
+        if (rpart == 1) col = mix(vec3(0.48, 0.14, 0.36), vec3(0.66, 0.24, 0.46), tex);
+        else if (rpart == 2) col = mix(vec3(0.26, 0.10, 0.22), vec3(0.40, 0.15, 0.30), tex);
+        else if (rpart == 3) {
+          col = mix(vec3(0.24, 0.09, 0.13), vec3(0.46, 0.17, 0.15), tex);
+          col += vec3(0.50, 0.26, 0.08) * exp(-length(p - m_red) / 11.0) * breath;
+        } else if (rpart == 4) { col = vec3(0.95, 0.60, 0.20); emit = max(emit, 0.60 * breath); }
+        else { col = vec3(1.0, 0.94, 0.48); emit = max(emit, 0.80); }
+        h = 0.44;
+      }
+
+      // 3) Dragón inferior derecho (azul zafiro / cobalto) aferrado al costado derecho del arco
+      int bpart = 0;  // 1=ala mem azul, 2=cuerpo/cola/hueso, 3=brillo fuego, 4=ojo
+      vec2 bw_sh = vec2(14.0, 12.0);
+      vec2 bw_el = vec2(32.0, 7.0 + fl_b);
+      vec2 bw_t1 = vec2(46.0, 21.0 + fl_b);
+      vec2 bw_t2 = vec2(38.0, 34.0 + fl_b * 0.8);
+      vec2 bw_t3 = vec2(25.0, 31.0 + fl_b * 0.6);
+      vec2 bw_t4 = vec2(16.0, 27.0 + fl_b * 0.4);
+      bool bmem = in_tri(p, bw_sh, bw_el, bw_t1) || in_tri(p, bw_el, bw_t1, bw_t2) ||
+                  in_tri(p, bw_el, bw_t2, bw_t3) || in_tri(p, bw_el, bw_t3, bw_t4) ||
+                  in_tri(p, bw_sh, bw_el, bw_t4);
+      if (length(p - mix(bw_t1, bw_t2, 0.5) - vec2(1.8, 1.8)) < 5.0 ||
+          length(p - mix(bw_t2, bw_t3, 0.5) - vec2(0.0, 2.5)) < 5.0 ||
+          length(p - mix(bw_t3, bw_t4, 0.5) - vec2(-1.0, 2.5)) < 4.5) bmem = false;
+      if (bmem) bpart = 1;
+      if (sd_seg(p, bw_sh, bw_el, t0) < 1.5 || sd_seg(p, bw_el, bw_t1, t0) < 0.9 ||
+          sd_seg(p, bw_el, bw_t2, t0) < 0.85 || sd_seg(p, bw_el, bw_t3, t0) < 0.8) bpart = 2;
+      float btw = sin(u_time * 2.5 + 1.3) * 1.2;
+      if (sd_seg(p, vec2(10.0, 16.0), vec2(-2.0, 22.0), t0) < mix(2.2, 1.4, t0) ||
+          sd_seg(p, vec2(-2.0, 22.0), vec2(-15.0, 19.5 + btw), t0) < mix(1.4, 1.0, t0) ||
+          sd_seg(p, vec2(-15.0, 19.5 + btw), vec2(-12.0, 13.5 + btw), t0) < mix(1.0, 0.65, t0)) bpart = 2;
+      if (sd_seg(p, vec2(10.0, 15.0), vec2(14.0, 8.0), t0) < mix(3.0, 2.6, t0) ||
+          sd_seg(p, vec2(12.0, 9.0), vec2(4.0, 2.5), t0) < 1.5 ||
+          sd_seg(p, vec2(11.0, 14.0), vec2(5.5, 16.0), t0) < 1.5 ||
+          sd_seg(p, vec2(14.0, 8.5), vec2(23.5, 8.0), t0) < mix(2.2, 1.6, t0) ||
+          sd_seg(p, vec2(23.5, 8.0), vec2(24.0, 2.0), t0) < mix(1.7, 1.4, t0)) bpart = 2;
+      if (sd_seg(p, vec2(24.0, 2.0), vec2(20.5, 1.0), t0) < 1.6) bpart = 3;
+      if (length(p - vec2(22.2, 1.2)) < 0.85) bpart = 4;
+      if (bpart > 0) {
+        float tex = vnoise(vec2(p.x * 0.4, p.y * 0.4 + 11.0));
+        if (bpart == 1) col = mix(vec3(0.08, 0.16, 0.34), vec3(0.18, 0.30, 0.54), tex);
+        else if (bpart == 2) {
+          col = mix(vec3(0.12, 0.22, 0.40), vec3(0.28, 0.44, 0.66), tex);
+          col += vec3(0.42, 0.36, 0.18) * exp(-length(p - m_blu) / 11.0) * breath;
+        } else if (bpart == 3) { col = vec3(0.94, 0.84, 0.42); emit = max(emit, 0.60 * breath); }
+        else { col = vec3(1.0, 0.96, 0.68); emit = max(emit, 0.80); }
+        h = 0.45;
+      }
+
+      // 4) Llamarada serpenteante con chispas animadas entre las dos bocas
+      vec2 fdir = m_blu - m_red;
+      float flen = length(fdir);
+      vec2 fnrm = vec2(-fdir.y, fdir.x) / max(flen, 1e-4);
+      float ft = clamp(dot(p - m_red, fdir) / max(flen * flen, 1e-4), 0.0, 1.0);
+      float bend = (sin(ft * 14.0 - u_time * 16.0) * 1.4 + sin(ft * 26.0 + u_time * 11.0) * 0.7) * sin(ft * 3.14159);
+      vec2 fpt = mix(m_red, m_blu, ft) + fnrm * bend;
+      float fdist = length(p - fpt);
+      float fnoise = vnoise(vec2(ft * 12.0 - u_time * 9.0, p.y * 0.5));
+      float fthick = (1.1 + 0.9 * sin(ft * 3.14159) + fnoise * 0.7) * breath;
+      if (fdist < fthick + 1.2) {
+        float core = 1.0 - smoothstep(0.0, fthick * 0.65, fdist);
+        float outer = 1.0 - smoothstep(fthick * 0.45, fthick + 1.2, fdist);
+        vec3 fcol = mix(vec3(1.0, 0.50, 0.10), vec3(1.0, 0.98, 0.78), core);
+        col = mix(col, fcol, max(core, outer * 0.88));
+        emit = max(emit, max(core * 0.96, outer * 0.72) * breath);
+        h = 0.52;
+      }
+    }
+  }
+
   // Capa 2: Colinas y arboleda lejana (parallax 0.42x de u_cam.x)
   float hx = screen_p.x + cam.x * 0.42;
   float hill_y = 128.0 + sin(hx * 0.018) * 10.0 + sin(hx * 0.047 + 1.3) * 5.0;

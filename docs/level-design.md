@@ -262,6 +262,7 @@ backdrops:
 | `abismo` | sillares de obsidiana azul-violácea, arcadas lejanas, cristales/esporas abisales con luz propia y ojos en la penumbra | `level2` chunk `(1,0)` (hub vertical profundo `c10`) |
 | `aqueduct` | bloques húmedos con marcas del nivel de agua, caños con bridas, burbujas que suben y verdín (Archivo Sumergido) | biomas nuevos (mapa de prueba `biomes`) |
 | `tower` | sillares altos, vitrales ojivales tenues, campanas colgantes y polvo que cae (Torre de los Ecos) | biomas nuevos (mapa de prueba `biomes`) |
+| `superficie` | cielo abierto crepuscular, nubes lentas, castillos rotos por dragones en parallax, colinas lejanas, pocos dragones voladores, pocos elefantes en pradera y escena animada del duelo de dos dragones (carmesí y azul zafiro) sobre un arco de roca arriba del castillo central (`cx ≈ 8`) | Acto III (`act3`, La Superficie) |
 
 - Sección binaria `BACKDROP` (id 9), **opcional**: un mapa sin `backdrops` compila byte a byte
   igual que antes, y un loader viejo ignora la sección (ver [ewmap.md](ewmap.md)).
