@@ -19,8 +19,9 @@ inline constexpr uint32_t kAbilityDash = 1u << 1;
 inline constexpr uint32_t kAbilityWallClimb = 1u << 2;
 inline constexpr uint32_t kAbilityReveal = 1u << 3;  // Farol Revelador: solidifica reveal_block cercano
 inline constexpr uint32_t kAbilityWeapon = 1u << 4;  // Arma del héroe (desbloqueada al derrotar un sub-boss)
+inline constexpr uint32_t kAbilitySkyWeapon = 1u << 5;  // Lanza Solar (premio de copa de árbol, disparo a distancia)
 inline constexpr uint32_t kAbilityAll = kAbilityDoubleJump | kAbilityDash | kAbilityWallClimb | kAbilityReveal;
-inline constexpr uint32_t kAbilitySaveMask = kAbilityAll | kAbilityWeapon;
+inline constexpr uint32_t kAbilitySaveMask = kAbilityAll | kAbilityWeapon | kAbilitySkyWeapon;
 
 // Estado de animación del protagonista (mapea a filas 0..5 de assets/atlas/sprites.png).
 enum class PlayerAnim : uint8_t {
@@ -170,6 +171,14 @@ class Sim {
   static constexpr float kBatW = 10.f, kBatH = 8.f;
   static constexpr float kBatRange = 44.f, kBatSpeed = 50.f;
   static constexpr int kBatMaxHp = 2;
+  // Dinosaurio volador (type "pterosaur"): patrulla las copas altas y hace picadas.
+  static constexpr float kPterosaurW = 16.f, kPterosaurH = 12.f;
+  static constexpr float kPterosaurRange = 88.f, kPterosaurSpeed = 54.f;
+  static constexpr int kPterosaurMaxHp = 3;
+  // Monstruos lanzadores (Acto III): escupidor ácido (kind=2) y lanzador de bola gomosa (kind=3).
+  static constexpr int kShooterMaxHp = 3;
+  static constexpr float kAcidRadius = 3.5f;
+  static constexpr float kGumRadius = 4.2f;
   // Enemigo acorazado (type "crustacean"): caparazón resistente (3 HP, requiere 2 golpes fuertes).
   static constexpr float kCrustaceanW = 14.f, kCrustaceanH = 10.f;
   static constexpr float kCrustaceanRange = 40.f, kCrustaceanSpeed = 32.f;
@@ -283,12 +292,17 @@ class Sim {
       return base + step * float(hits);
     }
   };
+  enum class ProjectileKind : uint8_t { Fire = 0, Acid = 1, GumBall = 2 };
+  enum class ImpKind : uint8_t { Imp = 0, PepeLing = 1, AcidSpitter = 2, GumThrower = 3 };
   struct Fireball {
     float x = 0, y = 0, vx = 0, vy = 0, life = 0;
+    uint8_t kind = 0;  // ProjectileKind: 0=fuego, 1=escupitajo verde ácido, 2=bola gomosa rebotadora
+    int bounces = 0;   // rebotes restantes (GumBall)
   };
   struct PlayerArrow {
     float x = 0, y = 0, vx = 0, vy = 0, life = 0;
     int dir = 1;
+    bool solar = false;  // disparo de Lanza Solar (premio de copa, mayor alcance y daño)
   };
   struct Imp {
     float x = 0, y = 0, home_x = 0, home_y = 0;
@@ -299,8 +313,10 @@ class Sim {
     float hurt = 0.f;
     bool defeated = false;
     std::size_t ent = 0;
-    bool pepe_ling = false;  // variante tipo Pepe (babosa verde pulsante presente en cada zona del Acto III)
+    bool pepe_ling = false;  // variante tipo Pepe (babosa verde pulsante)
     float phase = 0.f;
+    uint8_t kind = 0;        // ImpKind: 0=imp, 1=pepe_ling, 2=acid_spitter, 3=gum_thrower
+    float shoot_cd = 0.f;    // enfriamiento de disparo para AcidSpitter / GumThrower
   };
   struct Bat {
     float x = 0, y = 0, home_x = 0, home_y = 0;
@@ -313,6 +329,8 @@ class Sim {
     float hurt = 0.f;
     bool defeated = false;
     std::size_t ent = 0;
+    bool pterosaur = false;  // dinosaurio volador de copas altas
+    float dive = 0.f;        // desplazamiento vertical de picada
   };
   struct Crustacean {
     float x = 0, y = 0, home_x = 0, home_y = 0;

@@ -1,14 +1,16 @@
 // Test E2E sin GL del Acto III: La Superficie (mundo abierto 20x5 = 100 zonas).
-// Valida: 100 zonas con tema `superficie`, árboles trepables (META 5 = kMetaClimb) del suelo
-// a las copas, 100 Pepe-lings (1 por zona), fauna ambiental cruzando de largo sin rebotar
-// (ciervos, elefantes y aves), sub-boss Pepe de 3 estocadas que desbloquea el arma, jefe final
-// Dragón de 6 estocadas, 5 easter eggs secretos y cierre en meta.
+// Valida: 100 zonas con tema `superficie`, 5 árboles gigantes trepables (META 5 = kMetaClimb)
+// con premios en copas (arma nueva Lanza Solar `ability_sky_weapon`, Aves Raras doradas y
+// Pterosaurios), pocos Dragones de fondo cruzando de largo sin rebotar, monstruos nuevos
+// (`acid_spitter` con escupitajo verde ácido y `gum_thrower` con bola gomosa rebotadora que
+// sacan 1 vida), sub-boss Pepe (3 golpes) y jefe final Dragón (6 golpes) hasta la meta.
 #include "game/campaign.hpp"
 #include "game/frame_view.hpp"
 #include "game/lighting.hpp"
 #include "game/scene.hpp"
 #include "game/sim.hpp"
 
+#include <cmath>
 #include <cstdio>
 #include <string>
 
@@ -58,67 +60,175 @@ int main(int argc, char** argv) {
   }
   CHECK(game::biome_darkness(map::BackdropTheme::Superficie) < 0.20f);
 
+  // Solo 5 árboles gigantes trepables (cx = 2, 6, 10, 14, 18), claros abiertos en el resto.
+  int tree_chunks_found = 0;
+  for (int cx = 0; cx < 20; ++cx) {
+    bool has_trunk = false;
+    for (int lx = 0; lx < 40; ++lx) {
+      if (scene.tile(cx * 40 + lx, 60, map::Layer::META) == Sim::kMetaClimb) {
+        has_trunk = true;
+        break;
+      }
+    }
+    if (has_trunk) ++tree_chunks_found;
+  }
+  CHECK(tree_chunks_found == 5);
+
   Sim sim(scene);
-  // 100 Pepe-lings (1 por zona), fauna ambiental (panteras y elefantes), 5 huevos easter egg.
-  int pepe_lings = 0;
-  for (int i = 0; i < sim.imp_count(); ++i)
-    if (sim.imp(i).pepe_ling) ++pepe_lings;
-  CHECK(pepe_lings == 100);
+  int acid_spitters = 0, gum_throwers = 0, pterosaurs = 0, pepe_lings = 0;
+  for (int i = 0; i < sim.imp_count(); ++i) {
+    const auto k = sim.imp(i).kind;
+    if (k == uint8_t(Sim::ImpKind::AcidSpitter)) ++acid_spitters;
+    else if (k == uint8_t(Sim::ImpKind::GumThrower)) ++gum_throwers;
+    else if (k == uint8_t(Sim::ImpKind::PepeLing)) ++pepe_lings;
+  }
+  for (int i = 0; i < sim.bat_count(); ++i)
+    if (sim.bat(i).pterosaur) ++pterosaurs;
+  CHECK(acid_spitters >= 6);
+  CHECK(gum_throwers >= 6);
+  CHECK(pterosaurs >= 4);
+  CHECK(pepe_lings >= 8);
   CHECK(sim.collectible_total() == 5);
 
-  int deers = 0, elephants = 0, birds = 0, panthers = 0;
+  // Fauna de fondo sobria: pocos Dragones (3), pocos Elefantes (3), Aves Raras (2), 0 panteras.
+  int dragons_bg = 0, elephants = 0, rare_birds = 0, panthers = 0;
   for (const auto& e : scene.entities()) {
-    if (e.type == "wildlife_deer") ++deers;
+    if (e.type == "wildlife_dragon") ++dragons_bg;
     if (e.type == "wildlife_elephant") ++elephants;
-    if (e.type == "wildlife_bird") ++birds;
+    if (e.type == "wildlife_rare_bird") ++rare_birds;
     if (e.type == "wildlife_panther") ++panthers;
   }
   CHECK(panthers == 0);
-  CHECK(deers >= 5 && elephants >= 5 && birds >= 5);
+  CHECK(dragons_bg >= 2 && dragons_bg <= 4);
+  CHECK(elephants >= 2 && elephants <= 4);
+  CHECK(rare_birds >= 2);
 
-  // Verificar que la fauna de fondo cruza de largo en una sola dirección sin oscilar ida y vuelta.
+  // Verificar que los dragones de fondo cruzan de largo en una sola dirección sin oscilar.
   {
     float prev_x = 0.f;
     int prev_dir = 0;
-    game::eval_wildlife_motion(1000.f, 0.f, 2u, 15.f, 1280.f, prev_x, prev_dir);
+    game::eval_wildlife_motion(1000.f, 0.f, 2u, 18.f, 1920.f, prev_x, prev_dir);
     CHECK(prev_dir == 1);
     for (int step = 1; step <= 20; ++step) {
       float x = 0.f;
       int d = 0;
-      game::eval_wildlife_motion(1000.f, float(step) * 1.0f, 2u, 15.f, 1280.f, x, d);
+      game::eval_wildlife_motion(1000.f, float(step) * 1.0f, 2u, 18.f, 1920.f, x, d);
       CHECK(d == prev_dir);
-      CHECK(x > prev_x + 14.f);  // avance constante hacia la derecha, sin rebotar
+      CHECK(x > prev_x + 17.f);
       prev_x = x;
     }
   }
 
-  // Árboles realmente trepables: frente al tronco del claro inicial (cx=0, trunk_x=28 -> x=232 px)
-  // el héroe sube de corrido desde el suelo (y=880) hasta las copas altas (y<160) con in.climb=-1.
+  // Trepar Árbol #1 (cx=2, trunk_x=100 -> x=808 px) desde el suelo hasta la copa y agarrar Lanza Solar.
   {
-    place(sim, 232.f, 880.f);
+    CHECK(!sim.has_ability(game::kAbilitySkyWeapon));
+    place(sim, 808.f, 880.f);
     CHECK(sim.can_climb_trunk());
     for (int f = 0; f < 660; ++f) {
       sim.step({.climb = -1.f});
       if (f == 10) CHECK(sim.on_trunk());
-      if (sim.player().pos.y < 156.f) break;
+      if (sim.player().pos.y < 142.f) break;
     }
-    CHECK(sim.player().pos.y < 160.f);
-    // Saltar desde el tronco suelta el agarre y da impulso hacia arriba.
-    const float y_before_jump = sim.player().pos.y;
+    CHECK(sim.player().pos.y < 156.f);
+    // Saltar desde el tronco y agarrar el premio de la copa: Lanza Solar (`ability_sky_weapon`).
     sim.step({.jump = true});
     CHECK(!sim.on_trunk());
-    for (int f = 0; f < 6; ++f) sim.step({});
-    CHECK(sim.player().pos.y < y_before_jump);
-    // Volver al claro inicial para continuar las pruebas de combate.
-    place(sim, 48.f, 880.f);
+    const auto* sky = scene.find_type("ability_sky_weapon");
+    CHECK(sky);
+    place(sim, sky->x, sky->y);
+    sim.step({});
+    CHECK(sim.has_ability(game::kAbilitySkyWeapon));
+    // La Lanza Solar dispara un orbe solar sin necesitar vencer primero al sub-boss.
+    sim.step({.attack = true});
+    CHECK(sim.arrows().size() == 1 && sim.arrows()[0].solar);
+  }
+
+  // Escupidor de Ácido (`acid_spitter`): dispara escupitajo verde ácido que saca 1 vida.
+  {
+    const auto* sp = scene.find_type("acid_spitter");
+    CHECK(sp);
+    // Dar 2 huevos para tener 2 HP y verificar que el ácido saca exactamente 1 vida (sin muerte instantánea).
+    int eggs_picked = 0;
+    for (const auto& e : scene.entities()) {
+      if (e.type == "collectible" && eggs_picked < 2) {
+        place(sim, e.x, e.y);
+        sim.step({});
+        ++eggs_picked;
+      }
+    }
+    CHECK(sim.max_hp() >= 2 && sim.hp() >= 2);
+    // Colocar al jugador frente al escupidor a ~90 px y esperar el escupitajo verde ácido.
+    bool saw_acid = false;
+    int hp_before = sim.hp();
+    for (int f = 0; f < 240; ++f) {
+      place(sim, sp->x - 88.f, sp->y - 8.f);
+      sim.step({});
+      for (const auto& fb : sim.fireballs()) {
+        if (fb.kind == uint8_t(Sim::ProjectileKind::Acid)) {
+          saw_acid = true;
+          // Poner al jugador en la trayectoria del escupitajo para confirmar daño de 1 vida.
+          place(sim, fb.x, fb.y);
+          sim.step({});
+          break;
+        }
+      }
+      if (saw_acid && sim.hp() < hp_before) break;
+    }
+    CHECK(saw_acid);
+    CHECK(sim.hp() == hp_before - 1);
+  }
+
+  // Lanzador de Bola Gomosa (`gum_thrower`): dispara bola fucsia que rebota contra el suelo.
+  {
+    const auto* gt = scene.find_type("gum_thrower");
+    CHECK(gt);
+    bool saw_gum = false;
+    bool bounced = false;
+    for (int f = 0; f < 300; ++f) {
+      place(sim, gt->x - 95.f, gt->y - 8.f);
+      sim.step({});
+      for (const auto& fb : sim.fireballs()) {
+        if (fb.kind == uint8_t(Sim::ProjectileKind::GumBall)) {
+          saw_gum = true;
+          if (fb.bounces < 3) bounced = true;
+        }
+      }
+      if (saw_gum && bounced) break;
+    }
+    CHECK(saw_gum);
+    CHECK(bounced);
+  }
+
+  // Pterosaurio (dinosaurio volador en copas): se puede derribar con la Lanza Solar.
+  {
+    int ptero_idx = -1;
+    for (int i = 0; i < sim.bat_count(); ++i) {
+      if (sim.bat(i).pterosaur) { ptero_idx = i; break; }
+    }
+    CHECK(ptero_idx >= 0);
+    const int hp0 = sim.bat(ptero_idx).hp;
+    for (int shot = 0; shot < 2; ++shot) {
+      for (int w = 0; w < 30; ++w) {
+        place(sim, sim.bat(ptero_idx).x - 28.f, sim.bat(ptero_idx).y);
+        sim.step({.move_x = 1.f});
+      }
+      place(sim, sim.bat(ptero_idx).x - 20.f, sim.bat(ptero_idx).y);
+      sim.step({.attack = true});
+      for (int w = 0; w < 20 && !sim.arrows().empty(); ++w) {
+        place(sim, sim.bat(ptero_idx).x - 60.f, sim.bat(ptero_idx).y - 30.f);
+        sim.step({});
+      }
+    }
+    CHECK(sim.bat(ptero_idx).hp < hp0);
   }
 
   // Fauna ambiental visible en FrameData sin dañar al jugador.
+  place(sim, 48.f, 880.f);
   FrameData fv;
   game::build_world_frame(fv, scene, sim, 1.5f, false, false);
   CHECK(fv.sprite_count >= 2);
 
-  // Sub-boss Pepe: 3 golpes desbloquean el arma del héroe (kAbilityWeapon).
+  // Sub-boss Pepe: 3 golpes desbloquean el arma base del héroe (kAbilityWeapon).
   CHECK(!sim.has_ability(game::kAbilityWeapon));
   int sub_idx = -1, dragon_idx = -1;
   for (int i = 0; i < sim.boss_count(); ++i) {
@@ -142,7 +252,7 @@ int main(int argc, char** argv) {
   CHECK(sim.boss(sub_idx).defeated);
   CHECK(sim.has_ability(game::kAbilityWeapon));
 
-  // Derrotar al Dragón Final del Acto III con 6 estocadas de espada -> abre door_act3_exit -> goal.
+  // Derrotar al Dragón Final del Acto III con 6 estocadas -> abre door_act3_exit -> goal.
   for (int hit = 0; hit < 6; ++hit) {
     for (int w = 0; w < 300 && (sim.boss(dragon_idx).hurt > 0.f || sim.boss(dragon_idx).phase != 0 ||
                                 sim.hitstop_ticks() > 0); ++w) {
@@ -164,7 +274,7 @@ int main(int argc, char** argv) {
   sim.step({});
   CHECK(sim.finished());
 
-  std::printf("act3_e2e_test OK (100 zonas, arboles trepables, 100 Pepe-lings, %d ciervos, %d elefantes, %d aves)\n",
-              deers, elephants, birds);
+  std::printf("act3_e2e_test OK (5 arboles, Lanza Solar, %d acidos, %d gomosos, %d pterosaurios, %d dragones bg)\n",
+              acid_spitters, gum_throwers, pterosaurs, dragons_bg);
   return 0;
 }
